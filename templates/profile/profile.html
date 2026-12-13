@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<div class="mg-card-header">
+  <h1>My profile</h1>
+  <a class="mg-btn mg-btn--primary mg-btn--sm" href="{% url 'profile_edit' %}">Edit profile</a>
+</div>
+
+<div class="mg-card">
+  <div style="display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap">
+    {% if profile.profile_image %}
+      <img class="mg-avatar mg-avatar--lg" src="{{ profile.profile_image.url }}" alt="Your profile photo">
+    {% elif profile.avatar_url %}
+      <img class="mg-avatar mg-avatar--lg" src="{{ profile.avatar_url }}" alt="Your profile photo" referrerpolicy="no-referrer">
+    {% else %}
+      <span class="mg-avatar mg-avatar--lg" aria-hidden="true">{{ display_name|first|upper }}</span>
+    {% endif %}
+    <div>
+      <h2 style="margin-bottom:.2rem">{{ display_name }}</h2>
+      <p class="mg-muted mg-small" style="margin:0">{{ user.email|default:"No email address on file" }}</p>
+      <p class="mg-small" style="margin:.4rem 0 0">
+        <span class="mg-pill mg-pill--info">{{ profile.get_role_display }}</span>
+        {% if profile.phone_number %}<span class="mg-pill mg-pill--neutral">{{ profile.phone_number }}</span>{% endif %}
+        {% if profile.blood_group %}<span class="mg-pill mg-pill--neutral">Blood group {{ profile.blood_group }}</span>{% endif %}
+      </p>
+    </div>
+  </div>
+
+  <hr class="mg-divider">
+
+  <dl class="mg-grid mg-grid--3 mg-small" style="margin:0">
+    <div><dt class="mg-muted">Date of birth</dt><dd style="margin:0"><strong>{{ profile.date_of_birth|date:"j F Y"|default:"Not set" }}</strong></dd></div>
+    <div><dt class="mg-muted">Member since</dt><dd style="margin:0"><strong>{{ user.date_joined|date:"F Y" }}</strong></dd></div>
+    <div><dt class="mg-muted">Current streak</dt><dd style="margin:0"><strong>{{ profile.current_streak }} day{{ profile.current_streak|pluralize }}</strong> (best {{ profile.best_streak }})</dd></div>
+  </dl>
+
+  {% if profile.emergency_note %}
+    <hr class="mg-divider">
+    <h3 style="font-size:1.02rem">Important medical information</h3>
+    <p class="mg-small" style="margin:0">{{ profile.emergency_note|linebreaksbr }}</p>
+  {% endif %}
+</div>
+
+<div class="mg-grid mg-grid--3" style="margin-top:1.1rem">
+  <a class="mg-card" href="{% url 'emergency' %}" style="text-decoration:none">
+    <h2 style="font-size:1.05rem">Emergency contacts</h2>
+    <p class="mg-small mg-muted" style="margin:0">Priority list with one-tap calling.</p>
+  </a>
+  <a class="mg-card" href="{% url 'care_circle' %}" style="text-decoration:none">
+    <h2 style="font-size:1.05rem">Care circle</h2>
+    <p class="mg-small mg-muted" style="margin:0">Invite family and choose what they see.</p>
+  </a>
+  <a class="mg-card" href="{% url 'export_data' %}" style="text-decoration:none">
+    <h2 style="font-size:1.05rem">Download my data</h2>
+    <p class="mg-small mg-muted" style="margin:0">A JSON copy of your records.</p>
+  </a>
+</div>
+
+<form method="post" action="{% url 'logout' %}" style="margin-top:1.4rem" data-confirm="Sign out of Medigurdian?">
+  {% csrf_token %}
+  <button class="mg-btn mg-btn--outline" type="submit">Sign out</button>
+</form>
+{% endblock %}

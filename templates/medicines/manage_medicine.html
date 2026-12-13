@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}My medicines{% endblock %}
+{% block content %}
+<div class="mg-card-header">
+  <div>
+    <h1 style="margin-bottom:.2rem">My medicines</h1>
+    <p class="mg-muted mg-small" style="margin:0">{{ medicines|length }} medicine{{ medicines|length|pluralize }} {% if query %}matching “{{ query }}”{% endif %}</p>
+  </div>
+  {% if can_manage %}
+    <div class="mg-btn-row">
+      <a class="mg-btn mg-btn--primary" href="{% url 'add_medicine' %}"><span aria-hidden="true">＋</span> Add medicine</a>
+      <a class="mg-btn mg-btn--outline" href="{% url 'prescription_reader' %}">Scan prescription</a>
+    </div>
+  {% endif %}
+</div>
+
+<form method="get" class="mg-card" style="margin-bottom:1rem">
+  <div class="mg-grid" style="grid-template-columns:2fr 1fr auto;align-items:end">
+    <div class="mg-field" style="margin:0">
+      <label for="q">Search by name</label>
+      <input type="search" id="q" name="q" value="{{ query }}" class="form-control" placeholder="e.g. Metformin">
+    </div>
+    <div class="mg-field" style="margin:0">
+      <label for="status">Status</label>
+      <select id="status" name="status" class="form-select">
+        <option value="">All</option>
+        {% for value, label in status_choices %}
+          <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="mg-btn mg-btn--outline" type="submit">Filter</button>
+  </div>
+</form>
+
+{% if medicines %}
+  <div class="mg-grid mg-grid--2">
+    {% for medicine in medicines %}
+      <article class="mg-card">
+        <div class="mg-card-header" style="margin-bottom:.4rem">
+          <h2 style="font-size:1.15rem;margin:0">{{ medicine.name }}</h2>
+          <span class="mg-pill {% if medicine.status == 'active' %}mg-pill--success{% elif medicine.status == 'paused' %}mg-pill--warning{% else %}mg-pill--neutral{% endif %}">
+            {% if medicine.status == 'active' %}● Active{% elif medicine.status == 'paused' %}Ⅱ Paused{% else %}✓ Completed{% endif %}
+          </span>
+        </div>
+        <p class="mg-small mg-muted" style="margin-bottom:.5rem">
+          <strong style="color:var(--mg-text)">{{ medicine.dosage_display }}</strong> ·
+          {{ medicine.get_frequency_type_display }} ·
+          {{ medicine.food_timing }}
+        </p>
+        <p class="mg-small mg-muted" style="margin-bottom:.5rem">
+          Times: <strong>{{ medicine.schedule_summary }}</strong>
+        </p>
+        {% if medicine.days_of_week and medicine.frequency_type == 'custom_week' %}
+          <p class="mg-small mg-muted" style="margin-bottom:.5rem">Days: {{ medicine.days_of_week }}</p>
+        {% endif %}
+        <p class="mg-small mg-muted">
+          {% if medicine.end_date %}Until {{ medicine.end_date|date:"j M Y" }}{% else %}Ongoing{% endif %}
+          {% if medicine.prescription %} · <a href="{{ medicine.prescription.image.url }}" target="_blank" rel="noopener">Prescription photo</a>{% endif %}
+        </p>
+
+        <div class="mg-btn-row" style="margin-top:.8rem">
+          <a class="mg-btn mg-btn--outline mg-btn--sm" href="{% url 'medicine_detail' medicine.pk %}">History</a>
+          {% if can_manage %}
+            <a class="mg-btn mg-btn--outline mg-btn--sm" href="{% url 'edit_medicine' medicine.pk %}">Edit</a>
+            {% if medicine.status == 'active' %}
+              <form method="post" action="{% url 'pause_medicine' medicine.pk %}" class="m-0" data-confirm="Pause {{ medicine.name }}? Reminders stop until you resume it.">
+                {% csrf_token %}<button class="mg-btn mg-btn--ghost mg-btn--sm" type="submit">Pause</button>
+              </form>
+            {% elif medicine.status == 'paused' %}
+              <form method="post" action="{% url 'resume_medicine' medicine.pk %}" class="m-0">
+                {% csrf_token %}<button class="mg-btn mg-btn--secondary mg-btn--sm" type="submit">Resume</button>
+              </form>
+            {% endif %}
+            {% if medicine.status != 'completed' %}
+              <form method="post" action="{% url 'complete_medicine' medicine.pk %}" class="m-0" data-confirm="Mark {{ medicine.name }} as completed? You can still see its history.">
+                {% csrf_token %}<button class="mg-btn mg-btn--ghost mg-btn--sm" type="submit">Complete</button>
+              </form>
+            {% endif %}
+            <form method="post" action="{% url 'delete_medicine' medicine.pk %}" class="m-0" data-confirm="Delete {{ medicine.name }} and its dose history? This cannot be undone.">
+              {% csrf_token %}<button class="mg-btn mg-btn--danger mg-btn--sm" type="submit">Delete</button>
+            </form>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="mg-card mg-empty">
+    <span class="mg-empty-icon" aria-hidden="true">💊</span>
+    <h2>No medicines yet</h2>
+    <p class="mg-muted">Add your first medicine and Medigurdian builds a schedule with reminders for each dose.</p>
+    {% if can_manage %}
+      <a class="mg-btn mg-btn--primary" href="{% url 'add_medicine' %}">Add my first medicine</a>
+    {% endif %}
+  </div>
+{% endif %}
+
+<div class="mg-alert mg-alert--plain" style="margin-top:1rem">
+  <span aria-hidden="true">🔒</span>
+  <div>Deleting a medicine removes its dose history. Use <strong>Pause</strong> when your doctor asks you to stop temporarily — that keeps your records intact.</div>
+</div>
+{% endblock %}

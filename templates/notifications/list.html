@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="mg-card-header">
+  <div>
+    <h1 style="margin-bottom:.2rem">Notifications</h1>
+    <p class="mg-muted mg-small" style="margin:0">{{ unread }} unread</p>
+  </div>
+  {% if unread %}
+    <form method="post" action="{% url 'notification_read_all' %}">
+      {% csrf_token %}<button class="mg-btn mg-btn--outline mg-btn--sm" type="submit">Mark all as read</button>
+    </form>
+  {% endif %}
+</div>
+
+<div class="mg-card mg-card--flush">
+  {% if notifications %}
+    <ul class="mg-timeline" style="padding:0 1.2rem;margin:0">
+      {% for note in notifications %}
+        <li style="grid-template-columns:1fr auto">
+          <div>
+            <div class="mg-dose-name">
+              {% if not note.is_read %}<span class="mg-pill mg-pill--info" style="margin-right:.4rem">New</span>{% endif %}
+              {{ note.title }}
+            </div>
+            <div class="mg-dose-meta">{{ note.message|truncatechars:160 }}</div>
+            <div class="mg-small mg-muted">{{ note.created_at|date:"j M Y, H:i" }}</div>
+          </div>
+          <div class="mg-btn-row">
+            {% if note.url %}<a class="mg-btn mg-btn--outline mg-btn--sm" href="{{ note.url }}">Open</a>{% endif %}
+            {% if not note.is_read %}
+              <form method="post" action="{% url 'notification_read' note.pk %}">
+                {% csrf_token %}<button class="mg-btn mg-btn--ghost mg-btn--sm" type="submit">Mark read</button>
+              </form>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="mg-empty">
+      <span class="mg-empty-icon" aria-hidden="true">🔔</span>
+      <p><strong>No notifications yet.</strong></p>
+      <p class="mg-small">Reminders and care-circle updates will appear here.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

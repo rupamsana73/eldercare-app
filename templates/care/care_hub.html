@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}People I care for{% endblock %}
+{% block content %}
+<div class="mg-card-header">
+  <div>
+    <h1 style="margin-bottom:.2rem">People I care for</h1>
+    <p class="mg-muted mg-small" style="margin:0">Open a read-only dashboard for anyone who shared access with you.</p>
+  </div>
+  <a class="mg-btn mg-btn--outline mg-btn--sm" href="{% url 'care_circle' %}">My care circle</a>
+</div>
+
+{% if owners %}
+  <div class="mg-grid mg-grid--2">
+    {% for owner in owners %}
+      <article class="mg-card">
+        <h2 style="font-size:1.15rem">{{ owner.get_full_name|default:owner.username }}</h2>
+        <p class="mg-small mg-muted">{{ owner.email|default:"No email on file" }}</p>
+        <div class="mg-btn-row">
+          <a class="mg-btn mg-btn--primary mg-btn--sm" href="{% url 'dashboard' %}?owner={{ owner.pk }}">View dashboard</a>
+          <a class="mg-btn mg-btn--outline mg-btn--sm" href="{% url 'manage_medicine' %}?owner={{ owner.pk }}">Medicines</a>
+          <a class="mg-btn mg-btn--outline mg-btn--sm" href="{% url 'health_overview' %}?owner={{ owner.pk }}">Health</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="mg-card mg-empty">
+    <span class="mg-empty-icon" aria-hidden="true">👨‍👩‍👧</span>
+    <h2>No one has shared access with you yet</h2>
+    <p class="mg-muted">Ask your relative to invite you from their Care circle page. You will receive an email with a private link.</p>
+  </div>
+{% endif %}
+{% endblock %}

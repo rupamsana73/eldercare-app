@@ -1,0 +1,64 @@
+"""Small security middlewares for Medigurdian."""
+
+from __future__ import annotations
+
+from django.conf import settings
+from django.utils.deprecation import MiddlewareMixin
+
+
+class SecurityHeadersMiddleware(MiddlewareMixin):
+    """Adds a Content-Security-Policy and a few hardening headers.
+
+    The policy allows the locally vendored Bootstrap/Chart.js assets and the
+    inline styles/scripts that the existing templates use.  It is deliberately
+    strict about what may be *framed* (nothing) and where forms may post.
+    """
+
+    # Inline styles/scripts are used extensively by the existing templates,
+    # so 'unsafe-inline' is required; no external script host is allowed.
+    CSP = (
+        "default-src 'self'; "
+        "img-src 'self' data: blob:; "
+        "style-src 'self' 'unsafe-inline'; "
+        "script-src 'self' 'unsafe-inline'; "
+        "font-src 'self' data:; "
+        "connect-src 'self'; "
+        "form-action 'self'; "
+        "frame-ancestors 'none'; "
+        "base-uri 'self'; "
+        "object-src 'none'"
+    )
+
+    def process_response(self, request, response):
+        if settings.DEBUG and self._is_http_preview(request):
+            # The sandbox preview is served over plain HTTP inside an iframe:
+            # upgrade-insecure-requests / frame-ancestors 'none' would break it.
+            return response
+        response.setdefault("Content-Security-Policy", self.CSP)
+        response.setdefault("X-Content-Type-Options", "nosniff")
+        response.setdefault("Referrer-Policy", "same-origin")
+        response.setdefault(
+            "Permissions-Policy", "geolocation=(self), camera=(), microphone=()"
+        )
+        return response
+
+    @staticmethod
+    def _is_http_preview(request):
+        host = request.get_host()
+        return host.endswith(".e2b.app") or host.startswith("localhost") or host.startswith(
+            "127.0.0.1"
+        )
+
+
+class NoCacheForAuthenticatedMiddleware(MiddlewareMixin):
+    """Prevent browsers caching authenticated health pages."""
+
+    SENSITIVE_PREFIXES = ("/dashboard", "/medicine", "/health", "/emergency", "/care", "/profile")
+
+    def process_response(self, request, response):
+        path = request.path
+        if getattr(request, "user", None) is not None and request.user.is_authenticated:
+            if any(path.startswith(prefix) for prefix in self.SENSITIVE_PREFIXES):
+                response["Cache-Control"] = "no-store, no-cache, must-revalidate, private"
+                response["Pragma"] = "no-cache"
+        return response

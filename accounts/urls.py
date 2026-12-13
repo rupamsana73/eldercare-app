@@ -1,31 +1,142 @@
+"""URL map for Medigurdian.
+
+The original URLs are preserved (``/smart-dashboard/``, ``/save-emergency/``,
+``/pause/<id>/`` …) so existing bookmarks keep working, but every state change
+is now POST-only and every page has a namespace-free name used by templates.
+"""
+
 from django.urls import path
+
 from . import views
 
 urlpatterns = [
-    path('', views.home, name='home'),
-    path('login/', views.login_view, name='login'),
-    path('signup/', views.signup_view, name='signup'),
-    path('dashboard/', views.dashboard, name='dashboard'),
-    path('profile/', views.profile_view, name='profile'),
-    path('profile/edit/', views.profile_edit_view, name='profile_edit'),
-    path('profile/photo/', views.profile_photo_upload_view, name='profile_photo_upload'),
-    path('emergency/', views.emergency, name='emergency'),
-    path('save-emergency/', views.save_emergency_contact),
-    path('logout/', views.logout_view, name='logout'),
-    path('medicine/add/', views.add_medicine, name='add_medicine'),
-    path('medicine/manage/', views.manage_medicine, name='manage_medicine'),
-    path('pause/<int:med_id>/', views.pause_medicine, name='pause_medicine'),
-    path('resume/<int:med_id>/', views.resume_medicine, name='resume_medicine'),
-    path('delete/<int:med_id>/', views.delete_medicine, name='delete_medicine'),
-    path('medicine/edit/<int:med_id>/', views.edit_medicine, name='edit_medicine'),
-    path('smart-dashboard/', views.smart_dashboard, name='smart_dashboard'),
-    path('medicine/toggle-status/', views.toggle_medicine_status, name='toggle_medicine_status'),
-    path('api/adherence-update/', views.get_adherence_update, name='get_adherence_update'),
-    path('reminder/', views.reminder_view, name='reminder'),
-    path('reminder/toggle-setting/', views.toggle_reminder_setting, name='toggle_reminder_setting'),
-    path('quick-call/', views.quick_call_view, name='quick_call'),
-    path('prescription-reader/', views.prescription_reader_view, name='prescription_reader'),
-    path('prescription-reader/process/', views.prescription_process, name='prescription_process'),
-    path('prescription-reader/add-medicines/', views.prescription_add_medicines, name='prescription_add_medicines'),
-    path('nearby-pharmacy/', views.nearby_pharmacy_view, name='nearby_pharmacy'),
+    # ------------------------------------------------------------------ core
+    path("", views.home, name="home"),
+    path("login/", views.login_view, name="login"),
+    path("signup/", views.signup_view, name="signup"),
+    path("logout/", views.logout_view, name="logout"),
+    path("onboarding/", views.onboarding, name="onboarding"),
+    path("healthz/", views.health_check, name="health_check"),
+    path("export/my-data/", views.export_data, name="export_data"),
+    path("dashboard/", views.dashboard, name="dashboard"),
+    path("smart-dashboard/", views.smart_dashboard, name="smart_dashboard"),
+    # -------------------------------------------------------------- profile
+    path("profile/", views.profile_view, name="profile"),
+    path("profile/edit/", views.profile_edit_view, name="profile_edit"),
+    path("profile/edit/save/", views.profile_edit_submit, name="profile_edit_submit"),
+    path("profile/photo/", views.profile_photo_upload_view, name="profile_photo_upload"),
+    path("profile/password/", views.change_password, name="change_password"),
+    # ------------------------------------------------------------- medicines
+    path("medicine/add/", views.add_medicine, name="add_medicine"),
+    path("medicine/add/submit/", views.add_medicine_submit, name="add_medicine_submit"),
+    path("medicine/manage/", views.manage_medicine, name="manage_medicine"),
+    path("medicine/<int:med_id>/", views.medicine_detail, name="medicine_detail"),
+    path("medicine/edit/<int:med_id>/", views.edit_medicine, name="edit_medicine"),
+    path(
+        "medicine/edit/<int:med_id>/save/",
+        views.edit_medicine_submit,
+        name="edit_medicine_submit",
+    ),
+    path("pause/<int:med_id>/", views.pause_medicine, name="pause_medicine"),
+    path("resume/<int:med_id>/", views.resume_medicine, name="resume_medicine"),
+    path("complete/<int:med_id>/", views.complete_medicine, name="complete_medicine"),
+    path("delete/<int:med_id>/", views.delete_medicine, name="delete_medicine"),
+    path(
+        "medicine/toggle-status/",
+        views.toggle_medicine_status,
+        name="toggle_medicine_status",
+    ),
+    path("medicine/<int:log_id>/dose/", views.mark_dose, name="mark_dose"),
+    path("reminder/", views.reminder_view, name="reminder"),
+    path(
+        "reminder/toggle-setting/",
+        views.toggle_reminder_setting,
+        name="toggle_reminder_setting",
+    ),
+    path("api/adherence-update/", views.adherence_api, name="adherence_api"),
+    # ------------------------------------------------------------- emergency
+    path("emergency/", views.emergency, name="emergency"),
+    path("save-emergency/", views.save_emergency_contact, name="save_emergency_contact"),
+    path(
+        "emergency/contacts/<int:contact_id>/delete/",
+        views.delete_emergency_contact,
+        name="delete_emergency_contact",
+    ),
+    path(
+        "emergency/contacts/<int:contact_id>/primary/",
+        views.make_primary,
+        name="make_primary_contact",
+    ),
+    path("emergency/sos/", views.sos_start, name="sos_start"),
+    path("quick-call/", views.quick_call, name="quick_call"),
+    # ---------------------------------------------------------------- health
+    path("health/", views.health_overview, name="health_overview"),
+    path("health/add/", views.add_health_record, name="add_health_record"),
+    path(
+        "health/records/<int:record_id>/delete/",
+        views.delete_health_record,
+        name="delete_health_record",
+    ),
+    path("health/series/<slug:metric>/", views.health_series_api, name="health_series"),
+    path(
+        "health/medical-profile/",
+        views.save_medical_profile,
+        name="save_medical_profile",
+    ),
+    path("health/documents/", views.upload_document, name="upload_document"),
+    path(
+        "health/documents/<int:document_id>/delete/",
+        views.delete_document,
+        name="delete_document",
+    ),
+    # ------------------------------------------------------------------ care
+    path("care/", views.care_circle, name="care_circle"),
+    path("care/hub/", views.care_hub, name="care_hub"),
+    path("care/invite/", views.invite_member, name="care_invite"),
+    path(
+        "care/invitation/<str:token>/",
+        views.accept_invitation,
+        name="care_accept",
+    ),
+    path(
+        "care/<int:link_id>/permissions/",
+        views.update_link_permissions,
+        name="care_update_permissions",
+    ),
+    path("care/<int:link_id>/revoke/", views.revoke_access, name="care_revoke"),
+    path(
+        "care/invitation/<int:invitation_id>/cancel/",
+        views.cancel_invitation,
+        name="care_cancel_invitation",
+    ),
+    # --------------------------------------------------------- notifications
+    path("notifications/", views.notification_list, name="notification_list"),
+    path(
+        "notifications/<int:notification_id>/read/",
+        views.mark_read,
+        name="notification_read",
+    ),
+    path("notifications/read-all/", views.mark_all_read, name="notification_read_all"),
+    path("api/notifications/", views.notification_feed, name="notification_feed"),
+    # ------------------------------------------------------------- assistant
+    path("assistant/", views.assistant, name="assistant"),
+    path("assistant/ask/", views.ask, name="assistant_ask"),
+    path(
+        "assistant/new/",
+        views.new_conversation,
+        name="assistant_new_conversation",
+    ),
+    # ---------------------------------------------------------- prescriptions
+    path("prescription-reader/", views.prescription_reader_view, name="prescription_reader"),
+    path(
+        "prescription-reader/process/",
+        views.prescription_process,
+        name="prescription_process",
+    ),
+    path(
+        "prescription-reader/add-medicines/",
+        views.prescription_add_medicines,
+        name="prescription_add_medicines",
+    ),
+    path("nearby-pharmacy/", views.nearby_pharmacy_view, name="nearby_pharmacy"),
 ]

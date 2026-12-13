@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}One-tap call{% endblock %}
+{% block content %}
+<div class="mg-card-header">
+  <div>
+    <h1 style="margin-bottom:.2rem">One-tap call</h1>
+    <p class="mg-muted mg-small" style="margin:0">Large buttons, no typing. Tap a number to call.</p>
+  </div>
+  <a class="mg-btn mg-btn--outline mg-btn--sm" href="{% url 'emergency' %}">Emergency page</a>
+</div>
+
+<div class="mg-grid mg-grid--2">
+  {% for contact in contacts %}
+    <article class="mg-card">
+      <h2 style="font-size:1.2rem">{{ contact.name }}</h2>
+      <p class="mg-muted mg-small">{{ contact.get_relationship_display }} · priority {{ contact.priority }}</p>
+      <a class="mg-btn mg-btn--primary mg-btn--block" style="font-size:1.15rem" href="{{ contact.tel_link }}">📞 Call {{ contact.phone }}</a>
+      <p class="mg-small mg-muted" style="margin:.7rem 0 0">If the call does not start, dial the number shown above.</p>
+    </article>
+  {% empty %}
+    <div class="mg-card mg-empty">
+      <span class="mg-empty-icon" aria-hidden="true">📇</span>
+      <h2>No contacts saved</h2>
+      <p class="mg-muted">Add an emergency contact first.</p>
+      <a class="mg-btn mg-btn--primary" href="{% url 'emergency' %}">Add a contact</a>
+    </div>
+  {% endfor %}
+
+  <article class="mg-card" style="background:var(--mg-danger-bg)">
+    <h2 style="color:var(--mg-danger);font-size:1.2rem">National emergency numbers</h2>
+    <a class="mg-btn mg-btn--danger mg-btn--block" style="margin-bottom:.6rem" href="tel:112">🚨 Emergency — 112</a>
+    <a class="mg-btn mg-btn--danger mg-btn--block" href="tel:108">🚑 Ambulance — 108</a>
+  </article>
+</div>
+{% endblock %}

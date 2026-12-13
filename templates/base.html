@@ -1,0 +1,104 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153D35">
+  <meta name="description" content="Medigurdian — a calm, accessible way to manage medicines, health records and emergency contacts. Your Health, Our Responsibility.">
+  <title>{% block title %}{{ page_title|default:"Medigurdian" }}{% endblock %} · {{ BRAND_NAME }}</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/medigurdian.css' %}">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<a class="mg-skip-link" href="#main-content">Skip to main content</a>
+
+<div class="mg-shell">
+  <header class="mg-nav">
+    <div class="mg-nav-inner">
+      <a class="mg-brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'home' %}{% endif %}">
+        <span class="mg-brand-mark" aria-hidden="true">M</span>
+        <span class="mg-brand-text">{{ BRAND_NAME }}<small>Your Health, Our Responsibility</small></span>
+      </a>
+
+      <button class="mg-menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-nav-toggle>
+        <span aria-hidden="true">☰</span><span class="mg-sr-only">Menu</span>
+      </button>
+
+      <nav class="mg-nav-links" id="primary-nav" aria-label="Main">
+        {% if user.is_authenticated %}
+          <a class="mg-nav-link" href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+          <a class="mg-nav-link" href="{% url 'manage_medicine' %}" {% if request.resolver_match.url_name == 'manage_medicine' %}aria-current="page"{% endif %}>Medicines</a>
+          <a class="mg-nav-link" href="{% url 'reminder' %}" {% if request.resolver_match.url_name == 'reminder' %}aria-current="page"{% endif %}>Reminders</a>
+          <a class="mg-nav-link" href="{% url 'health_overview' %}" {% if request.resolver_match.url_name == 'health_overview' %}aria-current="page"{% endif %}>Health</a>
+          <a class="mg-nav-link" href="{% url 'emergency' %}" {% if request.resolver_match.url_name == 'emergency' %}aria-current="page"{% endif %}>Emergency</a>
+          <a class="mg-nav-link" href="{% url 'care_circle' %}" {% if request.resolver_match.url_name == 'care_circle' %}aria-current="page"{% endif %}>
+            Care circle{% if PENDING_INVITE_COUNT %}<span class="mg-nav-badge">{{ PENDING_INVITE_COUNT }}</span>{% endif %}
+          </a>
+          <a class="mg-nav-link" href="{% url 'notification_list' %}" {% if request.resolver_match.url_name == 'notification_list' %}aria-current="page"{% endif %}>
+            Alerts{% if UNREAD_NOTIFICATION_COUNT %}<span class="mg-nav-badge" data-unread-badge>{{ UNREAD_NOTIFICATION_COUNT }}</span>{% endif %}
+          </a>
+          <a class="mg-nav-link" href="{% url 'profile' %}" {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %}>Profile</a>
+          <form method="post" action="{% url 'logout' %}" class="d-inline m-0">
+            {% csrf_token %}
+            <button type="submit" class="mg-nav-link" style="background:none;border:0;cursor:pointer;font:inherit;">Sign out</button>
+          </form>
+        {% else %}
+          <a class="mg-nav-link" href="{% url 'account_login' %}">Sign in</a>
+          <a class="mg-btn mg-btn--secondary mg-btn--sm" href="{% url 'account_signup' %}">Create account</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="mg-main {% block main_class %}{% endblock %}">
+    {% if messages %}
+      <div aria-live="polite">
+        {% for message in messages %}
+          <div class="mg-alert mg-alert--{% if message.tags == 'error' %}error{% elif message.tags == 'warning' %}warning{% elif message.tags == 'success' %}success{% else %}info{% endif %}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">
+            <span aria-hidden="true">{% if message.tags == 'error' %}⚠️{% elif message.tags == 'success' %}✅{% elif message.tags == 'warning' %}❗{% else %}ℹ️{% endif %}</span>
+            <div>{{ message }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if user.is_authenticated and SHARED_OWNERS %}
+      {% block owner_switcher %}
+        <div class="mg-shared-banner" role="region" aria-label="Viewing as">
+          <span aria-hidden="true">👥</span>
+          <span>You can view information for:</span>
+          {% for owner in SHARED_OWNERS %}
+            <a class="mg-pill {% if request.GET.owner == owner.pk|stringformat:'s' %}mg-pill--info{% else %}mg-pill--neutral{% endif %}" href="?owner={{ owner.pk }}">{{ owner.get_full_name|default:owner.username }}</a>
+          {% endfor %}
+          {% if request.GET.owner %}
+            <a class="mg-pill mg-pill--neutral" href="?">Back to me</a>
+          {% endif %}
+        </div>
+      {% endblock %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="mg-footer">
+    <div class="mg-footer-inner">
+      <div>
+        <strong>{{ BRAND_NAME }}</strong> · {{ BRAND_TAGLINE }}
+        <div class="mg-small">Medigurdian supports your care — it does not replace a doctor.</div>
+      </div>
+      <div class="mg-small">
+        <a href="{% url 'health_check' %}">Status</a> ·
+        <a href="{% url 'assistant' %}">Health assistant</a> ·
+        {% if user.is_authenticated %}<a href="{% url 'export_data' %}">Download my data</a>{% endif %}
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script src="{% static 'vendor/bootstrap.bundle.min.js' %}" defer></script>
+<script src="{% static 'js/app.js' %}" defer></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

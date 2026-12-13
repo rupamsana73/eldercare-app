@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Health records{% endblock %}
+{% block content %}
+<div class="mg-card-header">
+  <div>
+    <h1 style="margin-bottom:.2rem">Health records</h1>
+    <p class="mg-muted mg-small" style="margin:0">Your own measurements, charted. Medigurdian does not interpret them.</p>
+  </div>
+  {% if can_manage %}
+    <button class="mg-btn mg-btn--primary mg-btn--sm" type="button" data-bs-toggle="collapse" data-bs-target="#addReading" aria-expanded="false" aria-controls="addReading">
+      ＋ Add a reading
+    </button>
+  {% endif %}
+</div>
+
+{% if can_manage %}
+<div class="collapse" id="addReading">
+  <section class="mg-card" style="margin-bottom:1rem">
+    <h2>Add a reading</h2>
+    <form id="readingForm" novalidate>
+      {% csrf_token %}
+      <div class="mg-grid mg-grid--2">
+        <div class="mg-field">
+          <label for="{{ form.metric.id_for_label }}">What did you measure?</label>
+          {{ form.metric }}
+        </div>
+        <div class="mg-field">
+          <label for="{{ form.measured_at.id_for_label }}">When?</label>
+          {{ form.measured_at }}
+        </div>
+        <div class="mg-field">
+          <label for="{{ form.value.id_for_label }}" id="valueLabel">Reading</label>
+          {{ form.value }}
+          <div class="mg-help" id="valueHelp">Units are set automatically for each measurement.</div>
+        </div>
+        <div class="mg-field" id="secondaryField" hidden>
+          <label for="{{ form.secondary_value.id_for_label }}">Diastolic (lower number)</label>
+          {{ form.secondary_value }}
+        </div>
+      </div>
+      <div class="mg-field">
+        <label for="{{ form.notes.id_for_label }}">Note (optional)</label>
+        {{ form.notes }}
+      </div>
+      <div class="mg-btn-row">
+        <button type="submit" class="mg-btn mg-btn--primary">Save reading</button>
+        <span class="mg-small mg-muted">Pressed after measuring — not before.</span>
+      </div>
+    </form>
+    <div id="readingResult" aria-live="polite" style="margin-top:.7rem"></div>
+  </section>
+</div>
+{% endif %}
+
+<section class="mg-grid mg-grid--3" aria-label="Latest readings">
+  {% for card in cards %}
+    <article class="mg-card mg-stat">
+      <span class="mg-stat-label">{{ card.label }}</span>
+      {% if card.record %}
+        <span class="mg-stat-value" style="font-size:1.6rem">{{ card.record.display_value }} <span class="mg-small mg-muted">{{ card.record.unit }}</span></span>
+        <span class="mg-stat-hint">{{ card.record.measured_at|date:"j M Y, H:i" }}</span>
+      {% else %}
+        <span class="mg-stat-value" style="font-size:1.2rem;color:var(--mg-muted)">No readings</span>
+        <span class="mg-stat-hint">Add one to start the trend</span>
+      {% endif %}
+    </article>
+  {% endfor %}
+</section>
+
+<section class="mg-card" style="margin-top:1.1rem" aria-labelledby="trend-heading">
+  <div class="mg-card-header">
+    <h2 id="trend-heading">Trends</h2>
+    <select id="metricSelect" class="form-select form-select-sm" style="max-width:280px;min-height:44px" aria-label="Choose a measurement">
+      <option value="blood_pressure">Blood pressure</option>
+      <option value="blood_glucose">Blood glucose</option>
+      <option value="weight">Weight</option>
+      <option value="heart_rate">Heart rate</option>
+      <option value="spo2">Oxygen saturation</option>
+      <option value="temperature">Body temperature</option>
+    </select>
+  </div>
+  <div class="mg-chart mg-chart--tall"><canvas id="trendChart" aria-label="Trend chart for the selected measurement" role="img"></canvas></div>
+  <p class="mg-small mg-muted" style="margin:.7rem 0 0" id="trendSummary">Showing the last 90 days of records you entered.</p>
+</section>
+
+<div class="mg-grid mg-grid--2" style="margin-top:1.1rem">
+  <section class="mg-card" aria-labelledby="profile-heading">
+    <h2 id="profile-heading">Medical background</h2>
+    <form method="post" action="{% url 'save_medical_profile' %}">
+      {% csrf_token %}
+      <div class="mg-field"><label for="id_conditions">Ongoing conditions</label><textarea name="conditions" id="id_conditions" class="form-control" rows="3" {% if not can_manage %}readonly{% endif %}>{{ medical.conditions }}</textarea></div>
+      <div class="mg-field"><label for="id_allergies">Allergies</label><textarea name="allergies" id="id_allergies" class="form-control" rows="3" {% if not can_manage %}readonly{% endif %}>{{ medical.allergies }}</textarea></div>
+      <div class="mg-field"><label for="id_medical_history">Past illnesses / operations</label><textarea name="medical_history" id="id_medical_history" class="form-control" rows="3" {% if not can_manage %}readonly{% endif %}>{{ medical.medical_history }}</textarea></div>
+      <div class="mg-grid mg-grid--3">
+        <div class="mg-field"><label for="id_doctor_name">Doctor</label><input type="text" name="doctor_name" id="id_doctor_name" class="form-control" value="{{ medical.doctor_name }}" {% if not can_manage %}readonly{% endif %}></div>
+        <div class="mg-field"><label for="id_doctor_phone">Doctor phone</label><input type="tel" name="doctor_phone" id="id_doctor_phone" class="form-control" value="{{ medical.doctor_phone }}" {% if not can_manage %}readonly{% endif %}></div>
+        <div class="mg-field"><label for="id_hospital_name">Hospital / clinic</label><input type="text" name="hospital_name" id="id_hospital_name" class="form-control" value="{{ medical.hospital_name }}" {% if not can_manage %}readonly{% endif %}></div>
+      </div>
+      {% if can_manage %}<button class="mg-btn mg-btn--primary mg-btn--sm" type="submit">Save background</button>{% endif %}
+    </form>
+    <div class="mg-alert mg-alert--plain" style="margin-top:.8rem">
+      <span aria-hidden="true">ℹ️</span>
+      <div>Lists are for your doctor's reference. Medigurdian does not diagnose or suggest treatment.</div>
+    </div>
+  </section>
+
+  <section class="mg-card" aria-labelledby="documents-heading">
+    <h2 id="documents-heading">Documents</h2>
+    {% if can_manage %}
+      <form method="post" action="{% url 'upload_document' %}" enctype="multipart/form-data" class="mg-stack" style="margin-bottom:1rem">
+        {% csrf_token %}
+        <div class="mg-field" style="margin:0">
+          <label for="docTitle">Title</label>
+          <input class="form-control" type="text" name="title" id="docTitle" required maxlength="150" placeholder="e.g. Blood test, March 2026">
+        </div>
+        <div class="mg-field" style="margin:0">
+          <label for="docFile">File (PDF or photo, max 10 MB)</label>
+          <input class="form-control" type="file" name="document" id="docFile" accept=".pdf,.jpg,.jpeg,.png,.webp" required>
+        </div>
+        <button class="mg-btn mg-btn--outline mg-btn--sm" type="submit">Upload</button>
+      </form>
+    {% endif %}
+    {% if documents %}
+      <ul class="mg-timeline">
+        {% for document in documents %}
+          <li style="grid-template-columns:1fr auto">
+            <div>
+              <div class="mg-dose-name">{{ document.title }}</div>
+              <div class="mg-dose-meta">{{ document.uploaded_at|date:"j M Y" }}{% if document.description %} · {{ document.description|truncatechars:50 }}{% endif %}</div>
+            </div>
+            <div class="mg-btn-row">
+              <a class="mg-btn mg-btn--outline mg-btn--sm" href="{{ document.document.url }}" target="_blank" rel="noopener">Open</a>
+              {% if can_manage %}
+                <form method="post" action="{% url 'delete_document' document.pk %}" class="m-0" data-confirm="Delete this document?">
+                  {% csrf_token %}<button class="mg-btn mg-btn--danger mg-btn--sm" type="submit">Delete</button>
+                </form>
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="mg-small mg-muted" style="margin:0">No documents uploaded yet.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="mg-card" style="margin-top:1.1rem">
+  <h2>Recent readings</h2>
+  {% if recent_records %}
+    <table class="mg-table">
+      <thead><tr><th>Measurement</th><th>Value</th><th>When</th><th>Note</th>{% if can_manage %}<th></th>{% endif %}</tr></thead>
+      <tbody>
+        {% for record in recent_records %}
+          <tr>
+            <td>{{ record.get_metric_display }}</td>
+            <td><strong>{{ record.display_value }} {{ record.unit }}</strong></td>
+            <td class="mg-small">{{ record.measured_at|date:"j M Y, H:i" }}</td>
+            <td class="mg-small mg-muted">{{ record.notes|truncatechars:40|default:"—" }}</td>
+            {% if can_manage %}
+              <td>
+                <form method="post" action="{% url 'delete_health_record' record.pk %}" class="m-0" data-confirm="Delete this reading?">
+                  {% csrf_token %}<button class="mg-btn mg-btn--ghost mg-btn--sm" type="submit">Delete</button>
+                </form>
+              </td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="mg-small mg-muted" style="margin:0">No readings yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+{{ series_json|json_script:"series-data" }}
+{{ metrics_meta_json|json_script:"metrics-meta" }}
+<script src="{% static 'vendor/chart.umd.min.js' %}"></script>
+<script>
+(function () {
+  "use strict";
+  const series = JSON.parse(document.getElementById("series-data").textContent);
+  const meta = JSON.parse(document.getElementById("metrics-meta").textContent);
+
+  let chart = null;
+  const canvas = document.getElementById("trendChart");
+  const summary = document.getElementById("trendSummary");
+
+  function render(metric) {
+    const data = series[metric] || { labels: [], values: [], secondary: [] };
+    const info = meta[metric] || {};
+    const empty = !data.labels.length;
+
+    if (chart) { chart.destroy(); chart = null; }
+
+    if (empty) {
+      summary.textContent = "No " + (info.label || metric).toLowerCase() + " readings in the last 90 days. Add one above.";
+      const existing = document.getElementById("trendEmpty");
+      if (!existing && canvas) {
+        const note = document.createElement("div");
+        note.id = "trendEmpty";
+        note.className = "mg-chart-empty";
+        note.textContent = "No readings yet for this measurement.";
+        canvas.parentElement.appendChild(note);
+      }
+      if (canvas) canvas.style.display = "none";
+      return;
+    }
+    const existing = document.getElementById("trendEmpty");
+    if (existing) existing.remove();
+    if (canvas) canvas.style.display = "block";
+
+    const datasets = [{
+      label: info.label + (info.unit ? " (" + info.unit + ")" : ""),
+      data: data.values,
+      borderColor: "#153D35",
+      backgroundColor: "rgba(21,61,53,.08)",
+      fill: true,
+      tension: 0.3,
+      pointRadius: 3,
+    }];
+    if (data.secondary && data.secondary.length) {
+      datasets.push({
+        label: info.secondary_label || "Diastolic",
+        data: data.secondary,
+        borderColor: "#2E7D68",
+        backgroundColor: "rgba(46,125,104,.08)",
+        fill: true,
+        tension: 0.3,
+        pointRadius: 3,
+      });
+    }
+
+    chart = new Chart(canvas, {
+      type: "line",
+      data: { labels: data.labels, datasets: datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { labels: { boxWidth: 14, font: { size: 13 } } },
+          tooltip: { callbacks: { label: (ctx) => ctx.dataset.label + ": " + ctx.formattedValue } },
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: "#566a63", maxTicksLimit: 10 } },
+          y: { beginAtZero: false, grid: { color: "#e3ebe7" }, ticks: { color: "#566a63" } },
+        },
+      },
+    });
+    summary.textContent = data.labels.length + " reading(s) in the last 90 days. Charts are not a diagnosis — show them to your doctor.";
+  }
+
+  const select = document.getElementById("metricSelect");
+  if (select) {
+    select.addEventListener("change", () => render(select.value));
+    render(select.value);
+  }
+
+  const metricInput = document.getElementById("id_metric");
+  const secondaryField = document.getElementById("secondaryField");
+  const valueLabel = document.getElementById("valueLabel");
+  const valueHelp = document.getElementById("valueHelp");
+
+  function syncMetricFields() {
+    if (!metricInput) return;
+    const info = meta[metricInput.value] || {};
+    const isBp = metricInput.value === "blood_pressure";
+    if (secondaryField) secondaryField.hidden = !isBp;
+    if (valueLabel) valueLabel.textContent = isBp ? "Systolic (top number)" : "Reading";
+    if (valueHelp) valueHelp.textContent = "Units: " + (info.unit || "") + ". Expected range " + (info.min || "") + "–" + (info.max || "") + ".";
+  }
+  if (metricInput) {
+    metricInput.addEventListener("change", syncMetricFields);
+    syncMetricFields();
+  }
+
+  const form = document.getElementById("readingForm");
+  if (form) {
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const result = document.getElementById("readingResult");
+      const body = new FormData(form);
+      try {
+        const response = await fetch("{% url 'add_health_record' %}", {
+          method: "POST",
+          headers: {
+            "X-CSRFToken": (document.cookie.match(/csrftoken=([^;]+)/) || [, ""])[1],
+            "X-Requested-With": "XMLHttpRequest",
+          },
+          body: body,
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.error || "Could not save that reading.");
+        result.innerHTML = '<div class="mg-alert mg-alert--success"><span aria-hidden="true">✅</span><div></div></div>';
+        result.firstChild.lastChild.textContent = "Saved: " + data.display + ". " + data.message;
+        window.mgToast("Reading saved.", "success");
+        setTimeout(() => window.location.reload(), 1200);
+      } catch (error) {
+        result.innerHTML = '<div class="mg-alert mg-alert--error"><span aria-hidden="true">⚠️</span><div></div></div>';
+        result.firstChild.lastChild.textContent = error.message;
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}

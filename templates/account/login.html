@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load socialaccount %}
+
+{% block title %}Sign in{% endblock %}
+{% block main_class %}mg-main--narrow{% endblock %}
+
+{% block content %}
+<div class="mg-card">
+  <h1>Welcome back</h1>
+  <p class="mg-muted">Sign in to see today's medicines and reminders.</p>
+
+  {% if GOOGLE_AUTH_ENABLED %}
+    <a class="mg-btn mg-btn--outline mg-btn--block" href="{% provider_login_url 'google' process='login' %}">
+      <span aria-hidden="true">🔵</span> Continue with Google
+    </a>
+    <hr class="mg-divider">
+  {% endif %}
+
+  <form method="post" action="{% url 'account_login' %}" class="mg-stack" novalidate>
+    {% csrf_token %}
+    {% include "account/_form_fields.html" %}
+    {% if redirect_field_name %}<input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">{% endif %}
+    <button type="submit" class="mg-btn mg-btn--primary mg-btn--block">Sign in</button>
+  </form>
+
+  <p class="mg-small mg-muted" style="margin-top:1.2rem">
+    <a href="{% url 'account_reset_password' %}">Forgot your password?</a> ·
+    <a href="{% url 'account_signup' %}">Create an account</a>
+  </p>
+</div>
+
+<div class="mg-alert mg-alert--plain" style="margin-top:1rem">
+  <span aria-hidden="true">🔒</span>
+  <div>We never ask for your password by email or phone. Medigurdian staff will never request it.</div>
+</div>
+{% endblock %}

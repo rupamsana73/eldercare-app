@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Confirm email{% endblock %}
+{% block main_class %}mg-main--narrow{% endblock %}
+{% block content %}
+<div class="mg-card">
+  <h1>Confirm your email</h1>
+  {% if confirmation %}
+    <p class="mg-muted">Please confirm that {{ confirmation.email_address.email }} belongs to you.</p>
+    <form method="post" action="{% url 'account_confirm_email' confirmation.key %}">
+      {% csrf_token %}
+      <button type="submit" class="mg-btn mg-btn--primary">Confirm my email</button>
+    </form>
+  {% else %}
+    <div class="mg-alert mg-alert--warning"><span aria-hidden="true">❗</span><div>This confirmation link has expired. Sign in and request a new one.</div></div>
+    <a class="mg-btn mg-btn--outline" href="{% url 'account_login' %}">Sign in</a>
+  {% endif %}
+</div>
+{% endblock %}

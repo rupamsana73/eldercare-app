@@ -1,0 +1,103 @@
+{% comment %}Shared medicine form fields for add/edit.{% endcomment %}
+{% if form.non_field_errors %}
+  <div class="mg-alert mg-alert--error" role="alert"><span aria-hidden="true">⚠️</span><div>{{ form.non_field_errors|join:" " }}</div></div>
+{% endif %}
+
+<div class="mg-field {% if form.name.errors %}mg-field--error{% endif %}">
+  <label for="{{ form.name.id_for_label }}">Medicine name *</label>
+  {{ form.name }}
+  <datalist id="medicine-names">
+    <option value="Metformin 500"></option>
+    <option value="Amlodipine 5"></option>
+    <option value="Atorvastatin 10"></option>
+    <option value="Paracetamol 500"></option>
+    <option value="Amlodipine + Atenolol"></option>
+    <option value="Levothyroxine 50"></option>
+  </datalist>
+  <div class="mg-help">Write it exactly as your prescription shows it.</div>
+  {% for error in form.name.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
+</div>
+
+<div class="mg-grid mg-grid--2">
+  <div class="mg-field {% if form.dosage_amount.errors %}mg-field--error{% endif %}">
+    <label for="{{ form.dosage_amount.id_for_label }}">Dosage amount</label>
+    {{ form.dosage_amount }}
+    {% for error in form.dosage_amount.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
+  </div>
+  <div class="mg-field {% if form.dosage_unit.errors %}mg-field--error{% endif %}">
+    <label for="{{ form.dosage_unit.id_for_label }}">Dosage unit</label>
+    {{ form.dosage_unit }}
+    {% for error in form.dosage_unit.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
+  </div>
+</div>
+
+<div class="mg-field {% if form.reminder_times.errors %}mg-field--error{% endif %}">
+  <label for="{{ form.reminder_times.id_for_label }}">Reminder times *</label>
+  {{ form.reminder_times }}
+  <div class="mg-help">24-hour clock, separated by commas. Example: <kbd>08:00, 14:00, 20:00</kbd></div>
+  {% for error in form.reminder_times.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
+</div>
+
+<div class="mg-grid mg-grid--2">
+  <div class="mg-field">
+    <label for="{{ form.frequency_type.id_for_label }}">How often</label>
+    {{ form.frequency_type }}
+    {% for error in form.frequency_type.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
+  </div>
+  <div class="mg-field {% if form.dose_per_day.errors %}mg-field--error{% endif %}">
+    <label for="{{ form.dose_per_day.id_for_label }}">Doses per day</label>
+    {{ form.dose_per_day }}
+    {% for error in form.dose_per_day.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
+  </div>
+</div>
+
+<div class="mg-field {% if form.days_of_week_select.errors %}mg-field--error{% endif %}" data-days-field>
+  <span class="mg-label">{{ form.days_of_week_select.label }}</span>
+  <div class="mg-grid mg-grid--4" style="gap:.2rem">
+    {% for checkbox in form.days_of_week_select %}
+      <label class="mg-check">{{ checkbox.tag }}<span>{{ checkbox.choice_label }}</span></label>
+    {% endfor %}
+  </div>
+  <div class="mg-help">Only used when "Custom days" or "Weekly" is selected.</div>
+  {% for error in form.days_of_week_select.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
+</div>
+{{ form.days_of_week }}
+
+<div class="mg-grid mg-grid--3">
+  <div class="mg-field">
+    <label for="{{ form.start_date.id_for_label }}">Start date</label>
+    {{ form.start_date }}
+    {% for error in form.start_date.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
+  </div>
+  <div class="mg-field">
+    <label for="{{ form.duration_days.id_for_label }}">Duration (days)</label>
+    {{ form.duration_days }}
+    {% for error in form.duration_days.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
+  </div>
+  <div class="mg-field">
+    <label for="{{ form.end_date.id_for_label }}">End date</label>
+    {{ form.end_date }}
+    {% for error in form.end_date.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
+  </div>
+</div>
+
+<div class="mg-field">
+  <label for="{{ form.food_timing.id_for_label }}">Food timing</label>
+  {{ form.food_timing }}
+  {% for error in form.food_timing.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
+</div>
+
+<div class="mg-field">
+  <label for="{{ form.special_instructions.id_for_label }}">{{ form.special_instructions.label }}</label>
+  {{ form.special_instructions }}
+</div>
+
+<div class="mg-field">
+  <label for="{{ form.notes.id_for_label }}">Notes for your family or doctor</label>
+  {{ form.notes }}
+</div>
+
+<label class="mg-check">
+  {{ form.is_reminder_enabled }}
+  <span>Send me reminders for this medicine</span>
+</label>
