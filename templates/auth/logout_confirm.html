@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Sign out{% endblock %}
+{% block main_class %}mg-main--narrow{% endblock %}
+{% block content %}
+<div class="mg-card">
+  <h1>Sign out?</h1>
+  <p class="mg-muted">You will need to sign in again to see your medicines and reminders.</p>
+  <form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <div class="mg-btn-row">
+      <button type="submit" class="mg-btn mg-btn--danger">Yes, sign me out</button>
+      <a class="mg-btn mg-btn--outline" href="{% url 'dashboard' %}">Stay signed in</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

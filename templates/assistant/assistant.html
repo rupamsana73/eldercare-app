@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Health assistant{% endblock %}
+{% block content %}
+<div class="mg-card-header">
+  <div>
+    <h1 style="margin-bottom:.2rem">Medigurdian assistant</h1>
+    <p class="mg-muted mg-small" style="margin:0">General health education and help using Medigurdian.</p>
+  </div>
+  <form method="post" action="{% url 'assistant_new_conversation' %}">
+    {% csrf_token %}<button class="mg-btn mg-btn--outline mg-btn--sm" type="submit">Start a new conversation</button>
+  </form>
+</div>
+
+<div class="mg-alert mg-alert--warning" role="note">
+  <span aria-hidden="true">⚕️</span>
+  <div>
+    <strong>This assistant is not a doctor.</strong>
+    {{ disclaimer }} In an emergency, call 112 (India) or your local emergency number.
+  </div>
+</div>
+
+<section class="mg-card" aria-labelledby="chat-heading">
+  <h2 id="chat-heading" class="mg-sr-only">Conversation</h2>
+  <div id="chatLog" aria-live="polite" style="max-height:52vh;overflow-y:auto;padding-right:.4rem">
+    {% for message in conversation_messages %}
+      <div class="mg-alert {% if message.role == 'user' %}mg-alert--info{% else %}mg-alert--plain{% endif %}" style="margin-bottom:.7rem">
+        <span aria-hidden="true">{% if message.role == 'user' %}🙋{% else %}🤖{% endif %}</span>
+        <div>
+          <strong>{% if message.role == 'user' %}You{% else %}Assistant{% endif %}</strong>
+          <div style="white-space:pre-line">{{ message.content }}</div>
+        </div>
+      </div>
+    {% empty %}
+      <p class="mg-muted mg-small">Ask about a medicine instruction, how to record a reading, or how sharing with family works. Try: “What does ‘after food’ mean?”</p>
+    {% endfor %}
+  </div>
+
+  <form method="post" action="{% url 'assistant_ask' %}" id="askForm" style="margin-top:1rem">
+    {% csrf_token %}
+    <input type="hidden" name="conversation_id" value="{{ conversation.pk }}">
+    <div class="mg-field">
+      <label for="question">Your question</label>
+      <textarea id="question" name="question" class="form-control" rows="3" maxlength="1000" required
+                placeholder="e.g. What does ‘after food’ mean on my medicine?"></textarea>
+    </div>
+    <div class="mg-btn-row">
+      <button class="mg-btn mg-btn--primary" type="submit">Ask</button>
+      <span class="mg-small mg-muted">Answers are educational only. Provider: {{ provider|capfirst }}.</span>
+    </div>
+  </form>
+</section>
+
+<div class="mg-card" style="margin-top:1.1rem">
+  <h2 style="font-size:1.05rem">What I can help with</h2>
+  <ul class="mg-small mg-muted" style="margin:0">
+    <li>Explaining wording on a medicine label (“before food”, “twice daily”).</li>
+    <li>How to record a blood pressure or glucose reading in Medigurdian.</li>
+    <li>How reminders, care-circle sharing and the emergency page work.</li>
+  </ul>
+  <h2 style="font-size:1.05rem;margin-top:1rem">What I will never do</h2>
+  <ul class="mg-small mg-muted" style="margin:0">
+    <li>Prescribe a medicine or tell you to change a dose.</li>
+    <li>Diagnose a condition or interpret your symptoms as a diagnosis.</li>
+    <li>Claim that a doctor, pharmacy or emergency service has been contacted.</li>
+  </ul>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  "use strict";
+  const form = document.getElementById("askForm");
+  const log = document.getElementById("chatLog");
+  if (!form) return;
+
+  function bubble(role, text) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "mg-alert " + (role === "user" ? "mg-alert--info" : "mg-alert--plain");
+    wrapper.style.marginBottom = ".7rem";
+    const icon = document.createElement("span");
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = role === "user" ? "🙋" : "🤖";
+    const body = document.createElement("div");
+    const name = document.createElement("strong");
+    name.textContent = role === "user" ? "You" : "Assistant";
+    const content = document.createElement("div");
+    content.style.whiteSpace = "pre-line";
+    content.textContent = text;
+    body.appendChild(name);
+    body.appendChild(content);
+    wrapper.appendChild(icon);
+    wrapper.appendChild(body);
+    log.appendChild(wrapper);
+    log.scrollTop = log.scrollHeight;
+    return wrapper;
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const textarea = document.getElementById("question");
+    const question = textarea.value.trim();
+    if (question.length < 3) return;
+
+    bubble("user", question);
+    textarea.value = "";
+    const pending = bubble("assistant", "Thinking…");
+
+    try {
+      const body = new FormData(form);
+      body.set("question", question);
+      const response = await fetch("{% url 'assistant_ask' %}", {
+        method: "POST",
+        headers: {
+          "X-CSRFToken": body.get("csrfmiddlewaretoken"),
+          "X-Requested-With": "XMLHttpRequest",
+        },
+        body: body,
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.error || "The assistant could not answer.");
+      pending.querySelector("div div:last-child").textContent = data.answer;
+      if (data.conversation_id) form.querySelector('[name="conversation_id"]').value = data.conversation_id;
+    } catch (error) {
+      pending.querySelector("div div:last-child").textContent = error.message;
+    }
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load socialaccount %}
+
+{% block title %}Create your account{% endblock %}
+{% block main_class %}mg-main--narrow{% endblock %}
+
+{% block content %}
+<div class="mg-card">
+  <h1>Create your Medigurdian account</h1>
+  <p class="mg-muted">It takes about a minute. You can add medicines and contacts straight after.</p>
+
+  {% if GOOGLE_AUTH_ENABLED %}
+    <a class="mg-btn mg-btn--outline mg-btn--block" href="{% provider_login_url 'google' process='signup' %}">
+      <span aria-hidden="true">🔵</span> Sign up with Google
+    </a>
+    <hr class="mg-divider">
+  {% endif %}
+
+  <form method="post" action="{% url 'account_signup' %}" class="mg-stack" novalidate>
+    {% csrf_token %}
+    {% include "account/_form_fields.html" %}
+    <button type="submit" class="mg-btn mg-btn--primary mg-btn--block">Create account</button>
+  </form>
+
+  <p class="mg-small mg-muted" style="margin-top:1.2rem">
+    Already registered? <a href="{% url 'account_login' %}">Sign in</a>.
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Edit profile{% endblock %}
+{% block content %}
+<div class="mg-card-header">
+  <h1>Edit profile</h1>
+  <a class="mg-btn mg-btn--outline mg-btn--sm" href="{% url 'profile' %}">Back to profile</a>
+</div>
+
+<div class="mg-grid mg-grid--2">
+  <section class="mg-card">
+    <h2>Personal details</h2>
+    <form method="post" action="{% url 'profile_edit_submit' %}" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="mg-alert mg-alert--error"><span aria-hidden="true">⚠️</span><div>{{ form.non_field_errors|join:" " }}</div></div>
+      {% endif %}
+      <div class="mg-grid mg-grid--2">
+        <div class="mg-field"><label for="id_first_name">First name</label><input class="form-control" type="text" id="id_first_name" name="first_name" value="{{ user.first_name }}" maxlength="150"></div>
+        <div class="mg-field"><label for="id_last_name">Last name</label><input class="form-control" type="text" id="id_last_name" name="last_name" value="{{ user.last_name }}" maxlength="150"></div>
+      </div>
+      <div class="mg-field"><label for="id_email">Email address</label><input class="form-control" type="email" id="id_email" name="email" value="{{ user.email }}"></div>
+
+      <div class="mg-field {% if form.phone_number.errors %}mg-field--error{% endif %}">
+        <label for="{{ form.phone_number.id_for_label }}">Phone number</label>{{ form.phone_number }}
+        {% for error in form.phone_number.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="mg-grid mg-grid--2">
+        <div class="mg-field {% if form.date_of_birth.errors %}mg-field--error{% endif %}">
+          <label for="{{ form.date_of_birth.id_for_label }}">Date of birth</label>{{ form.date_of_birth }}
+          {% for error in form.date_of_birth.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="mg-field"><label for="{{ form.blood_group.id_for_label }}">Blood group</label>{{ form.blood_group }}</div>
+      </div>
+      <div class="mg-field">
+        <label for="{{ form.emergency_note.id_for_label }}">Important medical information</label>{{ form.emergency_note }}
+        <div class="mg-help">Shown on the emergency screen to you and the care members you authorised.</div>
+      </div>
+      <button class="mg-btn mg-btn--primary" type="submit">Save changes</button>
+    </form>
+  </section>
+
+  <div class="mg-stack">
+    <section class="mg-card">
+      <h2>Profile photo</h2>
+      <form method="post" action="{% url 'profile_photo_upload' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="mg-field">
+          <label for="{{ photo_form.profile_image.id_for_label }}">Choose a photo (JPG or PNG, max 10 MB)</label>
+          {{ photo_form.profile_image }}
+          {% for error in photo_form.profile_image.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
+        </div>
+        <button class="mg-btn mg-btn--outline" type="submit">Upload photo</button>
+      </form>
+    </section>
+
+    <section class="mg-card">
+      <h2>Change password</h2>
+      <form method="post" action="{% url 'change_password' %}">
+        {% csrf_token %}
+        <div class="mg-field"><label for="id_old_password">Current password</label><input class="form-control" type="password" name="old_password" id="id_old_password" autocomplete="current-password" required></div>
+        <div class="mg-field"><label for="id_new_password1">New password</label><input class="form-control" type="password" name="new_password1" id="id_new_password1" autocomplete="new-password" required>
+          <div class="mg-help">At least 10 characters. Avoid names, dates and common words.</div>
+        </div>
+        <div class="mg-field"><label for="id_new_password2">Confirm new password</label><input class="form-control" type="password" name="new_password2" id="id_new_password2" autocomplete="new-password" required></div>
+        <button class="mg-btn mg-btn--outline" type="submit">Update password</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

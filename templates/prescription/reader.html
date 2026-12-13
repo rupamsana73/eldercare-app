@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}Prescription reader{% endblock %}
+{% block content %}
+<div class="mg-card-header">
+  <div>
+    <h1 style="margin-bottom:.2rem">Prescription reader</h1>
+    <p class="mg-muted mg-small" style="margin:0">Photograph a prescription — we suggest medicine names for you to confirm.</p>
+  </div>
+  <span class="mg-pill {% if ocr_available %}mg-pill--success{% else %}mg-pill--warning{% endif %}">
+    {% if ocr_available %}OCR ready{% else %}OCR unavailable{% endif %}
+  </span>
+</div>
+
+{% if not ocr_available %}
+  <div class="mg-alert mg-alert--warning" role="alert">
+    <span aria-hidden="true">❗</span>
+    <div><strong>This server has no text reader installed.</strong>
+      You can still add medicines by hand — nothing is lost. Ask the administrator to install Tesseract for photo reading.</div>
+  </div>
+{% endif %}
+
+<div class="mg-grid mg-grid--2">
+  <section class="mg-card">
+    <h2>Upload a photo</h2>
+    <form id="scanForm" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      <div class="mg-field">
+        <label for="{{ form.image.id_for_label }}">Prescription photo</label>
+        {{ form.image }}
+        <div class="mg-help">JPG, PNG or WebP up to 10 MB. {{ scans_left }} scan(s) left today.</div>
+      </div>
+      <button class="mg-btn mg-btn--primary" type="submit" {% if not ocr_available %}disabled{% endif %}>Read this prescription</button>
+    </form>
+    <div id="scanResult" aria-live="polite" style="margin-top:.9rem"></div>
+
+    <div class="mg-alert mg-alert--plain" style="margin-top:1rem">
+      <span aria-hidden="true">ℹ️</span>
+      <div>OCR can misread handwriting. Every suggestion must be checked against the paper prescription before you save it.</div>
+    </div>
+  </section>
+
+  <section class="mg-card">
+    <h2>Recent uploads</h2>
+    {% if recent_prescriptions %}
+      <ul class="mg-timeline">
+        {% for prescription in recent_prescriptions %}
+          <li style="grid-template-columns:1fr auto">
+            <div>
+              <div class="mg-dose-name">Prescription · {{ prescription.uploaded_at|date:"j M Y, H:i" }}</div>
+              <div class="mg-dose-meta">{{ prescription.extracted_text|truncatechars:70|default:"No text stored" }}</div>
+            </div>
+            <a class="mg-btn mg-btn--outline mg-btn--sm" href="{{ prescription.image.url }}" target="_blank" rel="noopener">View</a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="mg-small mg-muted" style="margin:0">No prescriptions uploaded yet.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="mg-card" id="reviewCard" style="margin-top:1.1rem;display:none" aria-labelledby="review-heading">
+  <h2 id="review-heading">Confirm what to add</h2>
+  <p class="mg-small mg-muted">Tick only the medicines that are correct. Adjust doses to match the prescription.</p>
+  <table class="mg-table">
+    <thead><tr><th></th><th>Medicine</th><th>Doses / day</th><th>Confidence</th></tr></thead>
+    <tbody id="reviewBody"></tbody>
+  </table>
+  <div class="mg-btn-row" style="margin-top:.9rem">
+    <button class="mg-btn mg-btn--primary" type="button" id="addSelected">Add selected medicines</button>
+    <button class="mg-btn mg-btn--ghost" type="button" id="dismissReview">Cancel</button>
+  </div>
+  <div id="addResult" aria-live="polite"></div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  "use strict";
+  const form = document.getElementById("scanForm");
+  const result = document.getElementById("scanResult");
+  const reviewCard = document.getElementById("reviewCard");
+  const reviewBody = document.getElementById("reviewBody");
+  const addButton = document.getElementById("addSelected");
+  let currentPrescription = null;
+
+  function alertBox(container, type, message) {
+    container.innerHTML = "";
+    const box = document.createElement("div");
+    box.className = "mg-alert mg-alert--" + type;
+    box.setAttribute("role", type === "error" ? "alert" : "status");
+    const icon = document.createElement("span");
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = type === "error" ? "⚠️" : type === "success" ? "✅" : "ℹ️";
+    const text = document.createElement("div");
+    text.textContent = message;
+    box.appendChild(icon);
+    box.appendChild(text);
+    container.appendChild(box);
+  }
+
+  if (form) {
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = form.querySelector("button[type=submit]");
+      button.setAttribute("aria-busy", "true");
+      alertBox(result, "info", "Reading the photo… this can take a few seconds.");
+      try {
+        const body = new FormData(form);
+        const response = await fetch("{% url 'prescription_process' %}", {
+          method: "POST",
+          headers: {
+            "X-CSRFToken": body.get("csrfmiddlewaretoken"),
+            "X-Requested-With": "XMLHttpRequest",
+          },
+          body: body,
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.error || "Could not read that photo.");
+        alertBox(result, "success", data.message);
+        currentPrescription = data.prescription_id;
+        buildReview(data.matches && data.matches.length ? data.matches : data.detected_medicines.map((n) => ({ detected: n, matched: n, confidence: 0 })));
+      } catch (error) {
+        alertBox(result, "error", error.message);
+      } finally {
+        button.removeAttribute("aria-busy");
+      }
+    });
+  }
+
+  function buildReview(matches) {
+    reviewBody.innerHTML = "";
+    matches.forEach((match, index) => {
+      const name = match.matched || match.detected;
+      if (!name) return;
+      const row = document.createElement("tr");
+      const cellCheck = document.createElement("td");
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = Boolean(match.matched);
+      checkbox.dataset.name = name;
+      checkbox.id = "med-" + index;
+      cellCheck.appendChild(checkbox);
+      const cellName = document.createElement("td");
+      const label = document.createElement("label");
+      label.htmlFor = checkbox.id;
+      label.textContent = name + (match.matched && match.detected !== match.matched ? " (read as “" + match.detected + "”)" : "");
+      cellName.appendChild(label);
+      const cellDose = document.createElement("td");
+      const dose = document.createElement("input");
+      dose.type = "number";
+      dose.min = "1";
+      dose.max = "6";
+      dose.value = "1";
+      dose.className = "form-control";
+      dose.style.maxWidth = "90px";
+      dose.dataset.dose = "true";
+      dose.setAttribute("aria-label", "Doses per day for " + name);
+      cellDose.appendChild(dose);
+      const cellConf = document.createElement("td");
+      cellConf.className = "mg-small mg-muted";
+      cellConf.textContent = match.confidence ? match.confidence + "%" : "not recognised";
+      row.appendChild(cellCheck);
+      row.appendChild(cellName);
+      row.appendChild(cellDose);
+      row.appendChild(cellConf);
+      reviewBody.appendChild(row);
+    });
+    reviewCard.style.display = matches.length ? "block" : "none";
+  }
+
+  const dismiss = document.getElementById("dismissReview");
+  if (dismiss) dismiss.addEventListener("click", () => { reviewCard.style.display = "none"; });
+
+  if (addButton) {
+    addButton.addEventListener("click", async () => {
+      const rows = Array.from(reviewBody.querySelectorAll("tr"));
+      const medicines = rows.filter((row) => row.querySelector("input[type=checkbox]").checked).map((row) => ({
+        name: row.querySelector("input[type=checkbox]").dataset.name,
+        dose_per_day: parseInt(row.querySelector("[data-dose]").value, 10) || 1,
+      }));
+      if (!medicines.length) {
+        alertBox(document.getElementById("addResult"), "error", "Select at least one medicine.");
+        return;
+      }
+      try {
+        const data = await window.mgPostJSON("{% url 'prescription_add_medicines' %}", {
+          medicines: medicines,
+          prescription_id: currentPrescription,
+        });
+        alertBox(document.getElementById("addResult"), "success", data.message);
+        setTimeout(() => { window.location.href = data.redirect || "/medicine/manage/"; }, 1400);
+      } catch (error) {
+        alertBox(document.getElementById("addResult"), "error", error.message);
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}

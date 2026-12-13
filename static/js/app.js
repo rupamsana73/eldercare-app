@@ -1,0 +1,169 @@
+/* Medigurdian front-end helpers — vanilla JS, no build step.
+   Progressive enhancement only: every action also works without JavaScript. */
+(function () {
+  "use strict";
+
+  const csrfToken = () => {
+    const input = document.querySelector('input[name="csrfmiddlewaretoken"]');
+    if (input) return input.value;
+    const match = document.cookie.match(/csrftoken=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : "";
+  };
+
+  /* ------------------------------------------------------------ navigation */
+  const toggle = document.querySelector("[data-nav-toggle]");
+  if (toggle) {
+    toggle.addEventListener("click", () => {
+      const nav = document.getElementById(toggle.getAttribute("aria-controls"));
+      const open = nav.classList.toggle("is-open");
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+  }
+
+  /* --------------------------------------------------------------- toasts */
+  window.mgToast = function (message, type = "success") {
+    const region = document.getElementById("mg-toast-region") || (() => {
+      const el = document.createElement("div");
+      el.id = "mg-toast-region";
+      el.setAttribute("aria-live", "polite");
+      el.style.cssText = "position:fixed;right:1rem;bottom:1rem;z-index:60;max-width:min(92vw,420px)";
+      document.body.appendChild(el);
+      return el;
+    })();
+    const tone = { success: "success", error: "error", warning: "warning", info: "info" }[type] || "info";
+    const toast = document.createElement("div");
+    toast.className = "mg-alert mg-alert--" + tone;
+    toast.style.boxShadow = "0 10px 30px rgba(21,61,53,.18)";
+    toast.innerHTML = '<div></div>';
+    toast.firstChild.textContent = message;
+    region.appendChild(toast);
+    setTimeout(() => toast.remove(), 7000);
+  };
+
+  /* ----------------------------------------------------------- dose marking */
+  document.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-dose-action]");
+    if (!button) return;
+    event.preventDefault();
+
+    const row = button.closest("[data-dose-row]");
+    const url = button.getAttribute("data-url");
+    const action = button.getAttribute("data-dose-action");
+    const label = button.getAttribute("data-label") || "dose";
+    const confirmText = button.getAttribute("data-confirm");
+    if (confirmText && !window.confirm(confirmText)) return;
+
+    const buttons = row ? row.querySelectorAll("[data-dose-action]") : [button];
+    buttons.forEach((b) => b.setAttribute("aria-busy", "true"));
+
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "X-CSRFToken": csrfToken(),
+          "X-Requested-With": "XMLHttpRequest",
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({ action: action }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || "That did not work. Please try again.");
+      }
+
+      if (row) {
+        row.querySelectorAll("[data-dose-action]").forEach((b) => b.classList.remove("is-active"));
+        const status = row.querySelector("[data-dose-status]");
+        if (status) {
+          status.textContent = data.status;
+          status.className = "mg-pill mg-pill--" + ({
+            Taken: "success", Missed: "danger", Skipped: "neutral", Pending: "info",
+          }[data.status] || "neutral");
+        }
+      }
+
+      if (typeof data.adherence === "number") {
+        const counter = document.querySelector("[data-adherence-value]");
+        if (counter) counter.textContent = data.adherence + "%";
+        const bar = document.querySelector("[data-adherence-bar]");
+        if (bar) {
+          bar.style.width = data.adherence + "%";
+          bar.parentElement.setAttribute("aria-valuenow", String(data.adherence));
+        }
+      }
+      window.mgToast(label.charAt(0).toUpperCase() + label.slice(1) + " saved.", "success");
+      setTimeout(() => {
+        if (document.body.dataset.reloadAfterDose === "true") window.location.reload();
+      }, 600);
+    } catch (error) {
+      window.mgToast(error.message, "error");
+    } finally {
+      buttons.forEach((b) => b.removeAttribute("aria-busy"));
+    }
+  });
+
+  /* ------------------------------------------------------- notification poll */
+  const badge = document.querySelector("[data-unread-badge]");
+  if (badge) {
+    const poll = async () => {
+      try {
+        const response = await fetch("/api/notifications/", {
+          headers: { "X-Requested-With": "XMLHttpRequest" },
+        });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (data.unread > 0) {
+          badge.textContent = data.unread;
+          badge.hidden = false;
+        } else {
+          badge.hidden = true;
+        }
+      } catch (error) {
+        /* offline is fine — the badge keeps its server-rendered value */
+      }
+    };
+    poll();
+    setInterval(poll, 60000);
+  }
+
+  /* ---------------------------------------------------------- confirm forms */
+  document.addEventListener("submit", (event) => {
+    const form = event.target;
+    const message = form.getAttribute("data-confirm");
+    if (message && !window.confirm(message)) {
+      event.preventDefault();
+      return;
+    }
+    const submitButton = form.querySelector('button[type="submit"]');
+    if (submitButton && form.dataset.disableOnSubmit !== "false") {
+      submitButton.setAttribute("aria-busy", "true");
+      submitButton.classList.add("is-disabled");
+      setTimeout(() => {
+        submitButton.removeAttribute("aria-busy");
+        submitButton.classList.remove("is-disabled");
+      }, 8000);
+    }
+  });
+
+  /* ------------------------------------------------------- async form posts */
+  window.mgPostJSON = async function (url, payload) {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": csrfToken(),
+        "X-Requested-With": "XMLHttpRequest",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Request failed");
+    return data;
+  };
+
+  /* ----------------------------------------------------------- soft refresh */
+  document.querySelectorAll("[data-auto-refresh]").forEach((element) => {
+    const seconds = parseInt(element.getAttribute("data-auto-refresh"), 10) || 120;
+    setInterval(() => window.location.reload(), seconds * 1000);
+  });
+})();

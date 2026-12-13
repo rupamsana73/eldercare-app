@@ -1,19 +1,22 @@
-import os
-import django
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'eldercare_project.settings')
-django.setup()
+"""Legacy manual OCR smoke script; never run during test discovery."""
 
-from django.test import Client
-from django.contrib.auth.models import User
-import json
+if __name__ == "__main__":
+    import os
+    import django
+    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'eldercare_project.settings')
+    django.setup()
 
-u, _ = User.objects.get_or_create(username='test_ocr_user')
-c = Client()
-c.force_login(u)
+    from django.test import Client
+    from django.contrib.auth.models import User
+    import json
 
-with open(r'C:\Users\Edge\Desktop\sample_prescription.png', 'rb') as f:
-    resp = c.post('/prescription-reader/process/', {'image': f}, HTTP_HOST='127.0.0.1')
+    u, _ = User.objects.get_or_create(username='test_ocr_user')
+    c = Client()
+    c.force_login(u)
 
-data = json.loads(resp.content)
-print('OCR Available:', data.get('ocr_available'))
-print('Extracted Text:', repr(data.get('extracted_text')))
+    with open(r'C:\Users\Edge\Desktop\sample_prescription.png', 'rb') as f:
+        resp = c.post('/prescription-reader/process/', {'image': f}, HTTP_HOST='127.0.0.1')
+
+    data = json.loads(resp.content)
+    print('OCR Available:', data.get('ocr_available'))
+    print('Extracted Text:', repr(data.get('extracted_text')))

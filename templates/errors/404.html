@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block main_class %}mg-main--narrow{% endblock %}
+{% block content %}
+<div class="mg-card mg-empty">
+  <span class="mg-empty-icon" aria-hidden="true">🧭</span>
+  <h1>We could not find that page</h1>
+  <p class="mg-muted">The link may be old. Use the buttons below to get back to something familiar.</p>
+  <div class="mg-btn-row" style="justify-content:center">
+    <a class="mg-btn mg-btn--primary" href="{% url 'dashboard' %}">My dashboard</a>
+    <a class="mg-btn mg-btn--outline" href="{% url 'home' %}">Home page</a>
+  </div>
+</div>
+{% endblock %}

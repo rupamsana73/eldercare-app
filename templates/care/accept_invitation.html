@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Care invitation{% endblock %}
+{% block main_class %}mg-main--narrow{% endblock %}
+{% block content %}
+<div class="mg-card">
+  <h1>Join {{ invitation.owner.get_full_name|default:invitation.owner.username }}'s care circle</h1>
+  <p class="mg-muted">
+    {{ invitation.owner.get_full_name|default:invitation.owner.username }} invited you as a
+    <strong>{{ invitation.get_role_display|lower }}</strong>{% if invitation.relationship %} ({{ invitation.relationship }}){% endif %}.
+  </p>
+
+  <h2 style="font-size:1.05rem">You will be able to see</h2>
+  <ul>
+    {% for key, label in permission_items %}<li>{{ label }}</li>{% endfor %}
+  </ul>
+
+  {% if invitation.message %}
+    <div class="mg-alert mg-alert--info"><span aria-hidden="true">💬</span><div>{{ invitation.message }}</div></div>
+  {% endif %}
+
+  {% if email_matches %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="mg-btn-row">
+        <button class="mg-btn mg-btn--primary" type="submit">Accept and view</button>
+        <a class="mg-btn mg-btn--ghost" href="{% url 'dashboard' %}">Not now</a>
+      </div>
+    </form>
+  {% else %}
+    <div class="mg-alert mg-alert--warning">
+      <span aria-hidden="true">❗</span>
+      <div>This invitation was sent to <strong>{{ invitation.email }}</strong>.
+        You are signed in as {{ user.email|default:user.username }}. Sign in with the invited address to accept.</div>
+    </div>
+    <a class="mg-btn mg-btn--primary" href="{% url 'account_login' %}">Switch account</a>
+  {% endif %}
+
+  <p class="mg-small mg-muted" style="margin-top:1rem">
+    If you were not expecting this invitation you can safely ignore it. Access is only created when you accept.
+  </p>
+</div>
+{% endblock %}

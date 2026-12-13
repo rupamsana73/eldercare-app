@@ -1,81 +1,351 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
+{% load static humanize %}
 
-<head>
-    <meta charset="UTF-8">
-    <title>Dashboard</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/static/style.css">
-</head>
+{% block title %}Dashboard{% endblock %}
 
-<body>
+{% block content %}
+{% if is_viewing_shared %}
+  <div class="mg-shared-banner">
+    <span aria-hidden="true">👥</span>
+    <span>You are viewing <strong>{{ owner.get_full_name|default:owner.username }}</strong>'s dashboard (read-only access they granted you).</span>
+    <a class="mg-pill mg-pill--neutral" href="{% url 'care_hub' %}">People I care for</a>
+  </div>
+{% endif %}
 
-    <!-- TOP BAR -->
-    <div class="top-bar">
-        <div class="menu-icon" onclick="toggleMenu()">☰</div>
-        <div class="title">Elderly Care</div>
+<div class="mg-card-header" style="margin-bottom:1rem">
+  <div>
+    <h1 style="margin-bottom:.15rem">
+      {% if is_viewing_shared %}{{ owner.get_full_name|default:owner.username }}'s day
+      {% else %}Good {% now "H" as hour %}{% if hour < "12" %}morning{% elif hour < "17" %}afternoon{% else %}evening{% endif %}, {{ MEDIGURDIAN_USER_NAME }}{% endif %}
+    </h1>
+    <p class="mg-muted mg-small" style="margin:0">{% now "l, j F Y" %} · {% if can_manage %}Your medicines for today{% else %}Read-only view{% endif %}</p>
+  </div>
+  {% if can_manage %}
+    <div class="mg-btn-row">
+      <a class="mg-btn mg-btn--primary mg-btn--sm" href="{% url 'add_medicine' %}"><span aria-hidden="true">＋</span> Add medicine</a>
+      <a class="mg-btn mg-btn--outline mg-btn--sm" href="{% url 'reminder' %}">Reminder centre</a>
     </div>
+  {% endif %}
+</div>
 
-    <div id="menuBox" class="menu-box">
-        <a href="{% url 'logout' %}">🚪Logout</a>
+{# ------------------------------------------------------------------ stats #}
+<section class="mg-grid mg-grid--4" aria-label="Today's summary">
+  <article class="mg-card mg-stat">
+    <span class="mg-stat-label">Today's doses</span>
+    <span class="mg-stat-value" data-total>{{ summary.total }}</span>
+    <span class="mg-stat-hint">{{ summary.pending }} still to take</span>
+  </article>
+  <article class="mg-card mg-stat mg-stat--success">
+    <span class="mg-stat-label">Taken</span>
+    <span class="mg-stat-value">{{ summary.taken }}</span>
+    <span class="mg-stat-hint">Confirmed by you — never automatic</span>
+  </article>
+  <article class="mg-card mg-stat {% if summary.missed %}mg-stat--danger{% endif %}">
+    <span class="mg-stat-label">Missed</span>
+    <span class="mg-stat-value">{{ summary.missed }}</span>
+    <span class="mg-stat-hint">{{ summary.skipped }} skipped</span>
+  </article>
+  <article class="mg-card mg-stat">
+    <span class="mg-stat-label">Adherence today</span>
+    <span class="mg-stat-value" data-adherence-value>{{ summary.adherence }}%</span>
+    <div class="progress" role="progressbar" aria-label="Adherence today" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ summary.adherence }}" style="height:10px;background:#e6efea">
+      <div class="progress-bar" data-adherence-bar style="width:{{ summary.adherence }}%;background:var(--mg-secondary)"></div>
     </div>
+    <span class="mg-stat-hint">30-day average {{ overall.percent }}% ({{ overall.taken }}/{{ overall.total }})</span>
+  </article>
+</section>
 
-    <!-- DASHBOARD -->
-    <div class="dashboard">
+{# ---------------------------------------------------------------- timeline #}
+<section class="mg-card" aria-labelledby="today-heading" style="margin-top:1.1rem">
+  <div class="mg-card-header">
+    <h2 id="today-heading">Today's medicine timeline</h2>
+    <a class="mg-small" href="{% url 'reminder' %}">See all reminders</a>
+  </div>
 
-        <a href="/smart-dashboard/" class="tile">
-            <h3>Smart Dashboard</h3>
-            <p>Today’s medicines</p>
-        </a>
-
-        <a href="{% url 'reminder' %}" class="tile">
-            <h3>Reminder System</h3>
-            <p>Medicine alerts</p>
-        </a>
-
-        <a href="/medicine/add/" class="tile">
-            <h3>Add Medicine</h3>
-            <p>Add new medicine</p>
-        </a>
-
-
-        <a href="/medicine/manage/" class="tile">
-            <h3>Manage Medicine</h3>
-            <p>Edit / delete</p>
-        </a>
-
-
-        <a href="/prescription-reader/" class="tile">
-            <h3>Prescription Reader</h3>
-            <p>Upload prescription</p>
-        </a>
-
-        <a href="/emergency/" class="tile emergency">
-            <h3>Emergency Assistance</h3>
-            <p>Quick access to urgent help</p>
-        </a>
-
-
-        <a href="/quick-call/" class="tile">
-            <h3>One-Click Call</h3>
-            <p>Call family</p>
-        </a>
-
-        <a href="{% url 'nearby_pharmacy' %}" class="tile">
-            <h3>Nearby Medicine Shop</h3>
-            <p>Find pharmacy</p>
-        </a>
-
+  {% if today_doses %}
+    <ul class="mg-timeline">
+      {% for dose in today_doses %}
+        <li data-dose-row>
+          <span class="mg-time">{{ dose.scheduled_time|time:"H:i" }}</span>
+          <div>
+            <div class="mg-dose-name">{{ dose.medicine.name }}{% if dose.medicine.dosage_amount %} · {{ dose.medicine.dosage_display }}{% endif %}</div>
+            <div class="mg-dose-meta">
+              {{ dose.medicine.food_timing }}{% if dose.medicine.special_instructions %} · {{ dose.medicine.special_instructions|truncatechars:60 }}{% endif %}
+              {% if dose.actual_taken_time %} · taken at {{ dose.actual_taken_time|time:"H:i" }} ({{ dose.get_timing_info.status_badge }}){% endif %}
+            </div>
+          </div>
+          <div class="mg-dose-actions mg-btn-row" style="gap:.4rem">
+            <span class="mg-pill mg-pill--{{ dose.status_colour }}" data-dose-status>
+              {% if dose.status == 'Taken' %}✓ {% elif dose.status == 'Missed' %}✕ {% elif dose.status == 'Skipped' %}– {% endif %}{{ dose.status }}
+            </span>
+            {% if can_manage %}
+              {% if dose.status != 'Taken' %}
+                <button type="button" class="mg-btn mg-btn--secondary mg-btn--sm" data-dose-action="taken" data-label="dose as taken"
+                        data-url="{% url 'mark_dose' dose.pk %}">Taken</button>
+              {% endif %}
+              {% if dose.status == 'Pending' %}
+                <button type="button" class="mg-btn mg-btn--outline mg-btn--sm" data-dose-action="skipped" data-label="dose as skipped"
+                        data-confirm="Mark this dose as skipped? Only skip a dose on your doctor's advice."
+                        data-url="{% url 'mark_dose' dose.pk %}">Skip</button>
+              {% endif %}
+              {% if dose.status != 'Pending' %}
+                <button type="button" class="mg-btn mg-btn--ghost mg-btn--sm" data-dose-action="pending" data-label="dose back to pending"
+                        data-confirm="Change this dose back to pending?"
+                        data-url="{% url 'mark_dose' dose.pk %}">Undo</button>
+              {% endif %}
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="mg-empty">
+      <span class="mg-empty-icon" aria-hidden="true">💊</span>
+      <p><strong>No doses scheduled today.</strong></p>
+      {% if can_manage %}
+        <p class="mg-small">Add your first medicine and Medigurdian will build today's schedule.</p>
+        <a class="mg-btn mg-btn--primary" href="{% url 'add_medicine' %}">Add a medicine</a>
+      {% else %}
+        <p class="mg-small">Nothing has been scheduled for today.</p>
+      {% endif %}
     </div>
-    <!-- FOOTER -->
-    <footer class="footer">
-        <p>© 2026 Elderly Medicine Care</p>
-        <p class="footer-sub">
-            Safe • Simple • Elder Friendly
-        </p>
-    </footer>
-    <script src="/static/script.js"></script>
+  {% endif %}
+</section>
 
-</body>
+{# ------------------------------------------------------------------ charts #}
+<div class="mg-grid mg-grid--2" style="margin-top:1.1rem">
+  <section class="mg-card" aria-labelledby="weekly-heading">
+    <div class="mg-card-header">
+      <h2 id="weekly-heading">Weekly adherence</h2>
+      <span class="mg-small mg-muted">last 7 days</span>
+    </div>
+    {% if overall.total %}
+      <div class="mg-chart"><canvas id="weeklyChart" aria-label="Bar chart of daily adherence over the last seven days" role="img"></canvas></div>
+    {% else %}
+      <div class="mg-chart-empty">No dose history yet. Your chart appears after your first scheduled day.</div>
+    {% endif %}
+  </section>
 
-</html>
+  <section class="mg-card" aria-labelledby="activity-heading">
+    <div class="mg-card-header">
+      <h2 id="activity-heading">Monthly activity</h2>
+      <span class="mg-small mg-muted">last 30 days</span>
+    </div>
+    {% if overall.total %}
+      <div class="mg-chart"><canvas id="activityChart" aria-label="Line chart of taken and missed doses over thirty days" role="img"></canvas></div>
+    {% else %}
+      <div class="mg-chart-empty">Activity appears once doses have been tracked.</div>
+    {% endif %}
+  </section>
+</div>
+
+<div class="mg-grid mg-grid--2" style="margin-top:1.1rem">
+  <section class="mg-card" aria-labelledby="drug-heading">
+    <div class="mg-card-header">
+      <h2 id="drug-heading">Medicine mix</h2>
+      <span class="mg-small mg-muted">{{ active_count }} active</span>
+    </div>
+    {% if drug_mix %}
+      <div class="mg-chart"><canvas id="drugChart" aria-label="Doughnut chart of active medicines by classification" role="img"></canvas></div>
+    {% else %}
+      <div class="mg-chart-empty">Add medicines to see your mix by type.</div>
+    {% endif %}
+  </section>
+
+  <section class="mg-card" aria-labelledby="upcoming-heading">
+    <div class="mg-card-header">
+      <h2 id="upcoming-heading">Coming up</h2>
+      <a class="mg-small" href="{% url 'reminder' %}">Reminder centre</a>
+    </div>
+    {% if upcoming %}
+      <ul class="mg-timeline">
+        {% for dose in upcoming %}
+          <li style="grid-template-columns:1fr auto">
+            <div>
+              <div class="mg-dose-name">{{ dose.medicine.name }}</div>
+              <div class="mg-dose-meta">{{ dose.date|date:"D j M" }} · {{ dose.scheduled_time|time:"H:i" }} · {{ dose.medicine.food_timing }}</div>
+            </div>
+            <span class="mg-pill mg-pill--info">in {{ dose.scheduled_datetime|timeuntil }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="mg-muted mg-small" style="margin:0">Nothing else is scheduled today. {% if summary.missed %}<strong>{{ summary.missed }} dose(s) were missed</strong> — mark them or talk to your doctor.{% endif %}</p>
+    {% endif %}
+
+    <hr class="mg-divider">
+    <h3 style="font-size:1.02rem">Streak</h3>
+    <p class="mg-small mg-muted" style="margin-bottom:0">
+      {% if streak %}🔥 {{ streak }} day{{ streak|pluralize }} in a row with every dose taken.{% else %}No active streak yet — today is a good day to start.{% endif %}
+    </p>
+  </section>
+</div>
+
+{# --------------------------------------------------------------- quick acts #}
+<section class="mg-card" aria-labelledby="quick-heading" style="margin-top:1.1rem">
+  <h2 id="quick-heading">Quick actions</h2>
+  <div class="mg-grid mg-grid--4">
+    <a class="mg-btn mg-btn--outline" href="{% url 'health_overview' %}"><span aria-hidden="true">🩺</span> Add a reading</a>
+    <a class="mg-btn mg-btn--outline" href="{% url 'emergency' %}"><span aria-hidden="true">🚨</span> Emergency contacts</a>
+    <a class="mg-btn mg-btn--outline" href="{% url 'prescription_reader' %}"><span aria-hidden="true">📷</span> Scan prescription</a>
+    <a class="mg-btn mg-btn--outline" href="{% url 'assistant' %}"><span aria-hidden="true">💬</span> Ask a question</a>
+  </div>
+</section>
+
+{# ------------------------------------------------------ activity & contacts #}
+<div class="mg-grid mg-grid--2" style="margin-top:1.1rem">
+  <section class="mg-card" aria-labelledby="recent-heading">
+    <h2 id="recent-heading">Recent activity</h2>
+    {% if activity %}
+      <ul class="mg-timeline">
+        {% for event in activity %}
+          <li style="grid-template-columns:auto 1fr">
+            <span class="mg-pill mg-pill--{{ event.colour }}" aria-hidden="true">●</span>
+            <div>
+              <div class="mg-dose-name">{{ event.title }}</div>
+              <div class="mg-dose-meta">{{ event.detail }} · {{ event.when|naturaltime }}</div>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="mg-muted mg-small" style="margin:0">Nothing recorded yet. Marks and readings appear here.</p>
+    {% endif %}
+  </section>
+
+  <section class="mg-card" aria-labelledby="contacts-heading">
+    <div class="mg-card-header">
+      <h2 id="contacts-heading">Emergency contacts</h2>
+      <a class="mg-small" href="{% url 'emergency' %}">Manage</a>
+    </div>
+    {% if emergency_contacts %}
+      {% for contact in emergency_contacts %}
+        <div class="mg-contact-row">
+          <div>
+            <strong>{{ contact.name }}</strong>
+            {% if contact.is_primary %}<span class="mg-pill mg-pill--success">Primary</span>{% endif %}
+            <div class="mg-dose-meta">{{ contact.get_relationship_display }} · {{ contact.phone }}</div>
+          </div>
+          <a class="mg-btn mg-btn--secondary mg-btn--sm" href="{{ contact.tel_link }}">Call</a>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="mg-muted mg-small">No emergency contacts yet.</p>
+      <a class="mg-btn mg-btn--primary mg-btn--sm" href="{% url 'emergency' %}">Add a contact</a>
+    {% endif %}
+
+    <hr class="mg-divider">
+    <h3 style="font-size:1.02rem">Latest health readings</h3>
+    {% if health_records %}
+      <ul class="mg-small mg-muted" style="margin:0;padding-left:1.1rem">
+        {% for record in health_records %}
+          <li>{{ record.get_metric_display }}: <strong>{{ record.display_value }} {{ record.unit }}</strong> · {{ record.measured_at|date:"j M, H:i" }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="mg-small mg-muted" style="margin:0">No readings recorded yet. <a href="{% url 'health_overview' %}">Add one</a>.</p>
+    {% endif %}
+  </section>
+</div>
+
+<p class="mg-small mg-muted" style="margin-top:1.4rem">
+  Medigurdian records what you enter and reminds you at your chosen times. It does not
+  diagnose, prescribe, or contact emergency services.
+</p>
+{% endblock %}
+
+{% block extra_js %}
+{% if overall.total %}
+{{ weekly|json_script:"weekly-data" }}
+{{ monthly|json_script:"monthly-data" }}
+{{ drug_mix|json_script:"drug-data" }}
+<script src="{% static 'vendor/chart.umd.min.js' %}"></script>
+<script>
+(function () {
+  "use strict";
+  const weekly = JSON.parse(document.getElementById("weekly-data").textContent);
+  const monthly = JSON.parse(document.getElementById("monthly-data").textContent);
+  const drugs = JSON.parse(document.getElementById("drug-data").textContent);
+
+  const grid = { color: "#e3ebe7" };
+  const tick = { color: "#566a63", font: { size: 13 } };
+  const base = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { labels: { boxWidth: 14, font: { size: 13 } } } },
+    scales: { x: { grid: { display: false }, ticks: tick }, y: { beginAtZero: true, grid: grid, ticks: tick } },
+  };
+
+  const weeklyEl = document.getElementById("weeklyChart");
+  if (weeklyEl) {
+    new Chart(weeklyEl, {
+      type: "bar",
+      data: {
+        labels: weekly.map((d) => d.label),
+        datasets: [{
+          label: "Adherence %",
+          data: weekly.map((d) => d.adherence),
+          backgroundColor: weekly.map((d) => (d.total === 0 ? "#cfdcd6" : "#2E7D68")),
+          borderRadius: 8,
+          maxBarThickness: 44,
+        }],
+      },
+      options: { ...base, scales: { ...base.scales, y: { ...base.scales.y, max: 100 } } },
+    });
+  }
+
+  const activityEl = document.getElementById("activityChart");
+  if (activityEl) {
+    new Chart(activityEl, {
+      type: "line",
+      data: {
+        labels: monthly.map((d) => d.label),
+        datasets: [
+          {
+            label: "Taken",
+            data: monthly.map((d) => d.taken),
+            borderColor: "#2E7D68",
+            backgroundColor: "rgba(46,125,104,.14)",
+            fill: true,
+            tension: 0.35,
+            pointRadius: 2,
+          },
+          {
+            label: "Missed",
+            data: monthly.map((d) => d.missed),
+            borderColor: "#A3232B",
+            backgroundColor: "rgba(163,35,43,.08)",
+            fill: true,
+            tension: 0.35,
+            pointRadius: 2,
+          },
+        ],
+      },
+      options: base,
+    });
+  }
+
+  const drugEl = document.getElementById("drugChart");
+  if (drugEl) {
+    new Chart(drugEl, {
+      type: "doughnut",
+      data: {
+        labels: drugs.map((d) => d.label),
+        datasets: [{
+          data: drugs.map((d) => d.count),
+          backgroundColor: ["#153D35", "#2E7D68", "#80BFA7", "#4F9B84", "#A8D3C3", "#226150", "#5F7C73"],
+          borderWidth: 2,
+          borderColor: "#fff",
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom", labels: { boxWidth: 14, font: { size: 13 } } } },
+      },
+    });
+  }
+})();
+</script>
+{% endif %}
+{% endblock %}

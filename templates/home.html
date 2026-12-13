@@ -1,92 +1,100 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Elderly Medicine Care - Smart Health Management</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/static/style.css">
-</head>
-<body>
+{% extends "base.html" %}
+{% load static %}
 
-<!-- Animated Background -->
-<div class="animated-bg">
-    <div class="gradient-blob blob-1"></div>
-    <div class="gradient-blob blob-2"></div>
-    <div class="gradient-blob blob-3"></div>
-</div>
+{% block title %}Medigurdian — medicine reminders and health records for older adults{% endblock %}
+{% block main_class %}{% endblock %}
 
-<!-- Floating Icons -->
-<div class="floating-icons">
-    <div class="icon icon-pill" aria-hidden="true">💊</div>
-    <div class="icon icon-heart" aria-hidden="true">❤️</div>
-    <div class="icon icon-cross" aria-hidden="true">✨</div>
-    <div class="icon icon-capsule" aria-hidden="true">💉</div>
-</div>
+{% block content %}
+<section class="mg-hero" style="margin:-1.6rem -1rem 2rem;">
+  <div class="mg-hero-inner">
+    <div>
+      <span class="mg-eyebrow"><span aria-hidden="true">⚕️</span> Elderly care, made simple</span>
+      <h1>Medicines on time.<br>Family in the loop.</h1>
+      <p class="mg-hero-lead">
+        Medigurdian keeps every dose, reading and emergency contact in one calm place —
+        with large buttons, plain language and reminders that actually arrive.
+      </p>
 
-<!-- Main Container -->
-<div class="page">
-    <div class="hero-wrapper">
-        
-        <!-- Glassmorphism Card -->
-        <div class="hero-card">
-            
-            <!-- Card Header -->
-            <div class="card-header">
-                <div class="brand-icon">⚕️</div>
-            </div>
+      <div class="mg-btn-row" style="margin-top:1.4rem">
+        {% if user.is_authenticated %}
+          <a class="mg-btn mg-btn--primary" href="{% url 'dashboard' %}">Open my dashboard</a>
+        {% else %}
+          <a class="mg-btn mg-btn--primary" href="{% url 'account_signup' %}">Create a free account</a>
+          <a class="mg-btn mg-btn--outline" href="{% url 'account_login' %}">I already have an account</a>
+        {% endif %}
+      </div>
 
-            <!-- Card Content -->
-            <div class="card-content">
-                <h1 class="hero-title">Elderly Medicine Care</h1>
-                
-                <p class="hero-subtitle">
-                    Never miss a dose. Manage medicines smartly, connect with family, and find nearby pharmacies—all in one secure platform.
-                </p>
+      {% if not user.is_authenticated and GOOGLE_AUTH_ENABLED %}
+        <p class="mg-small mg-muted" style="margin-top:1rem">
+          You can also <a href="{% url 'account_login' %}">continue with Google</a>.
+        </p>
+      {% endif %}
 
-                <!-- Features Grid -->
-                <div class="features-grid">
-                    <div class="feature-item">
-                        <span class="feature-icon">🔔</span>
-                        <span class="feature-text">Smart Reminders</span>
-                    </div>
-                    <div class="feature-item">
-                        <span class="feature-icon">👥</span>
-                        <span class="feature-text">Emergency Contacts</span>
-                    </div>
-                    <div class="feature-item">
-                        <span class="feature-icon">🏥</span>
-                        <span class="feature-text">Pharmacy Locator</span>
-                    </div>
-                </div>
-
-                <!-- CTA Button -->
-                <a href="/accounts/google/login/" class="btn-primary google-btn" data-ripple>
-                    <svg class="google-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-                        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-                        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
-                        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-                    </svg>
-                    <span>Continue with Google</span>
-                </a>
-
-                <!-- Trust Badges -->
-                <div class="trust-badges">
-                    <div class="badge">🔒 Secure</div>
-                    <div class="badge">👨‍⚕️ Doctor Approved</div>
-                    <div class="badge">👨‍👩‍👧 Family Safe</div>
-                </div>
-            </div>
-
-            <!-- Decorative Border -->
-            <div class="card-border"></div>
-        </div>
+      <ul class="mg-small mg-muted" style="margin:1.4rem 0 0;padding-left:1.1rem">
+        <li>Free for families · no advertising · your data stays yours</li>
+        <li>Medigurdian never changes a prescription and never contacts emergency services for you</li>
+      </ul>
     </div>
-</div>
 
-<script src="/static/script.js"></script>
+    <div class="mg-card" aria-label="What Medigurdian shows you">
+      <h2 style="font-size:1.15rem">Today at a glance</h2>
+      <div class="mg-stack" style="margin-top:1rem">
+        <div class="mg-alert mg-alert--plain" style="margin:0">
+          <span aria-hidden="true">💊</span>
+          <div><strong>08:00 · Metformin 500 mg</strong>After food · reminder sent to your phone and email</div>
+        </div>
+        <div class="mg-alert mg-alert--success" style="margin:0">
+          <span aria-hidden="true">✅</span>
+          <div><strong>Dose taken at 08:07</strong>Your daughter can see it was on time</div>
+        </div>
+        <div class="mg-alert mg-alert--plain" style="margin:0">
+          <span aria-hidden="true">🩺</span>
+          <div><strong>Blood pressure 128/82</strong>Saved to your health record for the doctor visit</div>
+        </div>
+        <div class="mg-alert mg-alert--warning" style="margin:0">
+          <span aria-hidden="true">🚨</span>
+          <div><strong>Emergency contacts ready</strong>One tap calls your first contact — you stay in control</div>
+        </div>
+      </div>
+      <p class="mg-small mg-muted" style="margin:1rem 0 0">Example layout shown with sample data. Your dashboard only ever shows your own records.</p>
+    </div>
+  </div>
+</section>
 
-</body>
-</html>
+<section class="mg-grid mg-grid--3" aria-label="Features">
+  <article class="mg-card">
+    <h2>Never miss a dose</h2>
+    <p class="mg-muted">Each scheduled dose becomes its own record: Taken, Missed or Skipped. Reminders repeat until you act — nothing is ever marked taken for you.</p>
+  </article>
+  <article class="mg-card">
+    <h2>One dashboard, real numbers</h2>
+    <p class="mg-muted">Adherence, streaks, weekly charts and 30-day activity are calculated from your own records. No sample data, ever.</p>
+  </article>
+  <article class="mg-card">
+    <h2>Family with consent</h2>
+    <p class="mg-muted">Invite a daughter, son or caregiver. They see only what you tick, and you can revoke access in one tap.</p>
+  </article>
+  <article class="mg-card">
+    <h2>Health records that travel</h2>
+    <p class="mg-muted">Blood pressure, glucose, weight, heart rate and documents — charted so your doctor can see the trend.</p>
+  </article>
+  <article class="mg-card">
+    <h2>Emergency ready</h2>
+    <p class="mg-muted">Priority contacts with one-tap calling, medical notes, and honest SOS: we alert your care circle, you make the call.</p>
+  </article>
+  <article class="mg-card">
+    <h2>Built for older eyes</h2>
+    <p class="mg-muted">18px base text, 56px buttons, strong contrast, keyboard support and status shown with words and icons — never colour alone.</p>
+  </article>
+</section>
 
-
+<section class="mg-card" style="margin-top:1.4rem">
+  <h2>About Medigurdian</h2>
+  <p class="mg-muted">
+    Medigurdian is a care-management tool. It records what you tell it and reminds you at the
+    times you set. It does not diagnose conditions, does not prescribe or change medicines, and
+    does not contact emergency services. Always follow your doctor's instructions.
+  </p>
+  <p class="mg-small mg-muted" style="margin-bottom:0">© {% now "Y" %} Medigurdian · Your Health, Our Responsibility.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Access denied{% endblock %}
+{% block main_class %}mg-main--narrow{% endblock %}
+{% block content %}
+<div class="mg-card mg-empty">
+  <span class="mg-empty-icon" aria-hidden="true">🔒</span>
+  <h1>You cannot open this page</h1>
+  <p class="mg-muted">This information belongs to someone else, or has not been shared with your account.</p>
+  <div class="mg-btn-row" style="justify-content:center">
+    <a class="mg-btn mg-btn--primary" href="{% url 'dashboard' %}">Go to my dashboard</a>
+    <a class="mg-btn mg-btn--outline" href="{% url 'care_circle' %}">Manage sharing</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Verify your email{% endblock %}
+{% block main_class %}mg-main--narrow{% endblock %}
+{% block content %}
+<div class="mg-card">
+  <h1>Confirm your email address</h1>
+  <p class="mg-muted">We sent you a link. Opening it confirms your address so password resets reach you.</p>
+  <a class="mg-btn mg-btn--outline" href="{% url 'dashboard' %}">Continue to my dashboard</a>
+</div>
+{% endblock %}

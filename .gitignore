@@ -44,3 +44,6 @@ db.sqlite3-journal
 # OS
 Thumbs.db
 .DS_Store
+
+# Local virtual environments
+.venv/

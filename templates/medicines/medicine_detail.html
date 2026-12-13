@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ medicine.name }}{% endblock %}
+{% block content %}
+<div class="mg-card-header print-hide">
+  <div>
+    <h1 style="margin-bottom:.2rem">{{ medicine.name }}</h1>
+    <p class="mg-muted mg-small" style="margin:0">{{ medicine.dosage_display }} · {{ medicine.get_frequency_type_display }} · {{ medicine.food_timing }}</p>
+  </div>
+  <div class="mg-btn-row">
+    {% if can_manage %}<a class="mg-btn mg-btn--primary mg-btn--sm" href="{% url 'edit_medicine' medicine.pk %}">Edit</a>{% endif %}
+    <a class="mg-btn mg-btn--outline mg-btn--sm" href="{% url 'manage_medicine' %}">Back</a>
+  </div>
+</div>
+
+<div class="mg-grid mg-grid--3">
+  <div class="mg-card mg-stat">
+    <span class="mg-stat-label">Reminder times</span>
+    <span class="mg-stat-value" style="font-size:1.25rem">{{ medicine.schedule_summary }}</span>
+  </div>
+  <div class="mg-card mg-stat">
+    <span class="mg-stat-label">Status</span>
+    <span class="mg-stat-value" style="font-size:1.25rem">{{ medicine.get_status_display }}</span>
+  </div>
+  <div class="mg-card mg-stat">
+    <span class="mg-stat-label">30-day adherence</span>
+    <span class="mg-stat-value">{{ adherence.percent }}%</span>
+    <span class="mg-stat-hint">{{ adherence.taken }} of {{ adherence.total }} doses</span>
+  </div>
+</div>
+
+{% if medicine.special_instructions %}
+  <div class="mg-alert mg-alert--info" style="margin-top:1rem"><span aria-hidden="true">ℹ️</span><div>{{ medicine.special_instructions }}</div></div>
+{% endif %}
+
+<div class="mg-card" style="margin-top:1rem">
+  <h2>Dose history</h2>
+  {% if logs %}
+    <table class="mg-table">
+      <thead><tr><th>Date</th><th>Time</th><th>Status</th><th>Taken at</th><th>Timing</th></tr></thead>
+      <tbody>
+        {% for log in logs %}
+          <tr>
+            <td>{{ log.date|date:"D j M Y" }}</td>
+            <td>{{ log.scheduled_time|time:"H:i" }}</td>
+            <td><span class="mg-pill mg-pill--{{ log.status_colour }}">{{ log.status }}</span></td>
+            <td>{% if log.actual_taken_time %}{{ log.actual_taken_time|date:"H:i" }}{% else %}—{% endif %}</td>
+            <td class="mg-small mg-muted">{{ log.get_timing_info.status_badge|default:"—" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="mg-muted mg-small">No doses recorded for this medicine yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

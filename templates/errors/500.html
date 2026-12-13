@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Something went wrong{% endblock %}
+{% block main_class %}mg-main--narrow{% endblock %}
+{% block content %}
+<div class="mg-card mg-empty">
+  <span class="mg-empty-icon" aria-hidden="true">🛠️</span>
+  <h1>Something went wrong on our side</h1>
+  <p class="mg-muted">Please try again, or use the emergency page if you need urgent help.</p>
+  <div class="mg-btn-row" style="justify-content:center">
+    <a class="mg-btn mg-btn--primary" href="{% url 'dashboard' %}">Try again</a>
+    <a class="mg-btn mg-btn--danger" href="{% url 'emergency' %}">Emergency page</a>
+  </div>
+</div>
+{% endblock %}

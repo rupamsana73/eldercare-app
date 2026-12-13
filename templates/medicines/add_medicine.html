@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Add medicine{% endblock %}
+{% block main_class %}mg-main--narrow{% endblock %}
+{% block content %}
+<div class="mg-card">
+  <h1>Add a medicine</h1>
+  <p class="mg-muted">Enter it exactly as the prescription says. You can change anything later.</p>
+  <form method="post" action="{% url 'add_medicine_submit' %}" novalidate>
+    {% csrf_token %}
+    {% include "medicines/_medicine_form.html" %}
+    <div class="mg-btn-row" style="margin-top:1.2rem">
+      <button type="submit" class="mg-btn mg-btn--primary">Save medicine</button>
+      <a class="mg-btn mg-btn--ghost" href="{% url 'manage_medicine' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+<div class="mg-alert mg-alert--plain" style="margin-top:1rem">
+  <span aria-hidden="true">ℹ️</span>
+  <div>Medigurdian never changes a dose for you. If a time or amount looks wrong, check with your doctor or pharmacist.</div>
+</div>
+{% endblock %}
