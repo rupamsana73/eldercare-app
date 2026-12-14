@@ -19,7 +19,7 @@
   <form method="post" action="{% url 'account_login' %}" class="mg-stack" novalidate>
     {% csrf_token %}
     {% include "account/_form_fields.html" %}
-    {% if redirect_field_name %}<input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">{% endif %}
+    {{ redirect_field }}
     <button type="submit" class="mg-btn mg-btn--primary mg-btn--block">Sign in</button>
   </form>
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib import messages
@@ -12,6 +13,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from accounts import constants
@@ -34,7 +36,14 @@ def home(request):
 @require_GET
 def login_view(request):
     """Legacy URL kept for bookmarks: allauth owns the real login page."""
-    return redirect(f"{reverse('account_login')}?next={request.GET.get('next', '/dashboard/')}")
+    next_url = request.GET.get("next")
+    if not next_url or not url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return redirect("account_login")
+    return redirect(f"{reverse('account_login')}?{urlencode({'next': next_url})}")
 
 
 @require_GET

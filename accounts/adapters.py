@@ -9,9 +9,6 @@ from django.urls import reverse
 class MedigurdianAccountAdapter(DefaultAccountAdapter):
     """Keep allauth's behaviour but route users to the Medigurdian dashboard."""
 
-    def get_login_redirect_url(self, request):
-        return request.GET.get("next") or reverse("dashboard")
-
     def get_signup_redirect_url(self, request):
         return reverse("onboarding")
 

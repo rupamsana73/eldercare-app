@@ -9,6 +9,7 @@ Environment variables
 ---------------------
 SECRET_KEY              Django secret key (required in production)
 DEBUG                   "True"/"False" (default: False — safe by default)
+.env                    Loaded from the project root; OS environment variables take precedence
 ALLOWED_HOSTS           Comma separated host list
 CSRF_TRUSTED_ORIGINS    Comma separated origins, e.g. https://medigurdian.onrender.com
 DATABASE_URL            postgres://... (falls back to local SQLite)
@@ -25,7 +26,14 @@ TIME_ZONE               IANA timezone used for scheduling (default Asia/Kolkata)
 from pathlib import Path
 import os
 
+from decouple import Config, RepositoryEmpty, RepositoryEnv
+
 BASE_DIR = Path(__file__).resolve().parent.parent
+ENV_FILE = BASE_DIR / '.env'
+ENV_REPOSITORY = (
+    RepositoryEnv(str(ENV_FILE)) if ENV_FILE.is_file() else RepositoryEmpty()
+)
+ENV_CONFIG = Config(ENV_REPOSITORY)
 
 
 # ---------------------------------------------------------------------------
@@ -33,13 +41,21 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # ---------------------------------------------------------------------------
 def get_env(key, default=None, var_type=str):
     """Read an environment variable and cast it to the requested type."""
-    value = os.environ.get(key, default)
+    value = ENV_CONFIG(key, default=default)
     if value is None:
         return None
     if var_type == bool:
         if isinstance(value, bool):
             return value
-        return str(value).strip().lower() in ('true', '1', 'yes', 'on')
+        normalized = str(value).strip().lower()
+        if normalized in ('true', '1', 'yes', 'on'):
+            return True
+        if normalized in ('false', '0', 'no', 'off'):
+            return False
+        raise ValueError(
+            f"Environment variable {key} must be a boolean "
+            "(true/false, 1/0, yes/no, or on/off)."
+        )
     if var_type == int:
         try:
             return int(value)
@@ -169,8 +185,8 @@ AUTHENTICATION_BACKENDS = [
     'allauth.account.auth_backends.AuthenticationBackend',
 ]
 
-LOGIN_URL = '/accounts/login/'
-LOGIN_REDIRECT_URL = '/dashboard/'
+LOGIN_URL = 'account_login'
+LOGIN_REDIRECT_URL = 'dashboard'
 LOGOUT_REDIRECT_URL = '/'
 
 SITE_ID = 1
