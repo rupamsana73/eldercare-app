@@ -29,6 +29,17 @@ class SecurityHeadersMiddleware(MiddlewareMixin):
         "object-src 'none'"
     )
 
+    def process_request(self, request):
+        # Render replaces Host. Use the configured, allowlisted frontend only
+        # for Google routes marked by our Vercel rewrite, including token exchange.
+        if (
+            request.path_info.startswith("/accounts/google/")
+            and request.GET.get("_via") == "vercel"
+            and settings.SITE_DOMAIN in settings.ALLOWED_HOSTS
+            and settings.SITE_DOMAIN.endswith(".vercel.app")
+        ):
+            request.META["HTTP_HOST"] = settings.SITE_DOMAIN
+
     def process_response(self, request, response):
         if settings.DEBUG and self._is_http_preview(request):
             # The sandbox preview is served over plain HTTP inside an iframe:
