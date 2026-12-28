@@ -7,6 +7,7 @@ writeFileSync(out + "/config.json", JSON.stringify({
   version: 3,
   routes: [
     {handle: "filesystem"},
+    {src: "/accounts/google/(.*)", dest: "https://eldercare-app-2pwk.onrender.com/accounts/google/$1?_via=vercel"},
     {src: "/(.*)", dest: "https://eldercare-app-2pwk.onrender.com/$1"}
   ]
 }));
