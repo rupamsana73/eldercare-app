@@ -241,7 +241,10 @@ def extract_medicine_candidates(text: str) -> List[str]:
             word_lower = word.lower()
             
             # Skip noise words
-            if word_lower in noise_words:
+            if word_lower in noise_words or word_lower in PRESCRIPTION_KEYWORDS or word_lower in {
+                'tablets', 'capsules', 'tabs', 'caps', 'solution', 'spray', 'gel', 'patch',
+                'inhaler', 'lotion', 'powder', 'sachet', 'oral', 'topical',
+            }:
                 continue
             
             # If preceded by prescription keywords, likely a medicine
