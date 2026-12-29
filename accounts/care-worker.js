@@ -1,20 +1,69 @@
 self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+
+async function preview(ticket) {
+  if (!ticket) return null;
+  try {
+    const response = await fetch('/api/push-preview/', {
+      method:'POST', body:ticket, credentials:'same-origin', cache:'no-store', redirect:'error'
+    });
+    return response.ok ? await response.json() : null;
+  } catch { return null; }
+}
+
 self.addEventListener('push', event => event.waitUntil((async () => {
   const payload = event.data?.json() || {};
   const test = payload.test;
   const id = Number(payload.dose) || 0;
-  await self.registration.showNotification(test ? 'Medigurdian · Test alert' : 'Medigurdian · Reminder', {
-    body: test ? 'Your browser received this test. No dose is due from this alert.' : 'Open your schedule to check your reminders.',
+  const details = await preview(payload.ticket);
+  const options = {
+    body: details ? details.amount + ' · ' + details.time + ' · Medigurdian' :
+      test ? 'Test only. No dose is due from this alert.' : 'Open your schedule to check your reminders.',
     tag: test ? 'care-test' : 'care-' + id,
-    icon: '/app-icon/192.png',
-    timestamp: Date.now(),
-    data: { id }
-  });
-  if (test) await fetch('/api/push-receipt/', {method:'POST', body:test, credentials:'omit'});
+    icon: '/app-icon/192.png', timestamp: Date.now(),
+    data: {id, ticket:details ? payload.ticket : null}
+  };
+  const title = details ? details.name : test ? 'Medigurdian · Test alert' : 'Medigurdian · Reminder';
+  if (details) options.actions = [{action:'taken',title:'Taken'}];
+  if (test && payload.preview) {
+    options.body = 'Example medicine · 1 unit · Test only. No dose will be recorded.';
+    options.actions = [{action:'demo',title:'Taken (test)'}];
+    options.data.demo = true;
+  }
+  try { await self.registration.showNotification(title, options); }
+  catch {
+    delete options.actions;
+    await self.registration.showNotification(title, options);
+  }
+  if (test) await fetch('/api/push-receipt/', {method:'POST',body:test,credentials:'omit'});
 })()));
+
 self.addEventListener('notificationclick', event => {
+  const {id,ticket,demo} = event.notification.data || {};
   event.notification.close();
-  const id = Number(event.notification.data?.id);
-  event.waitUntil(clients.openWindow('/dashboard/' + (id ? '#dose-' + id : '#device-alerts')));
+  event.waitUntil((async () => {
+    if (demo && event.action === 'demo') {
+      return self.registration.showNotification('Test complete', {body:'No dose was recorded.',tag:'care-test'});
+    }
+    if (event.action === 'taken' && ticket) {
+      const details = await preview(ticket);
+      if (details) {
+        const result = await fetch('/api/push-taken/', {
+          method:'POST', body:ticket, credentials:'same-origin', redirect:'error',
+          headers:{'X-CSRFToken':details.csrf}
+        }).catch(()=>null);
+        if (result?.status === 204) {
+          const windows = await clients.matchAll({type:'window',includeUncontrolled:true});
+          for (const win of windows) win.postMessage({type:'dose-recorded',id});
+          return self.registration.showNotification('Marked as taken', {
+            body:'Open your dashboard to review or undo.',tag:'care-'+id,data:{id}
+          });
+        }
+      }
+      return self.registration.showNotification('Check your schedule', {
+        body:'Could not confirm this update. Open the dashboard to check the dose.',tag:'care-'+id,data:{id}
+      });
+    }
+    return clients.openWindow('/dashboard/' + (Number(id) ? '#dose-'+Number(id) : '#device-alerts'));
+  })());
 });

@@ -83,9 +83,12 @@ def device(request):
             return HttpResponse(status=429)
         PushDevice.objects.update_or_create(fingerprint=fp, defaults={
             'user': request.user, 'subscription': cipher().encrypt(json.dumps(info).encode()).decode(),
-            'test_at': None, 'test_received': None})
+            'test_at': None, 'test_received': None, 'show_details': False, 'delivered': [], 'last_tick': None})
     elif action == 'disable':
         rows.delete()
+    elif action in ('details-on', 'details-off'):
+        if not rows.update(show_details=action == 'details-on'):
+            return HttpResponse(status=404)
     elif action == 'test':
         with transaction.atomic():
             row = rows.select_for_update().first()
@@ -102,7 +105,7 @@ def device(request):
     elif action != 'status':
         return HttpResponse(status=400)
     row = rows.first()
-    return JsonResponse(dict(key=pub, enabled=bool(row), received=bool(row and row.test_received),
+    return JsonResponse(dict(key=pub, enabled=bool(row), details=bool(row and row.show_details), received=bool(row and row.test_received),
                              sent=bool(row and row.delivered and MedicineDoseLog.objects.filter(
                                  user=request.user, pk__in=row.delivered, date=timezone.localdate()).exists()), checked=row.last_tick if row else None))
 
@@ -130,7 +133,7 @@ def test_send(pk, stamp):
         row = PushDevice.objects.filter(pk=pk, test_at=stamp).first()
         if row:
             token = signing.dumps([pk, stamp.isoformat()], salt='push-test')
-            if send(row, {'test': token}, 120):
+            if send(row, {'test': token, 'preview': row.show_details}, 120):
                 log.info('Device test accepted')
     except Exception as exc:
         log.warning('Device test failed %s', type(exc).__name__)
@@ -162,14 +165,19 @@ def dispatch(pk):
         start, end = now - timedelta(minutes=30), now
         pending = MedicineDoseLog.objects.filter(
             user=row.user, date__range=(timezone.localdate(start), timezone.localdate(end)),
-            status=constants.DoseStatus.PENDING.value, medicine__is_reminder_enabled=True,
+            status=constants.DoseStatus.PENDING.value, medicine__user_id=row.user_id, medicine__is_reminder_enabled=True,
             medicine__status=constants.MedicineStatus.ACTIVE.value
         ).select_related('medicine').exclude(pk__in=row.delivered)
-        ids = [d.pk for d in pending if start <= d.scheduled_datetime <= end and d.medicine.occurs_on(d.date)]
-        if ids:
-            if not send(row, {'dose': ids[0]}, 300):
+        due = [d for d in pending if start <= d.scheduled_datetime <= end and d.medicine.occurs_on(d.date)]
+        for dose in due:
+            payload = {'dose': dose.pk}
+            if row.show_details:
+                payload['ticket'] = signing.dumps(ticket_data(row, dose), salt='dose-push-v1')
+            if not send(row, payload, 300):
+                if row.pk:
+                    row.save(update_fields=['delivered'])
                 return bool(row.pk)
-            row.delivered = (row.delivered + ids)[-500:]
+            row.delivered = (row.delivered + [dose.pk])[-500:]
         row.last_tick = now
         row.save(update_fields=['last_tick', 'delivered'])
 
@@ -256,3 +264,62 @@ def icon(request, size):
     image.resize((size, size), Image.Resampling.LANCZOS).save(response, "PNG")
     response['Cache-Control'] = 'public, max-age=86400'
     return response
+
+
+def ticket_data(row, dose):
+    med = dose.medicine
+    version = salted_hmac('dose-details', json.dumps([
+        med.pk, med.name, med.dosage_display, str(dose.date),
+        str(dose.scheduled_time), dose.updated_at.isoformat()
+    ])).hexdigest()
+    return [row.pk, row.user_id, dose.pk, version]
+
+
+def resolve_ticket(request, lock=False):
+    if not request.user.is_authenticated or len(request.body) > 1024:
+        return None
+    try:
+        data = signing.loads(request.body.decode(), salt='dose-push-v1', max_age=3600)
+        device_id, owner, dose_id, _ = data
+    except (signing.BadSignature, ValueError, TypeError):
+        return None
+    if owner != request.user.pk:
+        return None
+    devices = PushDevice.objects.filter(user_id=owner, pk=device_id, show_details=True)
+    logs = MedicineDoseLog.objects.select_related('medicine').filter(
+        pk=dose_id, user_id=owner, medicine__user_id=owner,
+        status=constants.DoseStatus.PENDING.value, medicine__is_reminder_enabled=True,
+        medicine__status=constants.MedicineStatus.ACTIVE.value)
+    if lock:
+        devices = devices.select_for_update()
+        logs = logs.select_for_update()
+    row = devices.first()
+    dose = logs.first()
+    if not row or not dose or ticket_data(row, dose) != data or not dose.medicine.occurs_on(dose.date):
+        return None
+    return dose
+
+
+@csrf_exempt
+@require_POST
+def push_preview(request):
+    # Read only. Require the signed push ticket and the owner's current login.
+    from django.middleware.csrf import get_token
+    dose = resolve_ticket(request)
+    if not dose:
+        return HttpResponse(status=409)
+    return JsonResponse(dict(name=dose.medicine.name, amount=dose.medicine.dosage_display,
+                             time=dose.scheduled_time.strftime('%H:%M'), csrf=get_token(request)),
+                        headers={'Cache-Control': 'no-store'})
+
+
+@require_POST
+@transaction.atomic
+def push_taken(request):
+    from .services import audit
+    dose = resolve_ticket(request, lock=True)
+    if not dose:
+        return HttpResponse(status=409)
+    doses.mark_dose(dose, constants.DoseStatus.TAKEN.value, actor=request.user)
+    audit.log(request, 'dose_taken', target=f'dose:{dose.pk}')
+    return HttpResponse(status=204)

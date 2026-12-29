@@ -3,6 +3,8 @@
  if (!panel) return;
  const [toggle, test] = panel.querySelectorAll('button');
  const note = panel.querySelector('output');
+ const pref = panel.querySelector('#detail-pref');
+ const details = pref.querySelector('input');
  let reg, sub, state;
  const say = msg => note.textContent = msg;
  async function call(action) {
@@ -12,12 +14,14 @@
    });
    if (!response.ok || response.redirected) throw Error(response.status === 429 ? 'Wait a minute before testing again.' : 'Could not update alerts. Refresh and try again.');
    state = await response.json();
+   pref.hidden = !state.enabled;
+   details.checked = !!state.details;
    toggle.hidden = false;
    test.hidden = !state.enabled;
    toggle.textContent = state.enabled ? 'Turn off' : 'Enable alerts';
    panel.classList.toggle('enabled',state.enabled);
    if (!state.enabled) {
-     say('Get reminders even with the app tab closed.'); return;
+     say('Enable alerts separately on each phone or browser.'); return;
    }
    const messages = ['On for this browser.'];
    if (state.received) messages.push('Test displayed.');
@@ -37,8 +41,8 @@
    }
  }
  function run(fn) {
-   toggle.disabled = test.disabled = true;
-   fn().catch(e => say(e.message)).finally(()=>{ toggle.disabled = test.disabled = false; });
+   details.disabled = toggle.disabled = test.disabled = true;
+   fn().catch(e => say(e.message)).finally(()=>{ details.disabled = toggle.disabled = test.disabled = false; });
  }
  if (!('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window)) {
    say('Use a supported browser. On iPhone, add this site to your Home Screen and open it there.'); return;
@@ -60,6 +64,17 @@
    if (sub) await sub.unsubscribe();
    sub = await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:state.key});
    await call('enable');
+ });
+ details.onchange = () => run(async () => {
+   try {
+     await call(details.checked ? 'details-on' : 'details-off');
+     if (!details.checked) {
+       for (const n of await reg.getNotifications()) if (n.tag.startsWith('care-')) n.close();
+     }
+   } finally { details.checked = !!state.details; }
+ });
+ navigator.serviceWorker.addEventListener('message', event => {
+   if (event.data?.type === 'dose-recorded' && document.getElementById('dose-'+event.data.id)) location.reload();
  });
  test.onclick = () => run(async () => {
    await call('test');

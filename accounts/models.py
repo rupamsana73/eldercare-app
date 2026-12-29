@@ -340,7 +340,7 @@ class Medicine(models.Model):
     def dosage_display(self):
         if self.dosage_amount is None:
             return "Dosage not recorded"
-        amount = f"{self.dosage_amount.normalize():f}".rstrip("0").rstrip(".")
+        amount = f"{self.dosage_amount.normalize():f}"
         return f"{amount} {self.dosage_unit}"
 
     @property
@@ -981,3 +981,4 @@ class PushDevice(models.Model):
     test_received = models.DateTimeField(null=True)
     last_tick = models.DateTimeField(null=True)
     delivered = models.JSONField(default=list)
+    show_details = models.BooleanField(default=False)

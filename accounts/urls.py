@@ -13,6 +13,8 @@ from . import views
 from . import push
 
 urlpatterns = [
+    path("api/push-preview/", push.push_preview),
+    path("api/push-taken/", push.push_taken),
     path("health/reminder-clock/", push.clock_health),
     path("care.webmanifest", push.manifest),
     path("app-icon/<int:size>.png", push.icon),
