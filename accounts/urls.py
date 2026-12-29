@@ -6,10 +6,13 @@ is now POST-only and every page has a namespace-free name used by templates.
 """
 
 from django.urls import path
+from django.views.generic import TemplateView
 
 from . import views
 
 urlpatterns = [
+    path("privacy/", TemplateView.as_view(template_name="privacy.html"), name="privacy"),
+    path("terms/", TemplateView.as_view(template_name="terms.html"), name="terms"),
     # ------------------------------------------------------------------ core
     path("", views.home, name="home"),
     path("login/", views.login_view, name="login"),
