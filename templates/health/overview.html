@@ -5,17 +5,17 @@
 <div class="mg-card-header">
   <div>
     <h1 style="margin-bottom:.2rem">Health records</h1>
-    <p class="mg-muted mg-small" style="margin:0">Your own measurements, charted. Medigurdian does not interpret them.</p>
+    <p class="mg-muted mg-small" style="margin:0">Track measurements over time and keep your documents together.</p>
   </div>
   {% if can_manage %}
-    <button class="mg-btn mg-btn--primary mg-btn--sm" type="button" data-bs-toggle="collapse" data-bs-target="#addReading" aria-expanded="false" aria-controls="addReading">
-      ＋ Add a reading
+    <button class="mg-btn mg-btn--primary mg-btn--sm" type="button" data-bs-toggle="collapse" data-bs-target="#addReading" aria-expanded="{% if request.GET.new %}true{% else %}false{% endif %}" aria-controls="addReading">
+      Add a reading
     </button>
   {% endif %}
 </div>
 
 {% if can_manage %}
-<div class="collapse" id="addReading">
+<div class="collapse{% if request.GET.new %} show{% endif %}" id="addReading">
   <section class="mg-card" style="margin-bottom:1rem">
     <h2>Add a reading</h2>
     <form id="readingForm" novalidate>
@@ -100,7 +100,7 @@
       {% if can_manage %}<button class="mg-btn mg-btn--primary mg-btn--sm" type="submit">Save background</button>{% endif %}
     </form>
     <div class="mg-alert mg-alert--plain" style="margin-top:.8rem">
-      <span aria-hidden="true">ℹ️</span>
+      
       <div>Lists are for your doctor's reference. Medigurdian does not diagnose or suggest treatment.</div>
     </div>
   </section>
@@ -295,12 +295,12 @@
         });
         const data = await response.json();
         if (!response.ok || !data.success) throw new Error(data.error || "Could not save that reading.");
-        result.innerHTML = '<div class="mg-alert mg-alert--success"><span aria-hidden="true">✅</span><div></div></div>';
+        result.innerHTML = '<div class="mg-alert mg-alert--success"><div></div></div>';
         result.firstChild.lastChild.textContent = "Saved: " + data.display + ". " + data.message;
         window.mgToast("Reading saved.", "success");
-        setTimeout(() => window.location.reload(), 1200);
+        setTimeout(() => window.location.replace(window.location.pathname), 1200);
       } catch (error) {
-        result.innerHTML = '<div class="mg-alert mg-alert--error"><span aria-hidden="true">⚠️</span><div></div></div>';
+        result.innerHTML = '<div class="mg-alert mg-alert--error"><div></div></div>';
         result.firstChild.lastChild.textContent = error.message;
       }
     });

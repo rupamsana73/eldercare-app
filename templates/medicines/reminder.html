@@ -4,7 +4,7 @@
 <div class="mg-card-header">
   <div>
     <h1 style="margin-bottom:.2rem">Reminder centre</h1>
-    <p class="mg-muted mg-small" style="margin:0">{% now "l, j F Y" %} · {{ summary.taken }} of {{ summary.total }} doses taken today</p>
+    <p class="mg-muted mg-small" style="margin:0">{% now "l, j F Y" %} · {% if summary.total %}{{ summary.taken }} of {{ summary.total }} doses taken today{% else %}No doses scheduled{% endif %}</p>
   </div>
   <div class="mg-btn-row">
     {% if can_manage %}<a class="mg-btn mg-btn--primary mg-btn--sm" href="{% url 'add_medicine' %}">Add medicine</a>{% endif %}
@@ -14,9 +14,9 @@
 
 {% if show_evening_warning %}
   <div class="mg-alert mg-alert--warning" role="alert">
-    <span aria-hidden="true">🌙</span>
+    
     <div><strong>It is after 9pm and {{ summary.missed }} dose(s) were not marked.</strong>
-      Mark them if you took them late, or leave them as missed so your family and doctor see the truth.</div>
+      Mark them if you took them late, or leave them as missed to keep your record accurate.</div>
   </div>
 {% endif %}
 
@@ -137,7 +137,7 @@
 </div>
 
 <div class="mg-alert mg-alert--plain" style="margin-top:1rem">
-  <span aria-hidden="true">🔔</span>
+  
   <div>Reminders appear here and in your alerts. Email copies are sent when email is configured on the server. A dose is only marked taken when you confirm it.</div>
 </div>
 {% endblock %}

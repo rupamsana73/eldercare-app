@@ -7,7 +7,7 @@
 {% block content %}
 <div class="entry-grid">
 <aside><p class="kicker">Medigurdian</p>
-<h2>Your day, <em>in one place.</em></h2>
+<h2>Pick up <em>where you left off.</em></h2>
 <p>Check your next reminder, review past doses or see what’s changed since yesterday.</p>
 <p class="fine">On a shared device? Remember to sign out when you finish.</p>
 </aside>
@@ -16,7 +16,7 @@
   <p class="mg-muted">Sign in to your Medigurdian account.</p>
 
   {% if GOOGLE_AUTH_ENABLED %}
-    <a class="mg-btn mg-btn--outline mg-btn--block" href="{% provider_login_url 'google' process='login' %}">
+    <a class="mg-btn mg-btn--outline mg-btn--block google-entry" href="{% provider_login_url 'google' process='login' %}">
       Continue with Google
     </a>
     <div class="entry-or">or</div>

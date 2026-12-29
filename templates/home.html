@@ -4,17 +4,17 @@
 {% block content %}
 <section class="opening" aria-labelledby="intro">
   <div class="pitch">
-    <p class="kicker">Daily care for older adults</p>
-    <h1 id="intro">A little help<br>with <em>every day.</em></h1>
-    <p>Keep track of medicines, record health readings and share updates with the people you trust.</p>
+    <p class="kicker">Medicine reminders & family care</p>
+    <h1 id="intro">Your care,<br><em>day by day.</em></h1>
+    <p>See what’s due, keep a record of each dose and let family follow along when you choose.</p>
     <div class="mg-btn-row">
       {% if user.is_authenticated %}<a class="mg-btn mg-btn--primary" href="{% url 'dashboard' %}">Open dashboard</a>
       {% else %}<a class="mg-btn mg-btn--primary" href="{% url 'account_signup' %}">Create your account</a>{% endif %}
-      <a class="textlink" href="#features">How it works</a>
+      <a class="textlink" href="#features">Explore features</a>
     </div>
   </div>
   <section class="planner" aria-label="Interactive sample schedule">
-    <div class="planner-head"><h2>A day in care</h2><span>Try a sample</span></div>
+    <div class="planner-head"><h2>Today’s plan</h2><span>Interactive demo</span></div>
     <div class="agenda" aria-live="polite">
       <div><span>Daily progress</span><strong id="count">1 of 3 done</strong></div>
       <progress max="3" value="1" aria-label="Sample tasks complete"></progress>
@@ -24,12 +24,12 @@
       <label><input type="checkbox"><span>Log blood pressure</span><time>1:30 pm</time></label>
       <label><input type="checkbox"><span>Call family</span><time>6:00 pm</time></label>
     </div>
-    <div class="planner-foot"><span>Sample only · Changes aren’t saved</span><button type="button" id="reset">Reset</button></div>
+    <div class="planner-foot"><span>Try checking off a task</span><button type="button" id="reset">Reset</button></div>
   </section>
 </section>
 <section id="features" class="editorial">
   <p class="kicker">How it works</p>
-  <h2>One routine, shared on your terms.</h2>
+  <h2>A routine that works for you.</h2>
   <div class="chapters">
     <article><b>01</b><h3>Plan your doses</h3><p>Add each medicine and its times. Mark a dose as taken when you’ve actually taken it.</p></article>
     <article><b>02</b><h3>Follow your readings</h3><p>Record blood pressure, glucose or weight. Look back at changes before your next appointment.</p></article>

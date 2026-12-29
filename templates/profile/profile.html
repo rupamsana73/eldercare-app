@@ -10,8 +10,6 @@
   <div style="display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap">
     {% if profile.profile_image %}
       <img class="mg-avatar mg-avatar--lg" src="{{ profile.profile_image.url }}" alt="Your profile photo">
-    {% elif profile.avatar_url %}
-      <img class="mg-avatar mg-avatar--lg" src="{{ profile.avatar_url }}" alt="Your profile photo" referrerpolicy="no-referrer">
     {% else %}
       <span class="mg-avatar mg-avatar--lg" aria-hidden="true">{{ display_name|first|upper }}</span>
     {% endif %}
@@ -19,7 +17,7 @@
       <h2 style="margin-bottom:.2rem">{{ display_name }}</h2>
       <p class="mg-muted mg-small" style="margin:0">{{ user.email|default:"No email address on file" }}</p>
       <p class="mg-small" style="margin:.4rem 0 0">
-        <span class="mg-pill mg-pill--info">{{ profile.get_role_display }}</span>
+        <span class="mg-pill mg-pill--info">{{ profile.get_role_display }}</span> <a href="{% url 'onboarding' %}">Change role</a>
         {% if profile.phone_number %}<span class="mg-pill mg-pill--neutral">{{ profile.phone_number }}</span>{% endif %}
         {% if profile.blood_group %}<span class="mg-pill mg-pill--neutral">Blood group {{ profile.blood_group }}</span>{% endif %}
       </p>

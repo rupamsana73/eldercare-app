@@ -14,21 +14,22 @@
 
 <div class="mg-card-header daily-intro">
   <div>
+    <p class="dayline">{% now "l, j F Y" %}{% if is_viewing_shared %} · Read only{% endif %}</p>
     <h1 style="margin-bottom:.15rem">
       {% if is_viewing_shared %}{{ owner.get_full_name|default:owner.username }}'s day
-      {% else %}Good {% now "H" as hour %}{% if hour < "12" %}morning{% elif hour < "17" %}afternoon{% else %}evening{% endif %}, {{ MEDIGURDIAN_USER_NAME }}{% endif %}
+      {% else %}Hello, {{ user.first_name|default:MEDIGURDIAN_USER_NAME }}{% endif %}
     </h1>
-    <p class="mg-muted mg-small" style="margin:0">{% now "l, j F Y" %} · {% if can_manage %}Your daily plan{% else %}Read-only view{% endif %}</p>
+
   </div>
   {% if can_manage %}
     <div class="mg-btn-row">
-      <a class="mg-btn mg-btn--primary mg-btn--sm" href="{% url 'add_medicine' %}"><span aria-hidden="true">＋</span> Add medicine</a>
       <a class="mg-btn mg-btn--outline mg-btn--sm" href="{% url 'reminder' %}">Reminder centre</a>
     </div>
   {% endif %}
 </div>
 
 {# ------------------------------------------------------------------ stats #}
+{% if summary.total %}
 <section class="mg-grid mg-grid--4 daily-stats" aria-label="Today's summary">
   <article class="mg-card mg-stat">
     <span class="mg-stat-label">Today's doses</span>
@@ -51,15 +52,17 @@
     <div class="progress" role="progressbar" aria-label="Adherence today" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ summary.adherence }}" style="height:10px;background:#e6efea">
       <div class="progress-bar" data-adherence-bar style="width:{{ summary.adherence }}%;background:var(--mg-secondary)"></div>
     </div>
-    <span class="mg-stat-hint">30-day average {{ overall.percent }}% ({{ overall.taken }}/{{ overall.total }})</span>
+    <span class="mg-stat-hint">{% if overall.total %}30-day average {{ overall.percent }}%{% else %}No history yet{% endif %}</span>
   </article>
 </section>
 
 {# ---------------------------------------------------------------- timeline #}
-<section class="mg-card" aria-labelledby="today-heading" style="margin-top:1.1rem">
+{% endif %}
+<div class="overview-grid{% if not can_manage %} read-only{% endif %}">
+<section class="mg-card" aria-labelledby="today-heading" {% if not today_doses %}data-empty="true"{% endif %} >
   <div class="mg-card-header">
     <h2 id="today-heading">Today’s schedule</h2>
-    <a class="mg-small" href="{% url 'reminder' %}">See all reminders</a>
+    {% if can_manage and today_doses %}<a class="mg-small" href="{% url 'add_medicine' %}">Add medicine</a>{% endif %}
   </div>
 
   {% if today_doses %}
@@ -101,10 +104,10 @@
   {% else %}
     <div class="mg-empty">
       
-      <p><strong>No doses scheduled today.</strong></p>
+      <p><strong>{% if active_count or not can_manage %}No doses scheduled today.{% else %}Plan your first dose{% endif %}</strong></p>
       {% if can_manage %}
-        <p class="mg-small">Add your first medicine and Medigurdian will build today's schedule.</p>
-        <a class="mg-btn mg-btn--primary" href="{% url 'add_medicine' %}">Add a medicine</a>
+        <p class="mg-small">{% if active_count %}Review your medicines to see their next scheduled times.{% else %}Start with the medicine name and time on your prescription. Your daily reminders will appear here.{% endif %}</p>
+        <a class="mg-btn mg-btn--primary" href="{% if active_count %}{% url 'manage_medicine' %}{% else %}{% url 'add_medicine' %}{% endif %}">{% if active_count %}View medicines{% else %}Set up my schedule{% endif %}</a>
       {% else %}
         <p class="mg-small">Nothing has been scheduled for today.</p>
       {% endif %}
@@ -112,7 +115,17 @@
   {% endif %}
 </section>
 
-{# ------------------------------------------------------------------ charts #}
+
+{% if can_manage %}<section class="mg-card shortcuts" aria-labelledby="quick-heading">
+  <h2 id="quick-heading">Quick actions</h2>
+  <a href="{% url 'add_medicine' %}">Add a medicine</a>
+  <a href="{% url 'health_overview' %}?new=1#addReading">Add a reading</a>
+  <a href="{% url 'prescription_reader' %}">Scan a prescription</a>
+  <a href="{% url 'emergency' %}">Emergency contacts</a>
+  <a href="{% url 'assistant' %}">Ask the assistant</a>
+</section>{% endif %}
+</div>
+{% if overall.total or drug_mix or summary.total %}
 <div class="mg-grid mg-grid--2" style="margin-top:1.1rem">
   <section class="mg-card" aria-labelledby="weekly-heading">
     <div class="mg-card-header">
@@ -176,22 +189,12 @@
     <hr class="mg-divider">
     <h3 style="font-size:1.02rem">Streak</h3>
     <p class="mg-small mg-muted" style="margin-bottom:0">
-      {% if streak %}🔥 {{ streak }} day{{ streak|pluralize }} in a row with every dose taken.{% else %}No active streak yet — today is a good day to start.{% endif %}
+      {% if streak %}{{ streak }} day{{ streak|pluralize }} in a row with every dose taken.{% else %}No consecutive days recorded yet.{% endif %}
     </p>
   </section>
 </div>
 
-{# --------------------------------------------------------------- quick acts #}
-<section class="mg-card" aria-labelledby="quick-heading" style="margin-top:1.1rem">
-  <h2 id="quick-heading">Quick actions</h2>
-  <div class="mg-grid mg-grid--4">
-    <a class="mg-btn mg-btn--outline" href="{% url 'health_overview' %}"> Add a reading</a>
-    <a class="mg-btn mg-btn--outline" href="{% url 'emergency' %}"> Emergency contacts</a>
-    <a class="mg-btn mg-btn--outline" href="{% url 'prescription_reader' %}"> Scan prescription</a>
-    <a class="mg-btn mg-btn--outline" href="{% url 'assistant' %}"> Ask a question</a>
-  </div>
-</section>
-
+{% endif %}
 {# ------------------------------------------------------ activity & contacts #}
 <div class="mg-grid mg-grid--2" style="margin-top:1.1rem">
   <section class="mg-card" aria-labelledby="recent-heading">
@@ -255,7 +258,7 @@
 {% endblock %}
 
 {% block extra_js %}
-{% if overall.total %}
+{% if overall.total or drug_mix %}
 {{ weekly|json_script:"weekly-data" }}
 {{ monthly|json_script:"monthly-data" }}
 {{ drug_mix|json_script:"drug-data" }}
@@ -285,7 +288,7 @@
         datasets: [{
           label: "Adherence %",
           data: weekly.map((d) => d.adherence),
-          backgroundColor: weekly.map((d) => (d.total === 0 ? "#cfdcd6" : "#2E7D68")),
+          backgroundColor: weekly.map((d) => (d.total === 0 ? "#cfdcd6" : "#007867")),
           borderRadius: 8,
           maxBarThickness: 44,
         }],
@@ -304,8 +307,8 @@
           {
             label: "Taken",
             data: monthly.map((d) => d.taken),
-            borderColor: "#2E7D68",
-            backgroundColor: "rgba(46,125,104,.14)",
+            borderColor: "#007867",
+            backgroundColor: "rgba(0,120,103,.14)",
             fill: true,
             tension: 0.35,
             pointRadius: 2,
@@ -333,7 +336,7 @@
         labels: drugs.map((d) => d.label),
         datasets: [{
           data: drugs.map((d) => d.count),
-          backgroundColor: ["#153D35", "#2E7D68", "#80BFA7", "#4F9B84", "#A8D3C3", "#226150", "#5F7C73"],
+          backgroundColor: ["#142959", "#007867", "#80BFA7", "#4F9B84", "#A8D3C3", "#226150", "#5F7C73"],
           borderWidth: 2,
           borderColor: "#fff",
         }],

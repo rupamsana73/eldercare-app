@@ -12,7 +12,7 @@
     <form method="post" action="{% url 'profile_edit_submit' %}" novalidate>
       {% csrf_token %}
       {% if form.non_field_errors %}
-        <div class="mg-alert mg-alert--error"><span aria-hidden="true">⚠️</span><div>{{ form.non_field_errors|join:" " }}</div></div>
+        <div class="mg-alert mg-alert--error"><div>{{ form.non_field_errors|join:" " }}</div></div>
       {% endif %}
       <div class="mg-grid mg-grid--2">
         <div class="mg-field"><label for="id_first_name">First name</label><input class="form-control" type="text" id="id_first_name" name="first_name" value="{{ user.first_name }}" maxlength="150"></div>

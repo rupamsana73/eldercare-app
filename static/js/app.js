@@ -13,6 +13,21 @@
   /* ------------------------------------------------------------ navigation */
   const toggle = document.querySelector("[data-nav-toggle]");
   if (toggle) {
+    const menu = document.getElementById(toggle.getAttribute("aria-controls"));
+    const close = () => {
+      menu.classList.remove("is-open");
+      toggle.setAttribute("aria-expanded", "false");
+    };
+    menu.addEventListener("click", e => { if (e.target.closest("a")) close(); });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && menu.classList.contains("is-open")) {
+        close();
+        toggle.focus();
+      }
+    });
+    document.addEventListener("click", e => {
+      if (!menu.contains(e.target) && !toggle.contains(e.target)) close();
+    });
     toggle.addEventListener("click", () => {
       const nav = document.getElementById(toggle.getAttribute("aria-controls"));
       const open = nav.classList.toggle("is-open");
@@ -46,6 +61,7 @@
     if (!button) return;
     event.preventDefault();
 
+    if (button.getAttribute("aria-busy") === "true") return;
     const row = button.closest("[data-dose-row]");
     const url = button.getAttribute("data-url");
     const action = button.getAttribute("data-dose-action");
@@ -56,6 +72,7 @@
     const buttons = row ? row.querySelectorAll("[data-dose-action]") : [button];
     buttons.forEach((b) => b.setAttribute("aria-busy", "true"));
 
+    let saved = false;
     try {
       const response = await fetch(url, {
         method: "POST",
@@ -91,6 +108,7 @@
           bar.parentElement.setAttribute("aria-valuenow", String(data.adherence));
         }
       }
+      saved = true;
       window.mgToast(label.charAt(0).toUpperCase() + label.slice(1) + " saved.", "success");
       setTimeout(() => {
         if (document.body.dataset.reloadAfterDose === "true") window.location.reload();
@@ -98,7 +116,7 @@
     } catch (error) {
       window.mgToast(error.message, "error");
     } finally {
-      buttons.forEach((b) => b.removeAttribute("aria-busy"));
+      if (!saved || document.body.dataset.reloadAfterDose !== "true") buttons.forEach((b) => b.removeAttribute("aria-busy"));
     }
   });
 

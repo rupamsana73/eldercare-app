@@ -7,7 +7,7 @@
 {% block content %}
 <div class="entry-grid">
 <aside><p class="kicker">Medigurdian</p>
-<h2>Start with <em>one reminder.</em></h2>
+<h2>One account for <em>daily care.</em></h2>
 <p>Add your first medicine, set a time and invite someone you trust when you’re ready.</p>
 <p class="fine">Sharing is optional. You choose who can see your records.</p>
 </aside>
@@ -16,7 +16,7 @@
   <p class="mg-muted">Choose Google or enter your details below.</p>
 
   {% if GOOGLE_AUTH_ENABLED %}
-    <a class="mg-btn mg-btn--outline mg-btn--block" href="{% provider_login_url 'google' process='signup' %}">
+    <a class="mg-btn mg-btn--outline mg-btn--block google-entry" href="{% provider_login_url 'google' process='signup' %}">
       Sign up with Google
     </a>
     <div class="entry-or">or</div>

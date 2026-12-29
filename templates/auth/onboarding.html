@@ -4,13 +4,14 @@
 {% block content %}
 <div class="mg-card">
   <h1>How will you use Medigurdian?</h1>
-  <p class="mg-muted">This helps us show the right things first. You can change it later in your profile.</p>
+  <p class="mg-muted">Choose the option that fits you. You can change it later in your profile.</p>
   <form method="post" action="{% url 'onboarding' %}">
     {% csrf_token %}
     <fieldset style="border:0;padding:0;margin:0">
       <legend class="mg-sr-only">Choose your role</legend>
       {% for value, label in roles %}
-        <label class="mg-alert mg-alert--plain" style="cursor:pointer;margin-bottom:.7rem">
+        {% if value != 'admin' or user.is_staff %}
+        <label class="mg-alert mg-alert--plain role-choice" style="cursor:pointer;margin-bottom:.7rem">
           <input type="radio" name="role" value="{{ value }}" {% if profile.role == value %}checked{% endif %} style="margin-top:.25rem">
           <span>
             <strong>{{ label }}</strong>
@@ -20,9 +21,9 @@
             {% if value == 'admin' %}I manage the platform (staff accounts only).{% endif %}
           </span>
         </label>
-      {% endfor %}
+      {% endif %}{% endfor %}
     </fieldset>
     <button type="submit" class="mg-btn mg-btn--primary mg-btn--block" style="margin-top:1rem">Continue</button>
-  </form>
+  </form><a class="mg-btn mg-btn--ghost mg-btn--block" href="{% url 'dashboard' %}">Choose later</a>
 </div>
 {% endblock %}

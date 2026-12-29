@@ -15,7 +15,7 @@
   </ul>
 
   {% if invitation.message %}
-    <div class="mg-alert mg-alert--info"><span aria-hidden="true">💬</span><div>{{ invitation.message }}</div></div>
+    <div class="mg-alert mg-alert--info"><div>{{ invitation.message }}</div></div>
   {% endif %}
 
   {% if email_matches %}
@@ -28,7 +28,7 @@
     </form>
   {% else %}
     <div class="mg-alert mg-alert--warning">
-      <span aria-hidden="true">❗</span>
+      
       <div>This invitation was sent to <strong>{{ invitation.email }}</strong>.
         You are signed in as {{ user.email|default:user.username }}. Sign in with the invited address to accept.</div>
     </div>

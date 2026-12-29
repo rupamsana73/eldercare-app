@@ -11,7 +11,7 @@
   <div class="mg-btn-row">
     {% if primary %}
       <a class="mg-btn mg-btn--outline" href="{{ primary.tel_link }}" style="background:#fff;color:#7d1a20">
-        <span aria-hidden="true">📞</span> Call {{ primary.name }}
+         Call {{ primary.name }}
       </a>
     {% endif %}
     <a class="mg-btn mg-btn--outline" href="tel:112" style="background:#fff;color:#7d1a20">🚨 Emergency 112</a>
@@ -68,7 +68,7 @@
       {% endfor %}
     {% else %}
       <div class="mg-empty">
-        <span class="mg-empty-icon" aria-hidden="true">📇</span>
+        
         <p><strong>No emergency contacts yet.</strong></p>
         <p class="mg-small">Add at least one person who should be called first.</p>
       </div>
@@ -108,7 +108,7 @@
     {% csrf_token %}
     <input type="hidden" name="contact_id" id="contactId" value="">
     {% if form.non_field_errors %}
-      <div class="mg-alert mg-alert--error"><span aria-hidden="true">⚠️</span><div>{{ form.non_field_errors|join:" " }}</div></div>
+      <div class="mg-alert mg-alert--error"><div>{{ form.non_field_errors|join:" " }}</div></div>
     {% endif %}
     <div class="mg-grid mg-grid--2">
       <div class="mg-field {% if form.name.errors %}mg-field--error{% endif %}">
@@ -144,7 +144,7 @@
 {% endif %}
 
 <div class="mg-alert mg-alert--plain" style="margin-top:1rem">
-  <span aria-hidden="true">🔒</span>
+  
   <div>Emergency information is private to you and the care members you have explicitly authorised. It is never shown publicly.</div>
 </div>
 {% endblock %}

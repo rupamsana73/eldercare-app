@@ -87,17 +87,20 @@
   </div>
 {% else %}
   <div class="mg-card mg-empty">
-    <span class="mg-empty-icon" aria-hidden="true">💊</span>
-    <h2>No medicines yet</h2>
+    
+    {% if query or status_filter %}
+    <h2>No matching medicines</h2><a href="{% url 'manage_medicine' %}">Clear filters</a>
+    {% else %}<h2>No medicines yet</h2>
     <p class="mg-muted">Add your first medicine and Medigurdian builds a schedule with reminders for each dose.</p>
     {% if can_manage %}
       <a class="mg-btn mg-btn--primary" href="{% url 'add_medicine' %}">Add my first medicine</a>
+    {% endif %}
     {% endif %}
   </div>
 {% endif %}
 
 <div class="mg-alert mg-alert--plain" style="margin-top:1rem">
-  <span aria-hidden="true">🔒</span>
+  
   <div>Deleting a medicine removes its dose history. Use <strong>Pause</strong> when your doctor asks you to stop temporarily — that keeps your records intact.</div>
 </div>
 {% endblock %}
