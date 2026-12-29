@@ -83,6 +83,9 @@
         },
         body: new URLSearchParams({ action: action }),
       });
+      if (!response.headers.get("content-type")?.includes("application/json")) {
+        throw new Error("Could not confirm the change. Refresh the schedule to check the current status.");
+      }
       const data = await response.json();
       if (!response.ok || !data.success) {
         throw new Error(data.error || "That did not work. Please try again.");

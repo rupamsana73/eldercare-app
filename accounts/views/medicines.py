@@ -8,6 +8,7 @@ from datetime import timedelta
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -18,7 +19,7 @@ from accounts import constants
 from accounts.forms import MedicineForm
 from accounts.models import Medicine, MedicineDoseLog
 from accounts.permissions import can_view, resolve_owner
-from accounts.services import dashboard as dashboard_service, doses, medicines
+from accounts.services import audit, dashboard as dashboard_service, doses, medicines
 
 logger = logging.getLogger(__name__)
 
@@ -240,10 +241,11 @@ def toggle_reminder_setting(request):
 
 @login_required
 @require_POST
+@transaction.atomic
 def mark_dose(request, log_id):
     """Mark a single dose as Taken / Missed / Skipped / Pending."""
     log = get_object_or_404(
-        MedicineDoseLog.objects.select_related("medicine", "user"), pk=log_id
+        MedicineDoseLog.objects.select_for_update().select_related("medicine", "user"), pk=log_id
     )
     is_owner = log.user_id == request.user.pk
     is_caregiver = can_view(

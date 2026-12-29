@@ -120,7 +120,7 @@ def refresh_medicine_doses(medicine, *, days_ahead=1):
     are removed; new times are created.  Taken/Missed/Skipped history is never
     deleted.
     """
-    now = timezone.now()
+    now = timezone.localtime()
     valid_times = set(scheduled_times_for(medicine))
     horizon = now.date() + timedelta(days=days_ahead)
 
@@ -162,6 +162,11 @@ def mark_dose(log, action, *, actor=None):
     ):
         _notify_care_circle(log, actor=actor)
 
+    if previous == constants.DoseStatus.TAKEN.value and log.status != previous:
+        latest = log.medicine.dose_logs.filter(
+            status=constants.DoseStatus.TAKEN.value, actual_taken_time__isnull=False
+        ).order_by("-actual_taken_time").values_list("actual_taken_time", flat=True).first()
+        Medicine.objects.filter(pk=log.medicine_id).update(last_taken_at=latest)
     _refresh_next_due(log.medicine)
     return log
 

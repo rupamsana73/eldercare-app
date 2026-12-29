@@ -232,10 +232,10 @@ def recent_activity(user, *, limit=8):
 
 def build_dashboard(user):
     """Everything the dashboard template needs, from one call."""
-    summary = today_summary(user)
+    today = doses.todays_doses(user)
     return {
-        "summary": summary,
-        "today_doses": doses.todays_doses(user),
+        "summary": today_summary(user),
+        "today_doses": today,
         "upcoming": doses.upcoming_doses(user, limit=4),
         "weekly": weekly_adherence(user),
         "monthly": monthly_activity(user),
