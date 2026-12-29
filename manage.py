@@ -15,6 +15,9 @@ def main():
             "available on your PYTHONPATH environment variable? Did you "
             "forget to activate a virtual environment?"
         ) from exc
+    if sys.argv[1:2] == ['collectstatic'] and os.getenv('RENDER'):
+        from accounts.scan_engine import prepare
+        prepare()
     execute_from_command_line(sys.argv)
 
 

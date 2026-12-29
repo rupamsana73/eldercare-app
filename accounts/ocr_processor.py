@@ -179,51 +179,17 @@ def extract_text_with_ocr(image_path: str, use_preprocessing: bool = True) -> Tu
     Returns: (extracted_text, ocr_success, error_message)
     """
     try:
-        import pytesseract
-        
-        # Configure Tesseract path on Windows
-        tesseract_paths = [
-            r'C:\Program Files\Tesseract-OCR\tesseract.exe',
-            r'C:\Program Files (x86)\Tesseract-OCR\tesseract.exe',
-        ]
-        
-        tesseract_found = False
-        for tp in tesseract_paths:
-            if os.path.isfile(tp):
-                pytesseract.pytesseract.tesseract_cmd = tp
-                tesseract_found = True
-                break
-        
-        if not tesseract_found:
-            logger.warning("Tesseract OCR not found on system")
-            return "", False, "Tesseract OCR is not installed. Please install it to enable prescription scanning."
-        
-        # Preprocess image if enabled
+        from accounts.scan_engine import read
+        with Image.open(image_path) as original:
+            if original.width * original.height > 16000000:
+                return "", False, "Please upload a smaller image (up to 16 megapixels)."
+            original.thumbnail((2400, 2400))
+            image = original.convert("RGB")
         if use_preprocessing:
-            preprocessed = preprocess_image(image_path)
-            if preprocessed is not None:
-                # Save preprocessed image to temporary file
-                temp_path = image_path.replace('.', '_processed.')
-                cv2.imwrite(temp_path, preprocessed)
-                ocr_image_path = temp_path
-            else:
-                ocr_image_path = image_path
-        else:
-            ocr_image_path = image_path
-        
-        # Open image
-        img = Image.open(ocr_image_path)
-        
-        # Extract text using OCR
-        extracted_text = pytesseract.image_to_string(img, lang='eng')
-        
-        # Clean up temporary file if created
-        if use_preprocessing and ocr_image_path != image_path:
-            try:
-                os.remove(ocr_image_path)
-            except:
-                pass
-        
+            gray = cv2.cvtColor(np.asarray(image), cv2.COLOR_RGB2GRAY)
+            image = Image.fromarray(cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[1])
+        extracted_text = read(image)
+
         if not extracted_text or len(extracted_text.strip()) == 0:
             return "", False, "No text detected in the image. Please upload a clearer prescription."
         
@@ -233,10 +199,10 @@ def extract_text_with_ocr(image_path: str, use_preprocessing: bool = True) -> Tu
         return extracted_text, True, None
         
     except ImportError:
-        return "", False, "pytesseract is not installed. Please install required OCR packages."
+        return "", False, "Text reading is unavailable. Add medicines manually."
     except Exception as e:
         logger.error(f"OCR extraction error: {e}")
-        return "", False, f"OCR processing failed: {str(e)[:100]}"
+        return "", False, "Text reading failed. Try a clearer image or add medicines manually."
 
 
 def extract_medicine_candidates(text: str) -> List[str]:

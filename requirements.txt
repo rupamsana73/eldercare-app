@@ -25,3 +25,4 @@ opencv-python-headless==4.10.0.84
 pytesseract==0.3.10
 rapidfuzz==3.9.6
 pandas==2.2.3
+tesserocr==2.9.2; sys_platform == "linux" and platform_machine == "x86_64" and python_version < "3.15"

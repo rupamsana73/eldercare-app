@@ -54,10 +54,8 @@ def prescription_reader_view(request):
 
 
 def _ocr_available():
-    """True when the Tesseract binary is present on the server."""
-    import shutil
-
-    return shutil.which("tesseract") is not None
+    from accounts.scan_engine import available
+    return available()
 
 
 @login_required
