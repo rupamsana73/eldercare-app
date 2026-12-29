@@ -67,7 +67,7 @@ def notification_feed(request):
                     "title": item.title,
                     "message": item.message,
                     "url": item.url,
-                    "created": item.created_at.strftime("%d %b, %H:%M"),
+                    "created": timezone.localtime(item.created_at).strftime("%d %b, %H:%M"),
                 }
                 for item in items
             ],
