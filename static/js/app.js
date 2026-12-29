@@ -123,13 +123,26 @@
   /* ------------------------------------------------------- notification poll */
   const badge = document.querySelector("[data-unread-badge]");
   if (badge) {
+    let busy = false;
+    let lastCount = Number(badge.textContent) || 0;
     const poll = async () => {
+      if (busy) return;
+      busy = true;
       try {
         const response = await fetch("/api/notifications/", {
-          headers: { "X-Requested-With": "XMLHttpRequest" },
+          method: "POST", cache: "no-store",
+          headers: { "X-Requested-With": "XMLHttpRequest", "X-CSRFToken": csrfToken() },
         });
         if (!response.ok) return;
         const data = await response.json();
+        if (data.created || data.unread > lastCount) {
+          if (document.querySelector('[data-page="notification_list"]')) {
+            window.location.reload();
+            return;
+          }
+          window.mgToast(data.created ? "Medicine reminder. Check Alerts for the scheduled time." : "You have a new alert.", "info");
+        }
+        lastCount = data.unread;
         if (data.unread > 0) {
           badge.textContent = data.unread;
           badge.hidden = false;
@@ -137,11 +150,12 @@
           badge.hidden = true;
         }
       } catch (error) {
-        /* offline is fine — the badge keeps its server-rendered value */
-      }
+        /* Retry on the next poll. */
+      } finally { busy = false; }
     };
     poll();
-    setInterval(poll, 60000);
+    setInterval(poll, 30000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
   }
 
   /* ---------------------------------------------------------- confirm forms */

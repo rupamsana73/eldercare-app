@@ -68,7 +68,7 @@
   {% if today_doses %}
     <ul class="mg-timeline">
       {% for dose in today_doses %}
-        <li data-dose-row>
+        <li id="dose-{{ dose.pk }}" data-dose-row>
           <span class="mg-time">{{ dose.scheduled_time|time:"H:i" }}</span>
           <div>
             <div class="mg-dose-name">{{ dose.medicine.name }}{% if dose.medicine.dosage_amount %} · {{ dose.medicine.dosage_display }}{% endif %}</div>

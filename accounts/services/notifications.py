@@ -92,11 +92,14 @@ def medicine_due_reminder(log):
     when = log.scheduled_time.strftime("%I:%M %p").lstrip("0")
     notify(
         log.user,
-        title="Time for your medicine",
+        title="Medicine reminder",
         message=f"{log.medicine.name} is due at {when}.",
-        url=reverse("dashboard"),
+        url=reverse("dashboard") + f"#dose-{log.pk}",
         notification_type=constants.NotificationType.MEDICINE_DUE.value,
     )
+    # Explicit non-clinical tests must never alert other people.
+    if log.medicine.name.startswith("DUMMY TEST - DO NOT TAKE"):
+        return
     for member in people_who_can_view(
         log.user, constants.Permission.RECEIVE_ALERTS.value
     ):

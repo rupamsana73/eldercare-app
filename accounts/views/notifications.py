@@ -5,7 +5,10 @@ from __future__ import annotations
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_GET, require_POST, require_http_methods
+from django.views.decorators.cache import never_cache
+from django.utils import timezone
+from accounts.services import doses, reminders
 
 from accounts.models import Notification
 from accounts.services import notifications as notification_service
@@ -42,13 +45,22 @@ def mark_all_read(request):
 
 
 @login_required
-@require_GET
+@never_cache
+@require_http_methods(["GET", "POST"])
 def notification_feed(request):
     """JSON feed for the header badge (polled every 60s by static/app.js)."""
+    created = 0
+    if request.method == "POST":
+        today = timezone.localdate().isoformat()
+        if request.session.get("reminders_generated") != today:
+            doses.generate_for_user(request.user, days_ahead=1)
+            request.session["reminders_generated"] = today
+        created = reminders.send_due_reminders(user=request.user)
     items = Notification.objects.filter(user=request.user, is_read=False)[:10]
     return JsonResponse(
         {
             "unread": notification_service.unread_count(request.user),
+            "created": created,
             "items": [
                 {
                     "id": item.pk,

@@ -11,6 +11,8 @@ import logging
 from datetime import timedelta
 
 from django.utils import timezone
+from django.db import transaction
+from django.urls import reverse
 
 from accounts import constants
 from accounts.models import MedicineDoseLog
@@ -22,34 +24,36 @@ logger = logging.getLogger(__name__)
 DUE_WINDOW_MINUTES = 15
 
 
-def send_due_reminders(*, window_minutes=DUE_WINDOW_MINUTES):
-    """Notify users about doses scheduled in the next ``window_minutes``."""
+def send_due_reminders(*, window_minutes=DUE_WINDOW_MINUTES, user=None):
+    """One owner alert per dose, including a short catch-up after the due time."""
     now = timezone.now()
     horizon = now + timedelta(minutes=window_minutes)
-
+    start = now - timedelta(minutes=15)
     candidates = MedicineDoseLog.objects.filter(
         status=constants.DoseStatus.PENDING.value,
-        date=now.date(),
-    ).select_related("medicine", "user")
-
+        date__range=(timezone.localdate(start), timezone.localdate(horizon)),
+        medicine__is_reminder_enabled=True,
+        medicine__status=constants.MedicineStatus.ACTIVE.value,
+    )
+    if user is not None:
+        candidates = candidates.filter(user=user)
     sent = 0
-    for log in candidates:
-        scheduled = log.scheduled_datetime
-        if not (now <= scheduled <= horizon):
+    for candidate in candidates:
+        if not start <= candidate.scheduled_datetime <= horizon:
             continue
-        if not log.medicine.is_reminder_enabled or not log.medicine.is_active:
-            continue
-        # One reminder per dose: a notification row of that type + url marker.
-        already = notifications.Notification.objects.filter(
-            user=log.user,
-            notification_type=constants.NotificationType.MEDICINE_DUE.value,
-            message__startswith=f"{log.medicine.name} is due at",
-            created_at__date=now.date(),
-        ).exists()
-        if already:
-            continue
-        notifications.medicine_due_reminder(log)
-        sent += 1
+        # Serialize concurrent tabs and scheduled workers on this specific dose.
+        with transaction.atomic():
+            log = candidates.select_for_update().select_related("medicine", "user").filter(pk=candidate.pk).first()
+            if not log or not log.medicine.occurs_on(log.date):
+                continue
+            marker = reverse("dashboard") + f"#dose-{log.pk}"
+            if notifications.Notification.objects.filter(
+                user_id=log.user_id, url=marker,
+                notification_type=constants.NotificationType.MEDICINE_DUE.value,
+            ).exists():
+                continue
+            notifications.medicine_due_reminder(log)
+            sent += 1
     return sent
 
 
