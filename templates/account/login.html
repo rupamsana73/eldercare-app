@@ -2,18 +2,24 @@
 {% load socialaccount %}
 
 {% block title %}Sign in{% endblock %}
-{% block main_class %}mg-main--narrow{% endblock %}
+{% block main_class %}entry{% endblock %}
 
 {% block content %}
+<div class="entry-grid">
+<aside><p class="kicker">Medigurdian</p>
+<h2>Your day, <em>in one place.</em></h2>
+<p>Check your next reminder, review past doses or see what’s changed since yesterday.</p>
+<p class="fine">On a shared device? Remember to sign out when you finish.</p>
+</aside>
 <div class="mg-card">
   <h1>Welcome back</h1>
-  <p class="mg-muted">Sign in to see today's medicines and reminders.</p>
+  <p class="mg-muted">Sign in to your Medigurdian account.</p>
 
   {% if GOOGLE_AUTH_ENABLED %}
     <a class="mg-btn mg-btn--outline mg-btn--block" href="{% provider_login_url 'google' process='login' %}">
-      <span aria-hidden="true">🔵</span> Continue with Google
+      Continue with Google
     </a>
-    <hr class="mg-divider">
+    <div class="entry-or">or</div>
   {% endif %}
 
   <form method="post" action="{% url 'account_login' %}" class="mg-stack" novalidate>
@@ -27,10 +33,7 @@
     <a href="{% url 'account_reset_password' %}">Forgot your password?</a> ·
     <a href="{% url 'account_signup' %}">Create an account</a>
   </p>
+  <p class="fine"><a href="{% url 'privacy' %}">Privacy policy</a> · <a href="{% url 'terms' %}">Terms of service</a></p>
 </div>
-
-<div class="mg-alert mg-alert--plain" style="margin-top:1rem">
-  <span aria-hidden="true">🔒</span>
-  <div>We never ask for your password by email or phone. Medigurdian staff will never request it.</div>
 </div>
 {% endblock %}

@@ -6,19 +6,19 @@
 {% block content %}
 {% if is_viewing_shared %}
   <div class="mg-shared-banner">
-    <span aria-hidden="true">👥</span>
+    
     <span>You are viewing <strong>{{ owner.get_full_name|default:owner.username }}</strong>'s dashboard (read-only access they granted you).</span>
     <a class="mg-pill mg-pill--neutral" href="{% url 'care_hub' %}">People I care for</a>
   </div>
 {% endif %}
 
-<div class="mg-card-header" style="margin-bottom:1rem">
+<div class="mg-card-header daily-intro">
   <div>
     <h1 style="margin-bottom:.15rem">
       {% if is_viewing_shared %}{{ owner.get_full_name|default:owner.username }}'s day
       {% else %}Good {% now "H" as hour %}{% if hour < "12" %}morning{% elif hour < "17" %}afternoon{% else %}evening{% endif %}, {{ MEDIGURDIAN_USER_NAME }}{% endif %}
     </h1>
-    <p class="mg-muted mg-small" style="margin:0">{% now "l, j F Y" %} · {% if can_manage %}Your medicines for today{% else %}Read-only view{% endif %}</p>
+    <p class="mg-muted mg-small" style="margin:0">{% now "l, j F Y" %} · {% if can_manage %}Your daily plan{% else %}Read-only view{% endif %}</p>
   </div>
   {% if can_manage %}
     <div class="mg-btn-row">
@@ -29,7 +29,7 @@
 </div>
 
 {# ------------------------------------------------------------------ stats #}
-<section class="mg-grid mg-grid--4" aria-label="Today's summary">
+<section class="mg-grid mg-grid--4 daily-stats" aria-label="Today's summary">
   <article class="mg-card mg-stat">
     <span class="mg-stat-label">Today's doses</span>
     <span class="mg-stat-value" data-total>{{ summary.total }}</span>
@@ -38,7 +38,7 @@
   <article class="mg-card mg-stat mg-stat--success">
     <span class="mg-stat-label">Taken</span>
     <span class="mg-stat-value">{{ summary.taken }}</span>
-    <span class="mg-stat-hint">Confirmed by you — never automatic</span>
+    <span class="mg-stat-hint">Doses you confirmed</span>
   </article>
   <article class="mg-card mg-stat {% if summary.missed %}mg-stat--danger{% endif %}">
     <span class="mg-stat-label">Missed</span>
@@ -58,7 +58,7 @@
 {# ---------------------------------------------------------------- timeline #}
 <section class="mg-card" aria-labelledby="today-heading" style="margin-top:1.1rem">
   <div class="mg-card-header">
-    <h2 id="today-heading">Today's medicine timeline</h2>
+    <h2 id="today-heading">Today’s schedule</h2>
     <a class="mg-small" href="{% url 'reminder' %}">See all reminders</a>
   </div>
 
@@ -100,7 +100,7 @@
     </ul>
   {% else %}
     <div class="mg-empty">
-      <span class="mg-empty-icon" aria-hidden="true">💊</span>
+      
       <p><strong>No doses scheduled today.</strong></p>
       {% if can_manage %}
         <p class="mg-small">Add your first medicine and Medigurdian will build today's schedule.</p>
@@ -185,10 +185,10 @@
 <section class="mg-card" aria-labelledby="quick-heading" style="margin-top:1.1rem">
   <h2 id="quick-heading">Quick actions</h2>
   <div class="mg-grid mg-grid--4">
-    <a class="mg-btn mg-btn--outline" href="{% url 'health_overview' %}"><span aria-hidden="true">🩺</span> Add a reading</a>
-    <a class="mg-btn mg-btn--outline" href="{% url 'emergency' %}"><span aria-hidden="true">🚨</span> Emergency contacts</a>
-    <a class="mg-btn mg-btn--outline" href="{% url 'prescription_reader' %}"><span aria-hidden="true">📷</span> Scan prescription</a>
-    <a class="mg-btn mg-btn--outline" href="{% url 'assistant' %}"><span aria-hidden="true">💬</span> Ask a question</a>
+    <a class="mg-btn mg-btn--outline" href="{% url 'health_overview' %}"> Add a reading</a>
+    <a class="mg-btn mg-btn--outline" href="{% url 'emergency' %}"> Emergency contacts</a>
+    <a class="mg-btn mg-btn--outline" href="{% url 'prescription_reader' %}"> Scan prescription</a>
+    <a class="mg-btn mg-btn--outline" href="{% url 'assistant' %}"> Ask a question</a>
   </div>
 </section>
 
