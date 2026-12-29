@@ -188,6 +188,10 @@ def tick(request):
             return HttpResponse(status=403)
     except (jwt.PyJWTError, KeyError, ValueError):
         return HttpResponse(status=403)
+    return HttpResponse(status=503 if check_devices() else 204)
+
+
+def check_devices():
     failed = False
     for pk in PushDevice.objects.values_list('pk', flat=True):
         try:
@@ -196,4 +200,22 @@ def tick(request):
         except Exception as exc:
             log.warning('Reminder dispatch failed %s', type(exc).__name__)
             failed = True
-    return HttpResponse(status=503 if failed else 204)
+    return failed
+
+
+def check_while_awake():
+    """Independent of open tabs. No keep-alive traffic or external polling."""
+    import time
+    from django.db import connections
+    first = True
+    while True:
+        try:
+            failed = check_devices()
+            if first and not failed:
+                log.info("Background reminder check completed")
+                first = False
+        except Exception as exc:
+            log.warning("Background check unavailable %s", type(exc).__name__)
+        finally:
+            connections.close_all()
+        time.sleep(60)
