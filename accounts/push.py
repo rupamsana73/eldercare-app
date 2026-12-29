@@ -55,8 +55,8 @@ def valid(info):
     if not isinstance(info, dict) or not isinstance(info.get('keys'), dict):
         return False
     url = info.get('endpoint')
-    return (isinstance(url, str) and len(url) < 2048 and
-            re.fullmatch(r'https://(?:fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|(?:[a-z0-9-]+\.)?push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)/[a-zA-Z0-9/_:.=%~-]+', url)
+    return (isinstance(url, str) and len(url) < 3072 and
+            re.fullmatch(r'https://(?:fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|(?:[a-z0-9-]+\.)?push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)/[a-zA-Z0-9/_:.=%~+-]*(?:\?[a-zA-Z0-9/_:.=%~+&?-]+)?', url)
             and all(re.fullmatch(r'[a-zA-Z0-9_-]{%d}' % n, str(info['keys'].get(k, '')))
                     for k, n in [('auth', 22), ('p256dh', 87)]))
 
