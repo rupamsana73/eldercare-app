@@ -1,0 +1,22 @@
+name: Check medicine reminders
+on:
+  schedule:
+    - cron: '3-58/5 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/reminders.yml']
+permissions:
+  id-token: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Trigger a private schedule check
+        shell: bash
+        run: |
+          set -euo pipefail
+          token=$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=medigurdian-reminders" | jq -er .value)
+          echo "::add-mask::$token"
+          curl --retry 2 --max-time 65 --fail --silent --show-error -o /dev/null -X POST -H "Authorization: Bearer $token" https://eldercare-app-2pwk.onrender.com/api/push-tick/
