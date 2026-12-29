@@ -32,7 +32,7 @@
 <section class="pulse-summary" aria-label="Today's summary">
  <div class="orbit" style="--arc:{{ summary.adherence|default:0 }}%"><b data-adherence-value>{% if summary.total %}{{ summary.adherence }}%{% else %}—{% endif %}</b></div>
  <div class="progress-copy"><small>DAILY PROGRESS</small>
- <h2>{% if summary.total %}{{ summary.taken }} of <span data-total>{{ summary.total }}</span> doses taken{% else %}Your day is clear{% endif %}</h2>
+ <h2>{% if summary.total %}{{ summary.taken }} of <span data-total>{{ summary.total }}</span> dose{{ summary.total|pluralize }} taken{% else %}Your day is clear{% endif %}</h2>
  <span>{% if summary.total %}{{ summary.pending }} pending &nbsp; · &nbsp; {{ summary.missed }} missed &nbsp; · &nbsp; {{ summary.skipped }} skipped{% else %}No doses scheduled for today{% endif %}</span></div>
  {% if overall.total %}<div class="trend"><b>{{ overall.percent }}%</b>30-day average</div>{% endif %}
 </section>
@@ -40,7 +40,7 @@
 <section id="device-alerts"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 0 1 14 0q0 5 2 7H3q2-2 2-7Zm5 10q2 3 4 0"/></svg><div><strong>Device reminders</strong><output aria-live="polite">Checking this browser…</output></div>
  <div class="device-buttons"><button type="button" hidden></button><button type="button" hidden>Send test</button></div>
 </section>
-<script src="{% static 'js/device.js' %}" defer></script>
+<script src="{% static 'js/device.js' %}?v=2" defer></script>
 {% endif %}
 <div class="overview-grid{% if not can_manage %} read-only{% endif %}">
 <section class="mg-card" aria-labelledby="today-heading" {% if not today_doses %}data-empty="true"{% endif %} >

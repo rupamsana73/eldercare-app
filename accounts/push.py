@@ -103,7 +103,8 @@ def device(request):
         return HttpResponse(status=400)
     row = rows.first()
     return JsonResponse(dict(key=pub, enabled=bool(row), received=bool(row and row.test_received),
-                             checked=row.last_tick if row else None))
+                             sent=bool(row and row.delivered and MedicineDoseLog.objects.filter(
+                                 user=request.user, pk__in=row.delivered, date=timezone.localdate()).exists()), checked=row.last_tick if row else None))
 
 
 def send(row, payload, ttl):

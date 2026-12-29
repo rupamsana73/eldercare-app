@@ -16,7 +16,25 @@
    test.hidden = !state.enabled;
    toggle.textContent = state.enabled ? 'Turn off' : 'Enable alerts';
    panel.classList.toggle('enabled',state.enabled);
-   say(state.enabled ? 'On for this browser.' + (state.received ? ' Test displayed.' : '') + (state.checked ? ' Schedule checked ' + new Date(state.checked).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + '.' : '') : 'Get reminders even with the app tab closed.');
+   if (!state.enabled) {
+     say('Get reminders even with the app tab closed.'); return;
+   }
+   const messages = ['On for this browser.'];
+   if (state.received) messages.push('Test displayed.');
+   if (state.checked) {
+     const when = new Date(state.checked);
+     if (Date.now() - when > 15*60*1000) messages.push('Schedule check delayed. Check your doses manually.');
+     else messages.push('Schedule checked ' + when.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + '.');
+   } else messages.push('Waiting for first schedule check.');
+   if (state.sent) messages.push('Reminder sent to push service.');
+   say(messages.join(' '));
+   if (state.sent && reg.getNotifications) {
+     const active = await reg.getNotifications().catch(()=>[]);
+     if (active.some(n=>n.data?.id && document.getElementById('dose-'+n.data.id))) {
+       messages[messages.length-1]='Reminder displayed on this device.';
+       say(messages.join(' '));
+     }
+   }
  }
  function run(fn) {
    toggle.disabled = test.disabled = true;
