@@ -23,40 +23,24 @@
   </div>
   {% if can_manage %}
     <div class="mg-btn-row">
-      <a class="mg-btn mg-btn--outline mg-btn--sm" href="{% url 'reminder' %}">Reminder centre</a>
+      <a class="mg-btn mg-btn--outline mg-btn--sm" href="{% url 'reminder' %}">All reminders</a>
     </div>
   {% endif %}
 </div>
 
-{# ------------------------------------------------------------------ stats #}
-{% if summary.total %}
-<section class="mg-grid mg-grid--4 daily-stats" aria-label="Today's summary">
-  <article class="mg-card mg-stat">
-    <span class="mg-stat-label">Today's doses</span>
-    <span class="mg-stat-value" data-total>{{ summary.total }}</span>
-    <span class="mg-stat-hint">{{ summary.pending }} still to take</span>
-  </article>
-  <article class="mg-card mg-stat mg-stat--success">
-    <span class="mg-stat-label">Taken</span>
-    <span class="mg-stat-value">{{ summary.taken }}</span>
-    <span class="mg-stat-hint">Doses you confirmed</span>
-  </article>
-  <article class="mg-card mg-stat {% if summary.missed %}mg-stat--danger{% endif %}">
-    <span class="mg-stat-label">Missed</span>
-    <span class="mg-stat-value">{{ summary.missed }}</span>
-    <span class="mg-stat-hint">{{ summary.skipped }} skipped</span>
-  </article>
-  <article class="mg-card mg-stat">
-    <span class="mg-stat-label">Adherence today</span>
-    <span class="mg-stat-value" data-adherence-value>{{ summary.adherence }}%</span>
-    <div class="progress" role="progressbar" aria-label="Adherence today" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ summary.adherence }}" style="height:10px;background:#e6efea">
-      <div class="progress-bar" data-adherence-bar style="width:{{ summary.adherence }}%;background:var(--mg-secondary)"></div>
-    </div>
-    <span class="mg-stat-hint">{% if overall.total %}30-day average {{ overall.percent }}%{% else %}No history yet{% endif %}</span>
-  </article>
-</section>
 
-{# ---------------------------------------------------------------- timeline #}
+<section class="pulse-summary" aria-label="Today's summary">
+ <div class="orbit" style="--arc:{{ summary.adherence|default:0 }}%"><b data-adherence-value>{% if summary.total %}{{ summary.adherence }}%{% else %}—{% endif %}</b></div>
+ <div class="progress-copy"><small>DAILY PROGRESS</small>
+ <h2>{% if summary.total %}{{ summary.taken }} of <span data-total>{{ summary.total }}</span> doses taken{% else %}Your day is clear{% endif %}</h2>
+ <span>{% if summary.total %}{{ summary.pending }} pending &nbsp; · &nbsp; {{ summary.missed }} missed &nbsp; · &nbsp; {{ summary.skipped }} skipped{% else %}No doses scheduled for today{% endif %}</span></div>
+ {% if overall.total %}<div class="trend"><b>{{ overall.percent }}%</b>30-day average</div>{% endif %}
+</section>
+{% if not is_viewing_shared %}
+<section id="device-alerts"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 0 1 14 0q0 5 2 7H3q2-2 2-7Zm5 10q2 3 4 0"/></svg><div><strong>Device reminders</strong><output aria-live="polite">Checking this browser…</output></div>
+ <div class="device-buttons"><button type="button" hidden></button><button type="button" hidden>Send test</button></div>
+</section>
+<script src="{% static 'js/device.js' %}" defer></script>
 {% endif %}
 <div class="overview-grid{% if not can_manage %} read-only{% endif %}">
 <section class="mg-card" aria-labelledby="today-heading" {% if not today_doses %}data-empty="true"{% endif %} >
@@ -118,11 +102,11 @@
 
 {% if can_manage %}<section class="mg-card shortcuts" aria-labelledby="quick-heading">
   <h2 id="quick-heading">Quick actions</h2>
-  <a href="{% url 'add_medicine' %}">Add a medicine</a>
-  <a href="{% url 'health_overview' %}?new=1#addReading">Add a reading</a>
-  <a href="{% url 'prescription_reader' %}">Scan a prescription</a>
-  <a href="{% url 'emergency' %}">Emergency contacts</a>
-  <a href="{% url 'assistant' %}">Ask the assistant</a>
+  <a href="{% url 'add_medicine' %}"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg>Add a medicine</a>
+  <a href="{% url 'health_overview' %}?new=1#addReading"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Add a reading</a>
+  <a href="{% url 'prescription_reader' %}"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V4h5m8 0h5v4m0 8v4h-5M8 20H3v-4M3 12h18M9 8h6m-6 8h6"/></svg>Scan a prescription</a>
+  <a href="{% url 'emergency' %}"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>Emergency contacts</a>
+  <a href="{% url 'assistant' %}"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9Zm9-2v6m-3-3h6"/></svg>Ask the assistant</a>
 </section>{% endif %}
 </div>
 {% if overall.total or drug_mix or summary.total %}
@@ -246,7 +230,7 @@
         {% endfor %}
       </ul>
     {% else %}
-      <p class="mg-small mg-muted" style="margin:0">No readings recorded yet. <a href="{% url 'health_overview' %}">Add one</a>.</p>
+      <p class="mg-small mg-muted" style="margin:0">No readings recorded yet. <a href="{% url 'health_overview' %}"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Add one</a>.</p>
     {% endif %}
   </section>
 </div>
@@ -288,7 +272,7 @@
         datasets: [{
           label: "Adherence %",
           data: weekly.map((d) => d.adherence),
-          backgroundColor: weekly.map((d) => (d.total === 0 ? "#cfdcd6" : "#007867")),
+          backgroundColor: weekly.map((d) => (d.total === 0 ? "#cfdcd6" : "#5254da")),
           borderRadius: 8,
           maxBarThickness: 44,
         }],
@@ -307,8 +291,8 @@
           {
             label: "Taken",
             data: monthly.map((d) => d.taken),
-            borderColor: "#007867",
-            backgroundColor: "rgba(0,120,103,.14)",
+            borderColor: "#5254da",
+            backgroundColor: "rgba(83,85,213,.14)",
             fill: true,
             tension: 0.35,
             pointRadius: 2,
@@ -336,7 +320,7 @@
         labels: drugs.map((d) => d.label),
         datasets: [{
           data: drugs.map((d) => d.count),
-          backgroundColor: ["#142959", "#007867", "#80BFA7", "#4F9B84", "#A8D3C3", "#226150", "#5F7C73"],
+          backgroundColor: ["#142959", "#5254da", "#80BFA7", "#4F9B84", "#A8D3C3", "#226150", "#5F7C73"],
           borderWidth: 2,
           borderColor: "#fff",
         }],

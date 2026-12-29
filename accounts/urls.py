@@ -10,7 +10,13 @@ from django.views.generic import TemplateView
 
 from . import views
 
+from . import push
+
 urlpatterns = [
+    path("care-worker.js", push.worker),
+    path("api/device/", push.device),
+    path("api/push-receipt/", push.receipt),
+    path("api/push-tick/", push.tick),
     path("privacy/", TemplateView.as_view(template_name="privacy.html"), name="privacy"),
     path("terms/", TemplateView.as_view(template_name="terms.html"), name="terms"),
     # ------------------------------------------------------------------ core

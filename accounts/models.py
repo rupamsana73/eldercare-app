@@ -971,3 +971,13 @@ class AssistantMessage(models.Model):
 
     def __str__(self):
         return f"{self.role}: {self.content[:40]}"
+
+
+class PushDevice(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    fingerprint = models.CharField(max_length=64, unique=True)
+    subscription = models.TextField()
+    test_at = models.DateTimeField(null=True)
+    test_received = models.DateTimeField(null=True)
+    last_tick = models.DateTimeField(null=True)
+    delivered = models.JSONField(default=list)

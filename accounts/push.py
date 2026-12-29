@@ -1,0 +1,198 @@
+"""Opt-in device reminders. Keep health data off the lock screen."""
+import base64
+import hashlib
+import json
+import logging
+import re
+from datetime import timedelta
+from pathlib import Path
+from threading import Timer
+
+import jwt
+from cryptography.fernet import Fernet
+from cryptography.hazmat.primitives import serialization as ser
+from cryptography.hazmat.primitives.asymmetric import ec
+from django.contrib.auth.decorators import login_required
+from django.core import signing
+from django.db import close_old_connections, transaction
+from django.http import HttpResponse, JsonResponse
+from django.utils import timezone
+from django.utils.crypto import salted_hmac
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+from .models import PushDevice, MedicineDoseLog
+from .services import doses
+from . import constants
+
+log = logging.getLogger(__name__)
+issuer = 'https://token.actions.githubusercontent.com'
+keys = jwt.PyJWKClient(issuer + '/.well-known/jwks', timeout=6)
+repo = 'rupamsana73/eldercare-app'
+
+
+def worker(request):
+    return HttpResponse(Path(__file__).with_name('care-worker.js').read_text(encoding='utf8'),
+                        content_type='application/javascript', headers={'Cache-Control': 'no-cache'})
+
+
+def secret(label):
+    return salted_hmac('care-push-v1', label, algorithm='sha256').digest()
+
+
+def cipher():
+    return Fernet(base64.urlsafe_b64encode(secret('device')))
+
+
+def vapid():
+    return ec.derive_private_key(int.from_bytes(secret('vapid'), 'big'), ec.SECP256R1())
+
+
+def encode(data):
+    return base64.urlsafe_b64encode(data).decode().rstrip('=')
+
+
+def valid(info):
+    if not isinstance(info, dict) or not isinstance(info.get('keys'), dict):
+        return False
+    url = info.get('endpoint')
+    return (isinstance(url, str) and len(url) < 2048 and
+            re.fullmatch(r'https://(?:fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|(?:[a-z0-9-]+\.)?push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)/[a-zA-Z0-9/_:.=%~-]+', url)
+            and all(re.fullmatch(r'[a-zA-Z0-9_-]{%d}' % n, str(info['keys'].get(k, '')))
+                    for k, n in [('auth', 22), ('p256dh', 87)]))
+
+
+@login_required
+@require_POST
+def device(request):
+    if len(request.body) > 4096:
+        return HttpResponse(status=400)
+    try:
+        body = json.loads(request.body)
+        action, info = body['action'], body['subscription']
+    except (ValueError, KeyError, TypeError):
+        return HttpResponse(status=400)
+    pub = encode(vapid().public_key().public_bytes(ser.Encoding.X962, ser.PublicFormat.UncompressedPoint))
+    if action == 'status' and info is None:
+        return JsonResponse(dict(key=pub, enabled=False))
+    if not valid(info):
+        return HttpResponse(status=400)
+    fp = hashlib.sha256(info['endpoint'].encode()).hexdigest()
+    rows = PushDevice.objects.filter(user=request.user, fingerprint=fp)
+    if action == 'enable':
+        if not rows.exists() and PushDevice.objects.filter(user=request.user).count() >= 10:
+            return HttpResponse(status=429)
+        PushDevice.objects.update_or_create(fingerprint=fp, defaults={
+            'user': request.user, 'subscription': cipher().encrypt(json.dumps(info).encode()).decode(),
+            'test_at': None, 'test_received': None})
+    elif action == 'disable':
+        rows.delete()
+    elif action == 'test':
+        with transaction.atomic():
+            row = rows.select_for_update().first()
+            if not row:
+                return HttpResponse(status=404)
+            if row.test_at and row.test_at > timezone.now() - timedelta(minutes=1):
+                return HttpResponse(status=429)
+            row.test_at = timezone.now()
+            row.test_received = None
+            row.save()
+            timer = Timer(25, test_send, args=(row.pk, row.test_at))
+            timer.daemon = True
+            transaction.on_commit(timer.start)
+    elif action != 'status':
+        return HttpResponse(status=400)
+    row = rows.first()
+    return JsonResponse(dict(key=pub, enabled=bool(row), received=bool(row and row.test_received),
+                             checked=row.last_tick if row else None))
+
+
+def send(row, payload, ttl):
+    from pywebpush import webpush, WebPushException
+    private = vapid().private_bytes(ser.Encoding.DER, ser.PrivateFormat.PKCS8, ser.NoEncryption())
+    try:
+        webpush(subscription_info=json.loads(cipher().decrypt(row.subscription.encode())),
+                data=json.dumps(payload), vapid_private_key=encode(private),
+                vapid_claims={'sub': 'mailto:rupamsana73@gmail.com'},
+                ttl=ttl, timeout=6, headers={'Urgency': 'high'})
+        return True
+    except WebPushException as exc:
+        status = getattr(exc.response, 'status_code', None)
+        log.warning('Push service status %s', status)
+        if status in (404, 410):
+            row.delete()
+        return False
+
+
+def test_send(pk, stamp):
+    close_old_connections()
+    try:
+        row = PushDevice.objects.filter(pk=pk, test_at=stamp).first()
+        if row:
+            token = signing.dumps([pk, stamp.isoformat()], salt='push-test')
+            if send(row, {'test': token}, 120):
+                log.info('Device test accepted')
+    except Exception as exc:
+        log.warning('Device test failed %s', type(exc).__name__)
+    finally:
+        close_old_connections()
+
+
+@csrf_exempt
+@require_POST
+def receipt(request):
+    try:
+        pk, stamp = signing.loads(request.body.decode(), salt='push-test', max_age=300)
+    except (ValueError, signing.BadSignature):
+        return HttpResponse(status=400)
+    PushDevice.objects.filter(pk=pk, test_at=stamp, test_received=None).update(test_received=timezone.now())
+    return HttpResponse(status=204)
+
+
+def dispatch(pk):
+    with transaction.atomic():
+        row = PushDevice.objects.select_for_update(skip_locked=True).filter(pk=pk, user__is_active=True).first()
+        now = timezone.now()
+        if not row or (row.last_tick and row.last_tick > now - timedelta(seconds=45)):
+            return
+        if not row.last_tick or timezone.localdate(row.last_tick) != timezone.localdate(now):
+            doses.generate_for_user(row.user)
+        start, end = now - timedelta(minutes=30), now + timedelta(minutes=5)
+        pending = MedicineDoseLog.objects.filter(
+            user=row.user, date__range=(timezone.localdate(start), timezone.localdate(end)),
+            status=constants.DoseStatus.PENDING.value, medicine__is_reminder_enabled=True,
+            medicine__status=constants.MedicineStatus.ACTIVE.value
+        ).select_related('medicine').exclude(pk__in=row.delivered)
+        ids = [d.pk for d in pending if start <= d.scheduled_datetime <= end and d.medicine.occurs_on(d.date)]
+        if ids:
+            if not send(row, {'dose': ids[0]}, 300):
+                return bool(row.pk)
+            row.delivered = (row.delivered + ids)[-500:]
+        row.last_tick = now
+        row.save(update_fields=['last_tick', 'delivered'])
+
+
+@csrf_exempt
+@require_POST
+def tick(request):
+    token = request.headers.get('Authorization', '').removeprefix('Bearer ')
+    try:
+        header = jwt.get_unverified_header(token)
+        if header['alg'] != 'RS256':
+            return HttpResponse(status=403)
+        claims = jwt.decode(token, keys.get_signing_key_from_jwt(token).key, algorithms=['RS256'],
+                            issuer=issuer, audience='medigurdian-reminders', options={'require': ['exp','iat']})
+        if (claims['repository'] != repo or claims['ref'] != 'refs/heads/main'
+                or claims['workflow_ref'] != repo + '/.github/workflows/reminders.yml@refs/heads/main'
+                or claims['event_name'] not in ('schedule', 'workflow_dispatch', 'push')):
+            return HttpResponse(status=403)
+    except (jwt.PyJWTError, KeyError, ValueError):
+        return HttpResponse(status=403)
+    failed = False
+    for pk in PushDevice.objects.values_list('pk', flat=True):
+        try:
+            if dispatch(pk):
+                failed = True
+        except Exception as exc:
+            log.warning('Reminder dispatch failed %s', type(exc).__name__)
+            failed = True
+    return HttpResponse(status=503 if failed else 204)

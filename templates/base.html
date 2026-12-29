@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="{% static 'css/edition.css' %}?v=1">
   <link rel="stylesheet" href="{% static 'css/workspace.css' %}?v=2">
   <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/pulse.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
 <body data-reload-after-dose="true" class="{% block body_class %}{% endblock %}">
@@ -20,7 +21,7 @@
   <header class="mg-nav">
     <div class="mg-nav-inner">
       <a class="mg-brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'home' %}{% endif %}">
-        <span class="mg-brand-mark" aria-hidden="true">M</span>
+        <span class="mg-brand-mark" aria-hidden="true"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg></span>
         <span class="mg-brand-text">{{ BRAND_NAME }}</span>
       </a>
 
@@ -31,25 +32,25 @@
       <nav class="mg-nav-links" id="primary-nav" aria-label="Main">
         {% if user.is_authenticated %}
           <span class="nav-section">Daily care</span>
-          <a class="mg-nav-link" href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
-          <a class="mg-nav-link" href="{% url 'manage_medicine' %}" {% if request.resolver_match.url_name == 'manage_medicine' %}aria-current="page"{% endif %}>Medicines</a>
-          <a class="mg-nav-link" href="{% url 'reminder' %}" {% if request.resolver_match.url_name == 'reminder' %}aria-current="page"{% endif %}>Reminders</a>
-          <a class="mg-nav-link" href="{% url 'health_overview' %}" {% if request.resolver_match.url_name == 'health_overview' %}aria-current="page"{% endif %}>Health</a>
-          <a class="mg-nav-link" href="{% url 'prescription_reader' %}" {% if request.resolver_match.url_name == 'prescription_reader' %}aria-current="page"{% endif %}>Prescriptions</a>
+          <a class="mg-nav-link" href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Dashboard</a>
+          <a class="mg-nav-link" href="{% url 'manage_medicine' %}" {% if request.resolver_match.url_name == 'manage_medicine' %}aria-current="page"{% endif %}><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4a5.66 5.66 0 0 1 8 8l-8 8a5.66 5.66 0 0 1-8-8ZM8 8l8 8"/></svg>Medicines</a>
+          <a class="mg-nav-link" href="{% url 'reminder' %}" {% if request.resolver_match.url_name == 'reminder' %}aria-current="page"{% endif %}><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2"/></svg>Reminders</a>
+          <a class="mg-nav-link" href="{% url 'health_overview' %}" {% if request.resolver_match.url_name == 'health_overview' %}aria-current="page"{% endif %}><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Health</a>
+          <a class="mg-nav-link" href="{% url 'prescription_reader' %}" {% if request.resolver_match.url_name == 'prescription_reader' %}aria-current="page"{% endif %}><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V4h5m8 0h5v4m0 8v4h-5M8 20H3v-4M3 12h18M9 8h6m-6 8h6"/></svg>Prescriptions</a>
           <span class="nav-section">Support</span>
-          <a class="mg-nav-link" href="{% url 'assistant' %}" {% if request.resolver_match.url_name == 'assistant' %}aria-current="page"{% endif %}>Assistant</a>
-          <a class="mg-nav-link emergency-link" href="{% url 'emergency' %}" {% if request.resolver_match.url_name == 'emergency' %}aria-current="page"{% endif %}>Emergency</a>
-          <a class="mg-nav-link" href="{% url 'care_circle' %}" {% if request.resolver_match.url_name == 'care_circle' %}aria-current="page"{% endif %}>
+          <a class="mg-nav-link" href="{% url 'assistant' %}" {% if request.resolver_match.url_name == 'assistant' %}aria-current="page"{% endif %}><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9Zm9-2v6m-3-3h6"/></svg>Assistant</a>
+          <a class="mg-nav-link emergency-link" href="{% url 'emergency' %}" {% if request.resolver_match.url_name == 'emergency' %}aria-current="page"{% endif %}><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>Emergency</a>
+          <a class="mg-nav-link" href="{% url 'care_circle' %}" {% if request.resolver_match.url_name == 'care_circle' %}aria-current="page"{% endif %}><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M15 20v-2a6 5 0 0 0-12 0v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm4-4q6 4 0 8m0 3q5 1 4 6"/></svg>
             Care circle{% if PENDING_INVITE_COUNT %}<span class="mg-nav-badge">{{ PENDING_INVITE_COUNT }}</span>{% endif %}
           </a>
           <span class="nav-section">Account</span>
-          <a class="mg-nav-link" href="{% url 'notification_list' %}" {% if request.resolver_match.url_name == 'notification_list' %}aria-current="page"{% endif %}>
+          <a class="mg-nav-link" href="{% url 'notification_list' %}" {% if request.resolver_match.url_name == 'notification_list' %}aria-current="page"{% endif %}><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 0 1 14 0q0 5 2 7H3q2-2 2-7Zm5 10q2 3 4 0"/></svg>
             Alerts<span class="mg-nav-badge" data-unread-badge {% if not UNREAD_NOTIFICATION_COUNT %}hidden{% endif %}>{{ UNREAD_NOTIFICATION_COUNT|default:0 }}</span>
           </a>
-          <a class="mg-nav-link" href="{% url 'profile' %}" {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %}>Profile</a>
+          <a class="mg-nav-link" href="{% url 'profile' %}" {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %}><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0"/></svg>Profile</a>
           <form method="post" action="{% url 'logout' %}" class="d-inline m-0">
             {% csrf_token %}
-            <button type="submit" class="mg-nav-link" style="border:0;cursor:pointer">Sign out</button>
+            <button type="submit" class="mg-nav-link" style="border:0;cursor:pointer"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg>Sign out</button>
           </form>
         {% else %}
           <a class="mg-nav-link explore" href="{% url 'home' %}#features">Features</a>
@@ -91,6 +92,7 @@
     {% block content %}{% endblock %}
   </main>
 
+  {% if user.is_authenticated %}<nav class="dock" aria-label="Shortcuts"><a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Today</a><a href="{% url 'manage_medicine' %}" {% if request.resolver_match.url_name == 'manage_medicine' %}aria-current="page"{% endif %}><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4a5.66 5.66 0 0 1 8 8l-8 8a5.66 5.66 0 0 1-8-8ZM8 8l8 8"/></svg>Medicines</a><a href="{% url 'add_medicine' %}" {% if request.resolver_match.url_name == 'add_medicine' %}aria-current="page"{% endif %}><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg>Add</a><a href="{% url 'reminder' %}" {% if request.resolver_match.url_name == 'reminder' %}aria-current="page"{% endif %}><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2"/></svg>Reminders</a><a href="{% url 'profile' %}" {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %}><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0"/></svg>Profile</a></nav>{% endif %}
   <footer class="mg-footer">
     <div class="mg-footer-inner">
       <div>
