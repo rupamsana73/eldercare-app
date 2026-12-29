@@ -4,6 +4,7 @@
 {% block title %}Dashboard{% endblock %}
 
 {% block content %}
+<script>window.addEventListener("pageshow", function(e){ if(e.persisted) location.reload(); });</script>
 {% if is_viewing_shared %}
   <div class="mg-shared-banner">
     
@@ -13,13 +14,21 @@
 {% endif %}
 
 <div class="mg-card-header daily-intro">
-  <div>
+  <div style="display:flex;align-items:center;gap:clamp(10px,2vw,18px)">
+    {% if not is_viewing_shared %}
+    <a href="{% url 'profile' %}" aria-label="View profile" style="display:grid;place-items:center;flex:none;width:clamp(44px,11vw,68px);aspect-ratio:1;border-radius:50%;background:#e5e6ff;color:#413ab7;font-weight:700;font-size:1.35rem;box-shadow:0 0 0 3px white,0 3px 12px #35308224;text-decoration:none">
+      {% if user.avatar_photo %}
+      <img src="{% url 'my_avatar' %}?v={{ user.avatar_photo.updated|date:'Uu' }}" alt="" style="width:clamp(44px,11vw,68px);height:clamp(44px,11vw,68px);object-fit:cover;border-radius:50%">
+      {% else %}{{ user.first_name|default:user.username|slice:":1"|upper }}{% endif %}
+    </a>
+    {% endif %}
+    <div style="min-width:0">
     <p class="dayline">{% now "l, j F Y" %}{% if is_viewing_shared %} · Read only{% endif %}</p>
     <h1 style="margin-bottom:.15rem">
       {% if is_viewing_shared %}{{ owner.get_full_name|default:owner.username }}'s day
       {% else %}Hello, {{ user.first_name|default:MEDIGURDIAN_USER_NAME }}{% endif %}
     </h1>
-
+    </div>
   </div>
   {% if not is_viewing_shared %}
   <div class="daily-tools">

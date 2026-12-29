@@ -4,10 +4,21 @@
 {% block title %}Sign in{% endblock %}
 {% block main_class %}entry{% endblock %}
 
+{% block extra_head %}
+<style>
+.guest .entry-grid .mg-card{border:1px solid #dfe2f4;box-shadow:0 18px 52px #26215f10,0 3px 10px #26215f06}
+.guest .entry-grid .google-entry{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:24px;min-height:52px;border:1px solid #bdc4db;border-radius:14px;background:white;color:#1e223a;font-size:1rem;font-weight:600;box-shadow:0 2px 5px #2529650a}
+.guest .entry-grid .google-entry:hover{border-color:#6366d8;background:#f6f7ff}
+.guest .entry-grid .google-entry:focus-visible{outline:3px solid #635bdf;outline-offset:3px}
+.entry-grid .entry-or{font-size:.82rem;margin:1.4rem 0}
+.entry-grid .mg-card .mg-btn--primary{min-height:50px;border-radius:14px;box-shadow:0 5px 16px #4743c82b}
+.entry-grid .sign-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:600}
+</style>
+{% endblock %}
 {% block content %}
 <div class="entry-grid">
 <aside><p class="kicker">Medigurdian</p>
-<h2>Pick up <em>where you left off.</em></h2>
+<h2>Your daily care, <em>in one place.</em></h2>
 <p>Check your next reminder, review past doses or see what’s changed since yesterday.</p>
 <p class="fine">On a shared device? Remember to sign out when you finish.</p>
 </aside>
@@ -17,9 +28,15 @@
 
   {% if GOOGLE_AUTH_ENABLED %}
     <a class="mg-btn mg-btn--outline mg-btn--block google-entry" href="{% provider_login_url 'google' process='login' %}">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24">
+        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.07 5.07 0 0 1-2.2 3.32v2.76h3.56c2.08-1.92 3.28-4.74 3.28-8.09Z"/>
+        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.76c-.98.66-2.23 1.06-3.72 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z"/>
+        <path fill="#FBBC05" d="M5.84 14.11a6.6 6.6 0 0 1 0-4.22V7.05H2.18a11 11 0 0 0 0 9.9Z"/>
+        <path fill="#EA4335" d="M12 5.36c1.62 0 3.07.56 4.21 1.65l3.15-3.15A10.54 10.54 0 0 0 12 1a11 11 0 0 0-9.82 6.05l3.66 2.84C6.71 7.29 9.14 5.36 12 5.36Z"/>
+      </svg>
       Continue with Google
     </a>
-    <div class="entry-or">or</div>
+    <div class="entry-or">or use your password</div>
   {% endif %}
 
   <form method="post" action="{% url 'account_login' %}" class="mg-stack" novalidate>
@@ -29,8 +46,8 @@
     <button type="submit" class="mg-btn mg-btn--primary mg-btn--block">Sign in</button>
   </form>
 
-  <p class="mg-small mg-muted" style="margin-top:1.2rem">
-    <a href="{% url 'account_reset_password' %}">Forgot your password?</a> ·
+  <p class="mg-small mg-muted sign-links" style="margin-top:1.2rem">
+    <a href="{% url 'account_reset_password' %}">Forgot your password?</a>
     <a href="{% url 'account_signup' %}">Create an account</a>
   </p>
   <p class="fine"><a href="{% url 'privacy' %}">Privacy policy</a> · <a href="{% url 'terms' %}">Terms of service</a></p>
