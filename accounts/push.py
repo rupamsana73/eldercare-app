@@ -145,7 +145,9 @@ def receipt(request):
         pk, stamp = signing.loads(request.body.decode(), salt='push-test', max_age=300)
     except (ValueError, signing.BadSignature):
         return HttpResponse(status=400)
-    PushDevice.objects.filter(pk=pk, test_at=stamp, test_received=None).update(test_received=timezone.now())
+    updated = PushDevice.objects.filter(pk=pk, test_at=stamp, test_received=None).update(test_received=timezone.now())
+    if updated and 'Android' in request.headers.get('User-Agent', ''):
+        log.info("Android browser confirmed test display")
     return HttpResponse(status=204)
 
 
@@ -153,11 +155,11 @@ def dispatch(pk):
     with transaction.atomic():
         row = PushDevice.objects.select_for_update(skip_locked=True).filter(pk=pk, user__is_active=True).first()
         now = timezone.now()
-        if not row or (row.last_tick and row.last_tick > now - timedelta(seconds=45)):
+        if not row or (row.last_tick and row.last_tick >= now.replace(second=0, microsecond=0)):
             return
         if not row.last_tick or timezone.localdate(row.last_tick) != timezone.localdate(now):
             doses.generate_for_user(row.user)
-        start, end = now - timedelta(minutes=30), now + timedelta(minutes=5)
+        start, end = now - timedelta(minutes=30), now
         pending = MedicineDoseLog.objects.filter(
             user=row.user, date__range=(timezone.localdate(start), timezone.localdate(end)),
             status=constants.DoseStatus.PENDING.value, medicine__is_reminder_enabled=True,
@@ -203,14 +205,26 @@ def check_devices():
     return failed
 
 
+last_success = None
+
+
+def clock_health(request):
+    """Expose only liveness, never subscription data or an unauthenticated send action."""
+    fresh = last_success and timezone.now() - last_success < timedelta(seconds=95)
+    return HttpResponse(status=204 if fresh else 503, headers={'Cache-Control': 'no-store'})
+
+
 def check_while_awake():
     """Independent of open tabs. No keep-alive traffic or external polling."""
     import time
     from django.db import connections
+    global last_success
     first = True
     while True:
         try:
             failed = check_devices()
+            if not failed:
+                last_success = timezone.now()
             if first and not failed:
                 log.info("Background reminder check completed")
                 first = False
@@ -218,4 +232,27 @@ def check_while_awake():
             log.warning("Background check unavailable %s", type(exc).__name__)
         finally:
             connections.close_all()
-        time.sleep(60)
+        time.sleep(max(0.25, 60.2 - time.time() % 60))
+
+
+def manifest(request):
+    return JsonResponse({
+        "id": "/", "name": "Medigurdian", "short_name": "Medigurdian",
+        "start_url": "/dashboard/", "scope": "/", "display": "standalone",
+        "background_color": "#f5f6fc", "theme_color": "#4846c7",
+        "icons": [{"src": f"/app-icon/{s}.png", "sizes": f"{s}x{s}", "type": "image/png"}
+                  for s in (192, 512)],
+    }, content_type="application/manifest+json")
+
+
+def icon(request, size):
+    from PIL import Image, ImageDraw
+    if size not in (192, 512):
+        return HttpResponse(status=404)
+    image = Image.new("RGB", (1024, 1024), "#4846c7")
+    ImageDraw.Draw(image).line([(135,520),(339,520),(433,241),(597,783),(692,520),(889,520)],
+                               fill="white", width=67, joint="curve")
+    response = HttpResponse(content_type="image/png")
+    image.resize((size, size), Image.Resampling.LANCZOS).save(response, "PNG")
+    response['Cache-Control'] = 'public, max-age=86400'
+    return response
