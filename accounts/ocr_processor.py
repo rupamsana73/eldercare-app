@@ -168,7 +168,7 @@ def validate_prescription(ocr_text: str) -> Tuple[bool, Optional[str]]:
     return True, None
 
 
-def extract_text_with_ocr(image_path: str, use_preprocessing: bool = True) -> Tuple[str, bool, Optional[str]]:
+def extract_text_with_ocr(image_path: str, use_preprocessing: bool = True, *, handwriting: bool = False) -> Tuple[str, bool, Optional[str]]:
     """
     Extract text from image using pytesseract with preprocessing.
     
@@ -184,11 +184,12 @@ def extract_text_with_ocr(image_path: str, use_preprocessing: bool = True) -> Tu
             if original.width * original.height > 16000000:
                 return "", False, "Please upload a smaller image (up to 16 megapixels)."
             original.thumbnail((2400, 2400))
-            image = original.convert("RGB")
-        if use_preprocessing:
+            from PIL import ImageOps
+            image = ImageOps.exif_transpose(original).convert("RGB")
+        if use_preprocessing and not handwriting:
             gray = cv2.cvtColor(np.asarray(image), cv2.COLOR_RGB2GRAY)
             image = Image.fromarray(cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[1])
-        extracted_text = read(image)
+        extracted_text = read(image, handwriting=handwriting)
 
         if not extracted_text or len(extracted_text.strip()) == 0:
             return "", False, "No text detected in the image. Please upload a clearer prescription."
