@@ -8,8 +8,8 @@
 
 <div class="mg-card">
   <div style="display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap">
-    {% if profile.profile_image %}
-      <img class="mg-avatar mg-avatar--lg" src="{{ profile.profile_image.url }}" alt="Your profile photo">
+    {% if user.avatar_photo %}
+      <img class="mg-avatar mg-avatar--lg" style="width:88px;height:88px;object-fit:cover;border-radius:50%" src="{% url 'my_avatar' %}?v={{ user.avatar_photo.updated|date:'Uu' }}" alt="Your profile photo">
     {% else %}
       <span class="mg-avatar mg-avatar--lg" aria-hidden="true">{{ display_name|first|upper }}</span>
     {% endif %}

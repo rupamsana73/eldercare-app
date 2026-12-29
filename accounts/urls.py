@@ -14,7 +14,10 @@ from . import push
 
 from .views.notifications import notification_taken
 
+from .views.profile import profile_photo
+
 urlpatterns = [
+    path("profile/avatar.jpg", profile_photo, name="my_avatar"),
     path("notifications/<int:notification_id>/taken/", notification_taken, name="notification_taken"),
     path("api/push-preview/", push.push_preview),
     path("api/push-taken/", push.push_taken),

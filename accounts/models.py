@@ -982,3 +982,9 @@ class PushDevice(models.Model):
     last_tick = models.DateTimeField(null=True)
     delivered = models.JSONField(default=list)
     show_details = models.BooleanField(default=False)
+
+
+class ProfilePhoto(models.Model):
+    user = models.OneToOneField(User, primary_key=True, on_delete=models.CASCADE, related_name='avatar_photo')
+    data = models.BinaryField()
+    updated = models.DateTimeField(auto_now=True)

@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+from io import BytesIO
+from PIL import Image, ImageOps
+from django.http import HttpResponse, Http404
+from django.views.decorators.cache import never_cache
+from accounts.models import ProfilePhoto
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
@@ -38,7 +43,7 @@ def profile_edit_view(request):
         "profile/profile_edit.html",
         {
             "form": UserProfileForm(instance=profile),
-            "photo_form": UserProfilePhotoForm(instance=profile),
+            "photo_form": UserProfilePhotoForm(),
             "password_form": PasswordChangeForm(request.user),
             "profile": profile,
             "page_title": "Edit profile",
@@ -58,7 +63,7 @@ def profile_edit_submit(request):
             "profile/profile_edit.html",
             {
                 "form": form,
-                "photo_form": UserProfilePhotoForm(instance=profile),
+                "photo_form": UserProfilePhotoForm(),
                 "password_form": PasswordChangeForm(request.user),
                 "profile": profile,
                 "page_title": "Edit profile",
@@ -95,16 +100,36 @@ def profile_edit_submit(request):
 @login_required
 @require_POST
 def profile_photo_upload_view(request):
-    profile = get_profile(request.user)
-    form = UserProfilePhotoForm(request.POST, request.FILES, instance=profile)
-    if form.is_valid():
-        form.save()
-        messages.success(request, "Profile photo updated.")
-    else:
-        messages.error(request, " ".join(
-            error for errors in form.errors.values() for error in errors
-        ))
+    form = UserProfilePhotoForm(request.POST, request.FILES)
+    if not form.is_valid():
+        messages.error(request, " ".join(str(error) for errors in form.errors.values() for error in errors))
+        return redirect("profile_edit")
+    upload = form.cleaned_data["profile_image"]
+    try:
+        upload.seek(0)
+        with Image.open(upload) as source:
+            if source.width * source.height > 25000000:
+                raise ValueError("Image too large")
+            source.thumbnail((512, 512), Image.Resampling.LANCZOS)
+            photo = ImageOps.exif_transpose(source).convert("RGB")
+            data = BytesIO()
+            photo.save(data, "JPEG", quality=88, optimize=True)
+    except (ValueError, OSError, Image.DecompressionBombError):
+        messages.error(request, "Please choose a readable JPG, PNG or WebP photo under 25 megapixels.")
+        return redirect("profile_edit")
+    ProfilePhoto.objects.update_or_create(user=request.user, defaults={"data": data.getvalue()})
+    messages.success(request, "Profile photo updated.")
     return redirect("profile")
+
+
+@login_required
+@never_cache
+@require_GET
+def profile_photo(request):
+    photo = ProfilePhoto.objects.filter(user=request.user).first()
+    if not photo:
+        raise Http404
+    return HttpResponse(bytes(photo.data), content_type="image/jpeg")
 
 
 @login_required

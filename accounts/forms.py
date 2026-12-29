@@ -96,10 +96,10 @@ class UserProfileForm(forms.ModelForm):
         return phone
 
 
-class UserProfilePhotoForm(forms.ModelForm):
-    class Meta:
-        model = UserProfile
-        fields = ["profile_image"]
+class UserProfilePhotoForm(forms.Form):
+    profile_image = forms.FileField(required=True, widget=forms.FileInput(attrs={
+        "accept": "image/jpeg,image/png,image/webp",
+    }))
 
     def clean_profile_image(self):
         image = self.cleaned_data.get("profile_image")

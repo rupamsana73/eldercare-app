@@ -42,14 +42,15 @@
   <div class="mg-stack">
     <section class="mg-card">
       <h2>Profile photo</h2>
+      {% if user.avatar_photo %}<img class="mg-avatar mg-avatar--lg" style="width:88px;height:88px;object-fit:cover;border-radius:50%" src="{% url 'my_avatar' %}?v={{ user.avatar_photo.updated|date:'Uu' }}" alt="Your profile photo">{% endif %}
       <form method="post" action="{% url 'profile_photo_upload' %}" enctype="multipart/form-data">
         {% csrf_token %}
         <div class="mg-field">
-          <label for="{{ photo_form.profile_image.id_for_label }}">Choose a photo (JPG or PNG, max 10 MB)</label>
+          <label for="{{ photo_form.profile_image.id_for_label }}">Choose a photo (JPG, PNG or WebP, max 10 MB)</label>
           {{ photo_form.profile_image }}
           {% for error in photo_form.profile_image.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
         </div>
-        <button class="mg-btn mg-btn--outline" type="submit">Upload photo</button>
+        <button class="mg-btn mg-btn--outline" type="submit">Save photo</button>
       </form>
     </section>
 
