@@ -195,3 +195,17 @@
  .mg-brand-mark{height:35px;width:35px}
 }
 @media print{.member{padding:0}.mg-nav,.mg-footer,.shortcuts{display:none!important}.overview-grid{display:block}}
+
+/* Keep all actions reachable on shorter laptop displays. */
+@media screen and (min-width:1051px) and (max-height:720px){
+ .member .mg-nav-inner{padding-block:.65rem}
+ .member .mg-nav .mg-brand{margin-bottom:.25rem}
+ .member .mg-nav .mg-nav-links{gap:0}
+ .member .mg-nav .mg-nav-link{min-height:41px;padding-block:.32rem}
+ .member .mg-nav .mg-nav-links form{padding-top:.25rem}
+ .member .nav-section{margin:.45rem 0 .15rem}
+}
+@media screen and (min-width:1051px) and (max-height:602px){
+ .member .nav-section{display:none}
+ .member .mg-nav .mg-brand{margin-bottom:.5rem}
+}
