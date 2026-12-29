@@ -44,7 +44,7 @@
   <header><h2 id="notice-title">Notifications</h2><button type="button" aria-label="Close notifications" id="notice-close">×</button></header>
   <div class="notice-bar"><strong id="notice-count">Unread</strong><a href="{% url 'notification_list' %}">View all alerts</a></div>
   <div id="notice-feed"></div>
-  <template id="notice-template"><form method="post" action="{% url 'notification_read' 987654 %}">{% csrf_token %}<button type="submit"><strong></strong><span></span><small></small></button></form></template>
+  <template id="notice-template"><form method="post" data-taken="{% url 'notification_taken' 987654 %}" action="{% url 'notification_read' 987654 %}">{% csrf_token %}<button type="submit"><strong></strong><span></span><small></small></button></form></template>
 <section id="device-alerts"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 0 1 14 0q0 5 2 7H3q2-2 2-7Zm5 10q2 3 4 0"/></svg><div><strong>Device reminders</strong><output aria-live="polite">Checking this browser…</output>
  <label id="detail-pref" hidden style="margin-top:.55rem;cursor:pointer;font-size:.9rem">
    <input type="checkbox" style="vertical-align:middle;accent-color:#4a46cf"> Show medicine, dose &amp; Taken
@@ -53,8 +53,8 @@
  <div class="device-buttons"><button type="button" hidden></button><button type="button" hidden>Send test</button></div>
 </section>
 </dialog>
-<link rel="stylesheet" href="{% static 'css/notices.css' %}">
-<script src="{% static 'js/notices.js' %}" defer></script>
+<link rel="stylesheet" href="{% static 'css/notices.css' %}?v=2">
+<script src="{% static 'js/notices.js' %}?v=2" defer></script>
 <script src="{% static 'js/device.js' %}?v=3" defer></script>
 {% endif %}
 <div class="overview-grid{% if not can_manage %} read-only{% endif %}">

@@ -23,11 +23,37 @@
         list.textContent = 'You’re all caught up.';
         return;
       }
-      const rows = data.items.slice(0, 5).map(item => {
+      const rows = data.items.map(item => {
         const form = template.content.firstElementChild.cloneNode(true);
         form.action = form.action.replace('/987654/', '/' + Number(item.id) + '/');
         form.querySelector('strong').textContent = item.title;
-        form.querySelector('span').textContent = item.message;
+        form.querySelector('span').textContent = item.dose ?
+          [item.dose.name, item.dose.amount, item.dose.time].join(' · ') : item.message;
+        if (item.dose) {
+          const action = document.createElement('button');
+          action.type = 'button';
+          action.className = 'bell-taken';
+          action.textContent = 'Taken';
+          action.setAttribute('aria-label', 'Taken · ' + item.dose.name + ' at ' + item.dose.time);
+          action.onclick = async () => {
+            action.disabled = true;
+            const body = new FormData(form);
+            body.set('version',item.dose.version);
+            try {
+              const res = await fetch(form.dataset.taken.replace('/987654/', '/' + Number(item.id) + '/'), {
+                method:'POST',body,redirect:'error'
+              });
+              if (res.status === 409) { await refresh(); return; }
+              if (!res.ok || !(await res.json()).success) throw Error();
+              location.reload();
+            } catch {
+              action.disabled = false;
+              action.textContent = 'Retry';
+              count.textContent = 'Check your schedule before retrying.';
+            }
+          };
+          form.append(action);
+        }
         form.querySelector('small').textContent = item.created + ' · Mark read and open';
         return form;
       });

@@ -12,7 +12,10 @@ from . import views
 
 from . import push
 
+from .views.notifications import notification_taken
+
 urlpatterns = [
+    path("notifications/<int:notification_id>/taken/", notification_taken, name="notification_taken"),
     path("api/push-preview/", push.push_preview),
     path("api/push-taken/", push.push_taken),
     path("health/reminder-clock/", push.clock_health),
