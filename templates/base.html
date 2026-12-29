@@ -16,6 +16,73 @@
   {% block extra_head %}{% endblock %}
 </head>
 <body data-reload-after-dose="true" class="{% block body_class %}{% endblock %}">
+<style>
+#care-loading {
+  position:fixed; z-index:1090; top:calc(env(safe-area-inset-top,0px) + 14px);
+  left:50%; transform:translate(-50%,-6px); pointer-events:none;
+  display:flex; align-items:center; gap:12px; padding:8px 20px 8px 8px;
+  border:1px solid #e2e3fb; border-radius:24px; background:#fff;
+  color:#222451; box-shadow:0 8px 32px #24236a21;
+  font:600 15px/1.4 system-ui,sans-serif; white-space:nowrap;
+  opacity:0; visibility:hidden; transition:opacity .16s,transform .16s,visibility .16s;
+}
+#care-loading.active {opacity:1; visibility:visible; transform:translate(-50%,0)}
+#care-loading svg {background:linear-gradient(135deg,#736aff,#413ac2); border-radius:15px}
+#care-loading.active path:last-child {animation:care-beat 1.25s ease-in-out infinite}
+@keyframes care-beat {from{stroke-dashoffset:1} to{stroke-dashoffset:-1}}
+@media (prefers-reduced-motion:reduce) {
+  #care-loading {transition:none}
+  #care-loading.active path:last-child {animation:none; stroke-dasharray:none}
+}
+</style>
+<div id="care-loading" role="status">
+  <svg width="40" height="40" viewBox="-2 -2 28 28" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path opacity=".35" d="M2 12h5l3-8 4 16 3-8h5"/>
+    <path d="M2 12h5l3-8 4 16 3-8h5" pathLength="1" stroke-dasharray="1 1"/>
+  </svg>
+  Loading…
+</div>
+<script>
+(() => {
+  const badge = document.getElementById('care-loading');
+  let delay, timeout;
+  function stop() {
+    clearTimeout(delay);
+    clearTimeout(timeout);
+    badge.classList.remove('active');
+  }
+  function start() {
+    stop();
+    delay = setTimeout(() => badge.classList.add('active'), 240);
+    timeout = setTimeout(stop, 12000);
+  }
+  start();
+  window.addEventListener('load', stop, {once:true});
+  window.addEventListener('pageshow', stop);
+  window.addEventListener('pagehide', stop);
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') stop(); });
+  if (window.navigation) {
+    window.navigation.addEventListener('navigate', e => {
+      if (e.destination.url === new URL("{% url 'export_data' %}", location.origin).href || e.hashChange || e.downloadRequest != null || e.destination.sameDocument ||
+          new URL(e.destination.url).origin !== location.origin) return;
+      start();
+      e.signal.addEventListener('abort', stop, {once:true});
+    });
+    window.navigation.addEventListener('navigateerror', stop);
+  } else {
+    window.addEventListener('click', e => {
+      const link = e.target.closest('a[href]');
+      if (!link || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey ||
+          e.altKey || link.target || link.hasAttribute('download') || link.origin !== location.origin ||
+          link.pathname === "{% url 'export_data' %}" || link.href.includes('#') || link.pathname === location.pathname && link.search === location.search) return;
+      start();
+    });
+    window.addEventListener('submit', e => {
+      if (!e.defaultPrevented && !e.target.target && e.target.method !== 'dialog') start();
+    });
+  }
+})();
+</script>
 <a class="mg-skip-link" href="#main-content">Skip to main content</a>
 
 <div class="mg-shell {% if user.is_authenticated %}member{% else %}guest{% endif %}">
