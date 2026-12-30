@@ -56,13 +56,17 @@ self.addEventListener('push', event => event.waitUntil((async () => {
   }
   try { await self.registration.showNotification(title, options); }
   catch {
-    delete options.vibrate;
-    delete options.silent;
-    delete options.requireInteraction;
-    try { await self.registration.showNotification(title, options); }
+    // Some browsers reject actions but still support vibration.
+    const fallback = {...options};
+    delete fallback.actions;
+    try { await self.registration.showNotification(title, fallback); }
     catch {
-      delete options.actions;
-      await self.registration.showNotification(title, options);
+      delete options.vibrate;
+      delete options.requireInteraction;
+      try { await self.registration.showNotification(title, options); }
+      catch {
+        await self.registration.showNotification(title, {body:options.body, tag:options.tag, data:options.data});
+      }
     }
   }
   if (id && !test) {
@@ -79,7 +83,7 @@ self.addEventListener('notificationclick', event => {
   event.notification.close();
   event.waitUntil((async () => {
     if (demo && event.action === 'demo') {
-      return self.registration.showNotification('Test complete', {body:'No dose was recorded.',tag:'care-test'});
+      return self.registration.showNotification('Test complete', {silent:true,body:'No dose was recorded.',tag:'care-test'});
     }
     if (event.action === 'taken' && ticket) {
       const details = await preview(ticket);
@@ -92,12 +96,12 @@ self.addEventListener('notificationclick', event => {
           const windows = await clients.matchAll({type:'window',includeUncontrolled:true});
           for (const win of windows) win.postMessage({type:'dose-recorded',id});
           return self.registration.showNotification('Marked as taken', {
-            body:'Open your dashboard to review or undo.',tag:'care-'+id,data:{id}
+            silent:true, body:'Open your dashboard to review or undo.',tag:'care-'+id,data:{id}
           });
         }
       }
       return self.registration.showNotification('Check your schedule', {
-        body:'Could not confirm this update. Open the dashboard to check the dose.',tag:'care-'+id,data:{id}
+        silent:true, body:'Could not confirm this update. Open the dashboard to check the dose.',tag:'care-'+id,data:{id}
       });
     }
     return clients.openWindow('/dashboard/' + (Number(id) ? '#dose-'+Number(id) : '#device-alerts'));

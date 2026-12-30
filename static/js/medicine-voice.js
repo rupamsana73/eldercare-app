@@ -16,6 +16,25 @@
   const preview = document.getElementById('voice-try');
   const feedback = document.getElementById('voice-result');
   const pattern = [1000, 150, 1000, 150, 1000, 150, 1000, 150, 1000];
+  const setup = document.getElementById('android-setup');
+  const result = document.getElementById('android-result');
+  if (setup) setup.onclick = async () => {
+    if (!('Notification' in window) || Notification.permission !== 'granted') {
+      result.textContent = 'Enable alerts on this device first.';
+      return;
+    }
+    setup.disabled = true;
+    try {
+      const reg = await ready;
+      await reg.showNotification('Medigurdian · Sound settings', {
+        body:'Setup only. Long-press here, then open Settings to choose Sound and Vibration.',
+        icon:'/app-icon/192.png', tag:'medigurdian-sound-setup', silent:true
+      });
+      result.textContent = 'Swipe down and hold the silent setup notification. No dose was created.';
+    } catch {
+      result.textContent = 'Could not show setup. Long-press your next Medigurdian notification instead.';
+    } finally { setup.disabled = false; }
+  };
   function vibrate() {
     try { return navigator.vibrate?.(pattern) === true; } catch { return false; }
   }

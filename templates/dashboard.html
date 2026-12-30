@@ -76,8 +76,18 @@
    <small id="voice-cache" style="display:block;color:var(--mg-muted)" role="status"></small>
    <button id="voice-try" class="mg-btn mg-btn--outline" style="width:100%;margin:12px 0" type="button">Play voice + vibration</button>
    <small style="display:block;margin-bottom:8px" id="voice-result" role="status"></small>
-   <a href="{% static 'audio/medicine.wav' %}" download="Medigurdian-reminder.wav">Download voice for Android</a>
-   <small style="display:block;margin-top:6px">Downloading does not change your lock-screen sound. If supported, long-press a notification and choose this file in Sound settings. Anyone nearby may hear it.</small>
+   <section style="margin-top:12px;padding:14px;border-radius:16px;background:#f3f4ff;color:#282952">
+     <strong>When the app is closed</strong>
+     <p style="font-size:.9rem;margin:6px 0">Android controls sound and vibration. Set up once on this phone.</p>
+     <ol style="padding-left:18px;font-size:.9rem;line-height:1.55">
+       <li><a href="{% static 'audio/medicine.wav' %}" download="Medigurdian-reminder.wav">Download the voice tone</a> or use your saved copy.</li>
+       <li>Tap the button below. Long-press the setup notification and open Settings.</li>
+       <li>For Medigurdian only, select <b>Alerting → Sound</b> and choose the downloaded file. Turn on <b>Vibration</b>.</li>
+     </ol>
+     <button type="button" class="mg-btn mg-btn--outline" id="android-setup" style="width:100%">Show setup notification</button>
+     <small id="android-result" role="status" style="display:block;margin:8px 0"></small>
+     <small>If only a shared Chrome category is available, keep its default sound. The tone can play for every alert in that category and others can hear it. Android may shorten the 5-second vibration.</small>
+   </section>
  </details>
 </section>
 </dialog>
