@@ -236,6 +236,9 @@ def toggle_reminder_setting(request):
             status=constants.DoseStatus.PENDING.value,
             date__gte=timezone.localdate(),
         ).delete()
+    if request.POST.get("return_to") == "reminders":
+        messages.success(request, f"Reminders turned {'on' if enabled else 'off'} for {medicine.name}.")
+        return redirect("reminder")
     return JsonResponse({"success": True, "is_enabled": enabled})
 
 
@@ -330,6 +333,10 @@ def reminder_view(request):
             "owner": owner,
             "is_viewing_shared": owner.pk != request.user.pk,
             "can_manage": owner.pk == request.user.pk,
+            "timeline": logs,
+            "show_status": owner.pk == request.user.pk or can_view(
+                request.user, owner, constants.Permission.VIEW_ADHERENCE.value
+            ),
             "upcoming_meds": upcoming,
             "completed_meds": taken,
             "missed_meds": missed,
