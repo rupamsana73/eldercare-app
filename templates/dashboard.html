@@ -143,7 +143,7 @@
       
       <p><strong>{% if active_count or not can_manage %}No doses scheduled today.{% else %}Plan your first dose{% endif %}</strong></p>
       {% if can_manage %}
-        <p class="mg-small">{% if active_count %}Review your medicines to see their next scheduled times.{% else %}Start with the medicine name and time on your prescription. Your daily reminders will appear here.{% endif %}</p>
+        <p class="mg-small">{% if active_count %}Review your medicines to see their next scheduled times.{% else %}Add a medicine and choose its reminder time. Your daily reminders will appear here.{% endif %}</p>
         <a class="mg-btn mg-btn--primary" href="{% if active_count %}{% url 'manage_medicine' %}{% else %}{% url 'add_medicine' %}{% endif %}">{% if active_count %}View medicines{% else %}Set up my schedule{% endif %}</a>
       {% else %}
         <p class="mg-small">Nothing has been scheduled for today.</p>
@@ -157,7 +157,6 @@
   <h2 id="quick-heading">Quick actions</h2>
   <a href="{% url 'add_medicine' %}"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg>Add a medicine</a>
   <a href="{% url 'health_overview' %}?new=1#addReading"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Add a reading</a>
-  <a href="{% url 'prescription_reader' %}"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V4h5m8 0h5v4m0 8v4h-5M8 20H3v-4M3 12h18M9 8h6m-6 8h6"/></svg>Scan a prescription</a>
   <a href="{% url 'emergency' %}"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>Emergency contacts</a>
   <a href="{% url 'assistant' %}"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9Zm9-2v6m-3-3h6"/></svg>Ask the assistant</a>
 </section>{% endif %}

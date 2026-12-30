@@ -17,11 +17,20 @@ class PageSmokeTests(TestCase):
         pages = ("dashboard", "manage_medicine", "add_medicine", "reminder",
                  "emergency", "quick_call", "health_overview", "care_circle",
                  "care_hub", "notification_list", "assistant", "profile",
-                 "profile_edit", "prescription_reader", "nearby_pharmacy")
+                 "profile_edit", "nearby_pharmacy")
         for name in pages:
             with self.subTest(page=name):
                 response = self.client.get(reverse(name), secure=True)
                 self.assertEqual(response.status_code, 200)
+
+    def test_reader_is_unavailable(self):
+        for suffix in ("", "process/", "add-medicines/"):
+            url = "/prescription-reader/" + suffix
+            with self.subTest(path=url):
+                self.assertEqual(self.client.get(url, secure=True).status_code, 404)
+                self.assertEqual(self.client.post(url, secure=True).status_code, 404)
+        for page in ("dashboard", "manage_medicine", "add_medicine"):
+            self.assertNotContains(self.client.get(reverse(page), secure=True), "prescription-reader/")
 
     def test_unprivileged_user_cannot_choose_admin_role(self):
         self.client.post(reverse("onboarding"), {"role": "admin"}, secure=True)

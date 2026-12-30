@@ -4,7 +4,7 @@
 {% block content %}
 <div class="mg-card">
   <h1>Add a medicine</h1>
-  <p class="mg-muted">Enter it exactly as the prescription says. You can change anything later.</p>
+  <p class="mg-muted">Enter the medicine name, dose and reminder times.</p>
   <form method="post" action="{% url 'add_medicine_submit' %}" novalidate>
     {% csrf_token %}
     {% include "medicines/_medicine_form.html" %}

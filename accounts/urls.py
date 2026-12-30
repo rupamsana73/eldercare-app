@@ -146,17 +146,5 @@ urlpatterns = [
         views.new_conversation,
         name="assistant_new_conversation",
     ),
-    # ---------------------------------------------------------- prescriptions
-    path("prescription-reader/", views.prescription_reader_view, name="prescription_reader"),
-    path(
-        "prescription-reader/process/",
-        views.prescription_process,
-        name="prescription_process",
-    ),
-    path(
-        "prescription-reader/add-medicines/",
-        views.prescription_add_medicines,
-        name="prescription_add_medicines",
-    ),
     path("nearby-pharmacy/", views.nearby_pharmacy_view, name="nearby_pharmacy"),
 ]

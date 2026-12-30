@@ -49,6 +49,7 @@ from .medicines import (
     manage_medicine,
     mark_dose,
     medicine_detail,
+    nearby_pharmacy_view,
     pause_medicine,
     reminder_view,
     resume_medicine,
@@ -60,12 +61,6 @@ from .notifications import (
     mark_read,
     notification_feed,
     notification_list,
-)
-from .prescription import (
-    nearby_pharmacy_view,
-    prescription_add_medicines,
-    prescription_process,
-    prescription_reader_view,
 )
 from .profile import (
     change_password,

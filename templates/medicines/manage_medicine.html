@@ -9,7 +9,6 @@
   {% if can_manage %}
     <div class="mg-btn-row">
       <a class="mg-btn mg-btn--primary" href="{% url 'add_medicine' %}"><span aria-hidden="true">＋</span> Add medicine</a>
-      <a class="mg-btn mg-btn--outline" href="{% url 'prescription_reader' %}">Scan prescription</a>
     </div>
   {% endif %}
 </div>
@@ -56,7 +55,6 @@
         {% endif %}
         <p class="mg-small mg-muted">
           {% if medicine.end_date %}Until {{ medicine.end_date|date:"j M Y" }}{% else %}Ongoing{% endif %}
-          {% if medicine.prescription %} · <a href="{{ medicine.prescription.image.url }}" target="_blank" rel="noopener">Prescription photo</a>{% endif %}
         </p>
 
         <div class="mg-btn-row" style="margin-top:.8rem">

@@ -372,3 +372,9 @@ def adherence_api(request):
             ],
         }
     )
+
+
+@login_required
+@require_GET
+def nearby_pharmacy_view(request):
+    return render(request, "prescription/nearby_pharmacy.html", {"page_title": "Nearby pharmacies"})

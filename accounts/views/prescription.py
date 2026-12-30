@@ -230,9 +230,3 @@ def prescription_add_medicines(request):
     return JsonResponse({"success": True, "added": added, "skipped": [],
                          "message": f"Saved {len(added)} confirmed medicine(s).",
                          "redirect": "/medicine/manage/"})
-
-
-@login_required
-@require_GET
-def nearby_pharmacy_view(request):
-    return render(request, "prescription/nearby_pharmacy.html", {"page_title": "Nearby pharmacies"})
