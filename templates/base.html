@@ -14,6 +14,7 @@
   <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'css/pulse.css' %}">
   <link rel="stylesheet" href="{% static 'css/feedback.css' %}?v=1">
+  <link rel="stylesheet" href="{% static 'css/confirm.css' %}?v=1">
   {% block extra_head %}{% endblock %}
 </head>
 <body data-reload-after-dose="true" class="{% block body_class %}{% endblock %}">
@@ -169,7 +170,7 @@
             Alerts<span class="mg-nav-badge" data-unread-badge {% if not UNREAD_NOTIFICATION_COUNT %}hidden{% endif %}>{{ UNREAD_NOTIFICATION_COUNT|default:0 }}</span>
           </a>
           <a class="mg-nav-link" href="{% url 'profile' %}" {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %}><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0"/></svg>Profile</a>
-          <form method="post" action="{% url 'logout' %}" class="d-inline m-0">
+          <form method="post" action="{% url 'logout' %}" data-confirm-kind="logout" data-confirm="Sign out of Medigurdian on this device?" class="d-inline m-0">
             {% csrf_token %}
             <button type="submit" class="mg-nav-link" style="border:0;cursor:pointer"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg>Sign out</button>
           </form>
@@ -231,7 +232,22 @@
 </div>
 
 <script src="{% static 'vendor/bootstrap.bundle.min.js' %}" defer></script>
-<script src="{% static 'js/app.js' %}?v=5" defer></script>
+<dialog id="mg-confirm" aria-labelledby="mc-title" aria-describedby="mc-subject mc-message">
+  <div class="mc-panel">
+    <button type="button" class="mc-x" aria-label="Close dialog" data-dismiss>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="mc-mark" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path/></svg></div>
+    <h2 id="mc-title"></h2>
+    <div id="mc-subject" hidden></div>
+    <p id="mc-message"></p>
+    <div class="mc-choices">
+      <button type="button" data-dismiss autofocus>Cancel</button>
+      <button type="button" id="mc-accept">Confirm</button>
+    </div>
+  </div>
+</dialog>
+<script src="{% static 'js/app.js' %}?v=6" defer></script>
 <script src="{% static 'js/medicine-voice.js' %}?v=4" {% if user.is_authenticated %}data-voice="{% static 'audio/medicine.wav' %}"{% endif %} defer></script>
 {% block extra_js %}{% endblock %}
 </body>

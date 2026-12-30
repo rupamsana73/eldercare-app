@@ -62,7 +62,7 @@
           {% if can_manage %}
             <a class="mg-btn mg-btn--outline mg-btn--sm" href="{% url 'edit_medicine' medicine.pk %}">Edit</a>
             {% if medicine.status == 'active' %}
-              <form method="post" action="{% url 'pause_medicine' medicine.pk %}" class="m-0" data-confirm="Pause {{ medicine.name }}? Reminders stop until you resume it.">
+              <form method="post" action="{% url 'pause_medicine' medicine.pk %}" class="m-0" data-confirm-kind="pause" data-subject="{{ medicine.name }}" data-confirm="Reminders will stop until you resume this medicine.">
                 {% csrf_token %}<button class="mg-btn mg-btn--ghost mg-btn--sm" type="submit">Pause</button>
               </form>
             {% elif medicine.status == 'paused' %}
@@ -71,11 +71,11 @@
               </form>
             {% endif %}
             {% if medicine.status != 'completed' %}
-              <form method="post" action="{% url 'complete_medicine' medicine.pk %}" class="m-0" data-confirm="Mark {{ medicine.name }} as completed? You can still see its history.">
+              <form method="post" action="{% url 'complete_medicine' medicine.pk %}" class="m-0" data-confirm-kind="complete" data-subject="{{ medicine.name }}" data-confirm="Reminders will stop. Your dose history will still be available.">
                 {% csrf_token %}<button class="mg-btn mg-btn--ghost mg-btn--sm" type="submit">Complete</button>
               </form>
             {% endif %}
-            <form method="post" action="{% url 'delete_medicine' medicine.pk %}" class="m-0" data-confirm="Delete {{ medicine.name }} and its dose history? This cannot be undone.">
+            <form method="post" action="{% url 'delete_medicine' medicine.pk %}" class="m-0" data-confirm-kind="delete" data-subject="{{ medicine.name }}" data-confirm="This permanently deletes the medicine and its dose history.">
               {% csrf_token %}<button class="mg-btn mg-btn--danger mg-btn--sm" type="submit">Delete</button>
             </form>
           {% endif %}

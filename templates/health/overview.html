@@ -132,7 +132,7 @@
             <div class="mg-btn-row">
               <a class="mg-btn mg-btn--outline mg-btn--sm" href="{{ document.document.url }}" target="_blank" rel="noopener">Open</a>
               {% if can_manage %}
-                <form method="post" action="{% url 'delete_document' document.pk %}" class="m-0" data-confirm="Delete this document?">
+                <form method="post" action="{% url 'delete_document' document.pk %}" class="m-0" data-confirm-kind="document" data-confirm="This document will be removed from your health records.">
                   {% csrf_token %}<button class="mg-btn mg-btn--danger mg-btn--sm" type="submit">Delete</button>
                 </form>
               {% endif %}
@@ -160,7 +160,7 @@
             <td class="mg-small mg-muted">{{ record.notes|truncatechars:40|default:"—" }}</td>
             {% if can_manage %}
               <td>
-                <form method="post" action="{% url 'delete_health_record' record.pk %}" class="m-0" data-confirm="Delete this reading?">
+                <form method="post" action="{% url 'delete_health_record' record.pk %}" class="m-0" data-confirm-kind="reading" data-confirm="This reading will be removed from your health records.">
                   {% csrf_token %}<button class="mg-btn mg-btn--ghost mg-btn--sm" type="submit">Delete</button>
                 </form>
               </td>

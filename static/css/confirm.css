@@ -1,0 +1,36 @@
+#mg-confirm {
+  --accent:#5047d8; --wash:#efeeff;
+  position:fixed; inset:0; margin:auto; width:min(430px,calc(100vw - 32px));
+  max-width:none; max-height:calc(100dvh - 36px); overflow:auto; padding:0;
+  color:#181c3b; background:white; border:0; border-radius:26px;
+  box-shadow:0 24px 90px #0b0e3540,0 4px 18px #0b0e3517;
+  overscroll-behavior:contain; text-align:left;
+}
+#mg-confirm:not([open]){display:none}
+#mg-confirm[data-tone=green]{--accent:#08755a;--wash:#dff8ef}
+#mg-confirm[data-tone=red]{--accent:#bd2145;--wash:#ffeaf0}
+#mg-confirm[data-tone=amber]{--accent:#985109;--wash:#fff1da}
+#mg-confirm::backdrop{background:rgba(14,18,48,.46);backdrop-filter:blur(5px)}
+body:has(#mg-confirm[open]){overflow:hidden}
+#mg-confirm .mc-panel{position:relative;padding:clamp(22px,5vw,32px);overflow-wrap:anywhere}
+#mg-confirm .mc-mark,#mg-confirm .mc-x{display:grid;place-items:center}
+#mg-confirm .mc-mark{width:58px;height:58px;border-radius:19px;color:var(--accent);background:var(--wash);margin-bottom:22px}
+#mg-confirm button{font:inherit;cursor:pointer;border:0;background:transparent;transition:background .15s,filter .15s,transform .15s}
+#mg-confirm .mc-x{position:absolute;right:16px;top:16px;width:42px;height:42px;border-radius:50%;color:#626984}
+#mg-confirm .mc-x:hover{background:#f1f3fa}
+#mg-confirm h2{font:750 clamp(1.35rem,5vw,1.65rem)/1.2 system-ui,sans-serif;letter-spacing:-.04em;color:inherit;margin:0}
+#mc-subject{font-size:1.08rem;font-weight:700;color:var(--accent);margin-top:12px}
+#mc-message{color:#525d79;font-size:1rem;line-height:1.55;margin:8px 0 0}
+#mg-confirm .mc-choices{display:grid;grid-template-columns:1fr 1.35fr;gap:12px;margin-top:26px}
+#mg-confirm .mc-choices button{font-size:1rem;font-weight:650;min-height:50px;padding:11px 8px;border-radius:14px;color:#353f5c;background:#f0f2fa}
+#mg-confirm #mc-accept{background:var(--accent);color:white;box-shadow:0 5px 12px #20234d15}
+#mg-confirm button:hover{filter:brightness(.94)}
+#mg-confirm button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#mg-confirm button:active{transform:scale(.98)}
+@media(max-width:380px){#mg-confirm .mc-choices{grid-template-columns:1fr;gap:9px}}
+@media(prefers-reduced-motion:no-preference){
+  #mg-confirm[open]{animation:mc-enter .2s cubic-bezier(.2,.85,.3,1)}
+  #mg-confirm[open]::backdrop{animation:mc-dim .18s ease-out}
+}
+@keyframes mc-enter{from{transform:translateY(9px) scale(.97);opacity:0}}
+@keyframes mc-dim{from{opacity:0}}

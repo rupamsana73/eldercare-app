@@ -75,7 +75,7 @@
                 <button class="mg-btn mg-btn--outline mg-btn--sm" type="submit">Update</button>
               </form>
             {% endif %}
-            <form method="post" action="{% url 'care_revoke' link.pk %}" data-confirm="Revoke access immediately? They will lose access right away.">
+            <form method="post" action="{% url 'care_revoke' link.pk %}" data-confirm-kind="revoke" data-confirm="This person will immediately lose access to your shared information.">
               {% csrf_token %}
               <button class="mg-btn mg-btn--danger mg-btn--sm" type="submit">Revoke access</button>
             </form>
@@ -104,7 +104,7 @@
             <td>{{ invitation.get_role_display }}</td>
             <td class="mg-small">{{ invitation.expires_at|date:"j M Y" }}</td>
             <td>
-              <form method="post" action="{% url 'care_cancel_invitation' invitation.pk %}" data-confirm="Cancel this invitation?">
+              <form method="post" action="{% url 'care_cancel_invitation' invitation.pk %}" data-confirm-kind="invite" data-confirm="The recipient will no longer be able to accept this invitation.">
                 {% csrf_token %}<button class="mg-btn mg-btn--ghost mg-btn--sm" type="submit">Cancel</button>
               </form>
             </td>

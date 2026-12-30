@@ -52,7 +52,7 @@
                   {% csrf_token %}<button class="ec-link" type="submit">Make first</button>
                 </form>
               {% endif %}
-              <form method="post" action="{% url 'delete_emergency_contact' contact.pk %}" class="m-0" data-confirm="Remove {{ contact.name }} from your emergency contacts?">
+              <form method="post" action="{% url 'delete_emergency_contact' contact.pk %}" class="m-0" data-confirm-kind="contact" data-subject="{{ contact.name }}" data-confirm="This person will be removed from your emergency contacts.">
                 {% csrf_token %}<button class="ec-remove" type="submit">Remove</button>
               </form>
             {% endif %}
@@ -136,7 +136,8 @@
 
   if (sosButton) {
     sosButton.addEventListener("click", async () => {
-      if (!window.confirm("Alert the family members linked to your Medigurdian account? No call will be placed.")) return;
+      if (sosButton.disabled || !(await window.mgConfirm("This alerts your linked care members in Medigurdian. It does not call emergency services.", "sos"))) return;
+      sosButton.disabled = true;
       sosButton.setAttribute("aria-busy", "true");
       try {
         const response = await fetch("{% url 'sos_start' %}", {
@@ -166,6 +167,7 @@
         result.innerHTML = '<div class="mg-alert mg-alert--error" role="alert"><div></div></div>';
         result.firstChild.firstChild.textContent = error.message;
       } finally {
+        sosButton.disabled = false;
         sosButton.removeAttribute("aria-busy");
       }
     });
