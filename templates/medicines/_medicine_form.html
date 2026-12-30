@@ -35,6 +35,20 @@
   <label for="{{ form.reminder_times.id_for_label }}">Reminder times *</label>
   {{ form.reminder_times }}
   <div class="mg-help">24-hour clock, separated by commas. Example: <kbd>08:00, 14:00, 20:00</kbd></div>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/dose-clock.css' %}">
+  <div id="dose-clock" hidden>
+    <div class="dc-list"></div>
+    <template>
+      <div class="dc-row">
+        <input type="time" step="60" aria-describedby="dc-error">
+        <button type="button" class="dc-remove" title="Remove time"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
+      </div>
+    </template>
+    <button class="dc-add" type="button"><span aria-hidden="true">＋</span> Add time</button>
+    <div id="dc-error" class="mg-error" role="alert" hidden></div>
+  </div>
+  <script defer src="{% static 'js/dose-clock.js' %}"></script>
   {% for error in form.reminder_times.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
 </div>
 
