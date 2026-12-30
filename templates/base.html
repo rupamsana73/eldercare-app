@@ -16,6 +16,47 @@
   {% block extra_head %}{% endblock %}
 </head>
 <body data-reload-after-dose="true" class="{% block body_class %}{% endblock %}">
+{% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'account_login' %}
+<style>
+#care-launch[hidden]{display:none}
+#care-launch{
+  position:fixed;inset:0;z-index:10000;display:grid;place-content:center;
+  justify-items:center;gap:24px;background:radial-gradient(ellipse at center,#fff 20%,#f1f2ff);
+  color:#1a1b45;font:750 clamp(26px,6vw,35px)/1.1 system-ui,sans-serif;
+  letter-spacing:-.045em;animation:care-reveal 2s ease both;
+}
+#care-launch svg{
+  border-radius:29%;background:linear-gradient(145deg,#8077ff,#5149e5 65%,#4039bf);
+  box-shadow:0 14px 34px #4d48cd38,inset 0 2px 2px #ffffff47;
+  animation:care-pulse 1s ease-in-out 2;
+}
+#care-launch path:last-child{animation:care-trace 1s ease-in-out 2}
+@keyframes care-trace{0%{stroke-dashoffset:1}70%,100%{stroke-dashoffset:0}}
+@keyframes care-pulse{0%,100%{transform:scale(1)}45%{transform:scale(1.075)}}
+@keyframes care-reveal{0%,88%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){
+  #care-launch,#care-launch svg,#care-launch path:last-child{animation:none}
+}
+</style>
+<div id="care-launch" role="status" hidden>
+  <svg width="96" height="96" viewBox="-3 -3 30 30" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path opacity=".28" d="M2 12h5l3-8 4 16 3-8h5"/>
+    <path d="M2 12h5l3-8 4 16 3-8h5" pathLength="1" stroke-dasharray="1 1"/>
+  </svg>
+  Medigurdian
+</div>
+<script>
+(() => {
+  const screen = document.getElementById('care-launch');
+  const nav = performance.getEntriesByType('navigation')[0];
+  if (nav?.type === 'back_forward' || document.referrer.startsWith(location.origin + '/')) return;
+  const dismiss = () => { screen.hidden = true; };
+  screen.hidden = false;
+  setTimeout(dismiss, 2000);
+  window.addEventListener('pagehide', dismiss, {once:true});
+})();
+</script>
+{% endif %}
 <style>
 #care-loading {
   position:fixed; z-index:1090; top:calc(env(safe-area-inset-top,0px) + 14px);
@@ -56,7 +97,8 @@
     delay = setTimeout(() => badge.classList.add('active'), 240);
     timeout = setTimeout(stop, 12000);
   }
-  start();
+  const launch = document.getElementById('care-launch');
+  if (!launch || launch.hidden) start();
   window.addEventListener('load', stop, {once:true});
   window.addEventListener('pageshow', stop);
   window.addEventListener('pagehide', stop);
