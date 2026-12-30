@@ -504,7 +504,7 @@ class AssistantQuestionForm(forms.Form):
 
     def clean_question(self):
         question = (self.cleaned_data.get("question") or "").strip()
-        if len(question) < 3:
+        if len(question) < 2:
             raise ValidationError("Please write a slightly longer question.")
         return question
 

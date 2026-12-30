@@ -39,7 +39,6 @@ def assistant(request):
             "conversation_messages": conversation.messages.all(),
             "form": AssistantQuestionForm(),
             "disclaimer": ai.DISCLAIMER,
-            "provider": ai.provider_config()["provider"],
             "page_title": "Health assistant",
         },
     )
@@ -65,7 +64,7 @@ def ask(request):
         return JsonResponse(
             {
                 "success": False,
-                "error": "Please type a question (at least 3 characters).",
+                "error": "Please type a question (at least 2 characters).",
             },
             status=400,
         )
@@ -77,8 +76,7 @@ def ask(request):
     else:
         conversation = _latest_conversation(request.user, question[:60])
 
-    history = ai.stored_history(conversation)
-    reply, meta = ai.answer(question, history=history, user=request.user)
+    reply, meta = ai.answer(question, user=request.user)
 
     AssistantMessage.objects.create(
         conversation=conversation,

@@ -1,251 +1,92 @@
-"""Medigurdian health assistant.
-
-Safety contract (enforced in code, not only in the prompt)
-----------------------------------------------------------
-* The assistant never prescribes, never changes a dose, never diagnoses.
-* Every reply carries the medical disclaimer.
-* If a user asks for a prescription / diagnosis / dose change, the deterministic
-  guardrail answers with a referral to a clinician instead of calling the model.
-* The provider is configurable through environment variables:
-    AI_PROVIDER   "off" | "openai" | "gemini" | "demo"
-    AI_API_KEY    provider key (never exposed to the browser)
-    AI_MODEL      optional model override
-    AI_BASE_URL   optional custom endpoint (OpenAI compatible)
-  With no key configured the assistant runs in ``demo`` mode: it answers from a
-  curated, factual knowledge base and says plainly that it is not a doctor.
-"""
-
-from __future__ import annotations
-
+"""Local Medigurdian assistant. First matching topic wins, safety topics first."""
 import json
-import logging
 import re
-import urllib.error
-import urllib.request
+import unicodedata
+from pathlib import Path
 
-from django.conf import settings
+from django.utils import timezone
 
-logger = logging.getLogger(__name__)
+from accounts.services import doses
 
-DISCLAIMER = (
-    "This is general health information, not medical advice. Medigurdian cannot "
-    "diagnose conditions or prescribe medicines. Please speak to your doctor or "
-    "pharmacist before changing any medicine."
-)
-
-SYSTEM_PROMPT = (
-    "You are the Medigurdian assistant, a cautious health educator for elderly "
-    "users and their families. Rules you must always follow:\n"
-    "1. Never diagnose a disease or interpret symptoms as a diagnosis.\n"
-    "2. Never recommend starting, stopping or changing a prescribed medicine or dose.\n"
-    "3. Only explain general, well-established health and medication information.\n"
-    "4. If unsure, say you are unsure and recommend a doctor or pharmacist.\n"
-    "5. If the user describes a medical emergency, tell them to call local emergency "
-    "services immediately.\n"
-    "6. Answer in short, plain sentences suitable for an older reader (max 120 words).\n"
-    "7. Never claim to have contacted a doctor, pharmacy or emergency service."
-)
-
-EMERGENCY_PATTERNS = re.compile(
-    r"\b(chest pain|can'?t breathe|cannot breathe|stroke|unconscious|"
-    r"bleeding heavily|suicidal|overdose|collapsed|severe allergic)\b",
-    re.IGNORECASE,
-)
-PRESCRIPTION_PATTERNS = re.compile(
-    r"\b(prescribe|prescription for|what should i take|change my dose|"
-    r"increase my dose|decrease my dose|double my dose|stop taking my|"
-    r"diagnose|do i have|is it cancer|what disease do i have)\b",
-    re.IGNORECASE,
-)
-
-# Small, factual knowledge base used in demo/offline mode.
-KNOWLEDGE_BASE = [
-    (
-        ("missed", "forgot", "forget"),
-        "If you miss a dose, take it when you remember — unless it is almost time "
-        "for the next dose. Never take two doses together. Your own medicine label "
-        "or pharmacist can confirm what to do for that specific medicine. Mark the "
-        "dose as Missed in Medigurdian so your family can see the pattern.",
-    ),
-    (
-        ("blood pressure", "bp", "hypertension"),
-        "Blood pressure is written as two numbers, for example 120/80 mmHg. The top "
-        "number is the pressure when your heart beats, the bottom when it rests. "
-        "Record readings in Medigurdian so you can show the trend to your doctor. "
-        "Only a doctor can tell you whether a reading is a problem.",
-    ),
-    (
-        ("sugar", "glucose", "diabetes", "diabetic"),
-        "Blood glucose is usually measured in mg/dL. Readings change through the day "
-        "and after meals, so trends matter more than a single number. Keep logging "
-        "them and discuss the pattern with your doctor.",
-    ),
-    (
-        ("before food", "after food", "empty stomach", "with food"),
-        "Some medicines work best on an empty stomach and others are gentler with "
-        "food. The instruction on your prescription or label is the one to follow. "
-        "Medigurdian shows Before/After food exactly as you entered it.",
-    ),
-    (
-        ("side effect", "reaction", "rash", "nausea"),
-        "Common side effects are listed on the medicine's information leaflet. If you "
-        "notice swelling of the face or throat, difficulty breathing, or a severe "
-        "rash, seek urgent medical help. For milder effects, tell your doctor or "
-        "pharmacist before changing anything.",
-    ),
-    (
-        ("reminder", "notification", "alert"),
-        "Medigurdian reminds you at each scheduled time on the dashboard and can email "
-        "you. You can switch reminders on or off for each medicine, or pause a "
-        "medicine when your doctor asks you to stop it temporarily.",
-    ),
-    (
-        ("family", "caregiver", "share", "daughter", "son"),
-        "You can invite a family member or caregiver from the Care circle page. They "
-        "only see what you tick, and you can revoke their access at any time.",
-    ),
-    (
-        ("emergency", "ambulance", "sos"),
-        "The Emergency page shows your priority contacts with one-tap calling and the "
-        "local emergency numbers 112 and 108. Medigurdian does not contact emergency "
-        "services for you — you stay in control of the call.",
-    ),
-    (
-        ("diet", "exercise", "walk", "salt", "wellness"),
-        "Gentle daily movement, enough water, less added salt and regular sleep help "
-        "most older adults feel better. Ask your doctor what is safe for your own "
-        "conditions before starting a new exercise routine.",
-    ),
-]
+DISCLAIMER = "For app guidance only. Ask a doctor or pharmacist about treatment."
 
 
-def provider_config():
-    provider = (getattr(settings, "AI_PROVIDER", "demo") or "demo").lower()
-    return {
-        "provider": provider,
-        "api_key": getattr(settings, "AI_API_KEY", ""),
-        "model": getattr(settings, "AI_MODEL", ""),
-        "base_url": getattr(settings, "AI_BASE_URL", ""),
-        "timeout": getattr(settings, "AI_TIMEOUT", 20),
-    }
+def normalize(text):
+    text = unicodedata.normalize("NFC", text.casefold())
+    return " ".join(re.sub(r"[^a-z0-9\u0980-\u09ff]+", " ", text).split())
 
 
-def _demo_answer(question):
-    lowered = question.lower()
-    for keywords, answer in KNOWLEDGE_BASE:
-        if any(keyword in lowered for keyword in keywords):
-            return answer
-    return (
-        "I can explain medicine schedules, how to record readings, and how to use "
-        "Medigurdian. I cannot advise on your specific symptoms or treatment — for "
-        "that, please ask your doctor or pharmacist."
-    )
+RULES = json.loads(Path(__file__).with_name("assistant_replies.json").read_text(encoding="utf-8-sig"))
+PHRASES = {key: tuple(f" {normalize(word)} " for word in rule["match"] if normalize(word))
+           for key, rule in RULES.items()}
+BANGLISH = set("""
+kamonachis kemonachis kamon kemon kmn kmon aschis achis acho achho achen achish achi achhi valo bhalo
+tumi tui tor tomar amake amar ami amr amake apni aj aaj ajke aajke ajker aajker
+kota koto koyta koita ki kibhabe kivabe bhabe korbo kori korchi korte hobe amar
+baki baaki kokhon kakhon porer erpor kobe kemon bolo bol de dekha dekhao dao
+osud ousud osudh oshud oshudh ousudh osuder oshuder osudher oshudher ousuder
+kheyechi kheyechhi niyechi khabo khabar pore khobor dhonnobad dhanyabad
+ache achhe hoyeche hoyeche na dhukche asche hocche chobi baba babar mayer
+osod oushodh ousudher korbo khawa lagabo shey ami koita kta barabo komabo korchi ki kore tomake nam naam tor bolbi nomoskar namaskar tata re buke buk shash betha sas kosto parchi ojnan
+""".split())
+STATUS = {"pending": "Pending", "taken": "Taken", "missed": "Missed", "skipped": "Skipped"}
 
 
-def _call_openai(question, history, config):
-    payload = {
-        "model": config["model"] or "gpt-4o-mini",
-        "messages": [{"role": "system", "content": SYSTEM_PROMPT}]
-        + history[-6:]
-        + [{"role": "user", "content": question}],
-        "temperature": 0.2,
-        "max_tokens": 350,
-    }
-    url = (config["base_url"] or "https://api.openai.com/v1") + "/chat/completions"
-    request = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode(),
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {config['api_key']}",
-        },
-    )
-    with urllib.request.urlopen(request, timeout=config["timeout"]) as response:
-        data = json.loads(response.read().decode())
-    return data["choices"][0]["message"]["content"].strip()
+def language(text):
+    if re.search(r"[\u0980-\u09ff]", text):
+        return "bn"
+    return "bl" if BANGLISH.intersection(text.split()) else "en"
 
 
-def _call_gemini(question, history, config):
-    model = config["model"] or "gemini-1.5-flash"
-    url = (
-        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        f"?key={config['api_key']}"
-    )
-    contents = [
-        {"role": "user" if m["role"] == "user" else "model", "parts": [{"text": m["content"]}]}
-        for m in history[-6:]
-    ]
-    contents.append({"role": "user", "parts": [{"text": question}]})
-    payload = {
-        "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
-        "contents": contents,
-        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 350},
-    }
-    request = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json"},
-    )
-    with urllib.request.urlopen(request, timeout=config["timeout"]) as response:
-        data = json.loads(response.read().decode())
-    return data["candidates"][0]["content"]["parts"][0]["text"].strip()
+def schedule(topic, lang, user):
+    def local(bn, bl, en):
+        return {"bn": bn, "bl": bl, "en": en}[lang]
+
+    if not getattr(user, "is_authenticated", False):
+        return local("আগে লগইন করো।", "Age login koro.", "Please sign in first.")
+    rows = list(doses.todays_doses(user))
+    if not rows:
+        return local("আজ কোনো ডোজ নির্ধারিত নেই। Medicines থেকে সময়সূচি দেখতে পারো।",
+                     "Aj kono dose schedule kora nei. Medicines e schedule dekho.",
+                     "No doses scheduled today. Check Medicines for your schedule.")
+    if topic == "next":
+        now = timezone.localtime().replace(second=0, microsecond=0).time()
+        rows = [r for r in rows if r.status == "Pending" and r.scheduled_time >= now]
+        if not rows:
+            return local("আজ সামনে আর কোনো নির্ধারিত সময় নেই। আগের ডোজের জন্য Reminders দেখো।",
+                         "Aj ar kono upcoming dose nei. Ager dose er jonno Reminders dekho.",
+                         "No upcoming doses today. Check Reminders for earlier doses.")
+        rows = [r for r in rows if r.scheduled_time == rows[0].scheduled_time]
+    elif topic in STATUS:
+        rows = [r for r in rows if r.status == STATUS[topic]]
+    count = str(len(rows))
+    if lang == "bn":
+        count = count.translate(str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯"))
+    lines = [f"{RULES[topic][lang]} · {count} " + local("ডোজ", "dose", "dose" if len(rows) == 1 else "doses")]
+    for row in rows[:12]:
+        clock = row.scheduled_time.strftime("%I:%M %p").lstrip("0")
+        suffix = f" · {row.status}" if topic == "schedule" else ""
+        lines.append(f"{clock} — {row.medicine.name}{suffix}")
+    if len(rows) > 12:
+        lines.append(local("পুরো তালিকা Reminders-এ দেখো।", "Puro list Reminders e dekho.", "See Reminders for the full list."))
+    return "\n".join(lines)
 
 
 def answer(question, *, history=None, user=None):
-    """Return ``(answer_text, metadata)``.
-
-    ``history`` is a list of ``{"role": "user"|"assistant", "content": str}``.
-    The returned text always includes the disclaimer.
-    """
-    question = (question or "").strip()
-    history = history or []
-    if not question:
-        return ("Please type a question first.", {"guardrail": "empty", "provider": "none"})
-
-    if len(question) > 1000:
-        question = question[:1000]
-
-    if EMERGENCY_PATTERNS.search(question):
-        text = (
-            "This sounds like it could be an emergency. Please call your local "
-            "emergency number now (112 in India) or go to the nearest hospital. "
-            "Medigurdian cannot call emergency services for you."
-        )
-        return (f"{text}\n\n{DISCLAIMER}", {"guardrail": "emergency", "provider": "guardrail"})
-
-    if PRESCRIPTION_PATTERNS.search(question):
-        text = (
-            "I'm not able to recommend or change medicines, or to diagnose a "
-            "condition — that decision belongs to your doctor. I can help you "
-            "record what you were prescribed, set reminders, and prepare questions "
-            "to ask your doctor."
-        )
-        return (f"{text}\n\n{DISCLAIMER}", {"guardrail": "medical_advice", "provider": "guardrail"})
-
-    config = provider_config()
-    provider = config["provider"]
-    reply = None
-
-    if provider == "openai" and config["api_key"]:
-        try:
-            reply = _call_openai(question, history, config)
-        except (urllib.error.URLError, KeyError, IndexError, TimeoutError) as exc:
-            logger.warning("OpenAI assistant call failed: %s", exc)
-    elif provider == "gemini" and config["api_key"]:
-        try:
-            reply = _call_gemini(question, history, config)
-        except (urllib.error.URLError, KeyError, IndexError, TimeoutError) as exc:
-            logger.warning("Gemini assistant call failed: %s", exc)
-
-    if not reply:
-        reply = _demo_answer(question)
-        provider = "demo" if provider not in ("openai", "gemini") else f"{provider}-fallback"
-
-    return (f"{reply}\n\n{DISCLAIMER}", {"guardrail": "none", "provider": provider})
-
-
-def stored_history(conversation, limit=12):
-    return [
-        {"role": message.role, "content": message.content}
-        for message in conversation.messages.order_by("created_at")[:limit]
-    ]
+    text = normalize((question or "")[:1000])
+    lang = language(text)
+    padded = f" {text} "
+    topic = next((key for key, phrases in PHRASES.items() if any(p in padded for p in phrases)), "help")
+    if topic == "schedule" and any(p in padded for p in (" kemon ", " kamon ", " how are you ", " কেমন ")) and not any(
+        p in padded for p in (" dose ", " medicine ", " ডোজ ", " ওষুধ ", " osud ")
+    ):
+        topic = "how"
+    if topic in STATUS or topic in ("schedule", "next"):
+        reply = schedule(topic, lang, user)
+    else:
+        reply = RULES[topic][lang]
+    guard = topic if topic in ("emergency", "medical_advice") else "none"
+    if guard != "none" or topic == "food":
+        reply += "\n\n" + {"en": DISCLAIMER, "bn": "এটি চিকিৎসার পরামর্শ নয়।",
+                            "bl": "Eta medical advice noy."}[lang]
+    return reply, {"guardrail": guard, "provider": "local"}
