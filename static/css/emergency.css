@@ -1,5 +1,5 @@
 .ec{--line:#e4e7f1;--muted:#58627c;--pad:clamp(18px,2.2vw,30px);max-width:1180px;margin:auto;color:#181f41;overflow-wrap:anywhere}
-.ec :is(.ec-title,.ec-head,.ec-hero,.ec-summary,.ec-calls,.ec-sos,.ec-actions,.ec-call,.ec-calls a){display:flex;align-items:center;gap:14px}
+.ec :is(.ec-title,.ec-head,.ec-hero,.ec-summary,.ec-calls,.ec-sos,.ec-actions,.ec-call),.ec .ec-calls a{display:flex;align-items:center;gap:14px}
 .ec :is(.ec-title,.ec-head,.ec-hero){justify-content:space-between}
 .ec .ec-title{margin-bottom:22px;flex-wrap:wrap}
 .ec h1,.ec h2,.ec h3{letter-spacing:-.035em;margin:0;color:#181f41}
