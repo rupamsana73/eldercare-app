@@ -13,6 +13,13 @@
   const key = 'medigurdian.voice';
   let enabled = true;
   try { enabled = localStorage.getItem(key) !== 'off'; } catch {}
+  const preview = document.getElementById('voice-try');
+  const feedback = document.getElementById('voice-result');
+  const pattern = [1000, 150, 1000, 150, 1000, 150, 1000, 150, 1000];
+  function vibrate() {
+    try { return navigator.vibrate?.(pattern) === true; } catch { return false; }
+  }
+  // Keep the same player for the user gesture and timed alerts.
   const clip = new Audio();
   clip.preload = 'none';
   clip.src = url;
@@ -23,8 +30,7 @@
       if (!response) return;
       const local = URL.createObjectURL(await response.blob());
       if (clip.paused) clip.src = local;
-      const preview = document.getElementById('voice-preview');
-      if (preview?.paused) preview.src = local;
+
       const status = document.getElementById('voice-cache');
       if (status) status.textContent = 'Voice saved on this device';
     } catch { /* The network URL still works if local storage is unavailable. */ }
@@ -33,6 +39,26 @@
   navigator.serviceWorker.addEventListener('message', e => {
     if (e.data?.type === 'voice-cached') useCachedVoice();
   });
+  async function playVoice() {
+    clip.currentTime = 0;
+    try { await clip.play(); }
+    catch (error) {
+      if (error.name === 'NotAllowedError' || error.name === 'AbortError') throw error;
+      clip.src = url;
+      await clip.play();
+    }
+  }
+  if (preview) preview.onclick = async () => {
+    const buzzing = vibrate();
+    feedback.textContent = 'Starting preview…';
+    try {
+      await playVoice();
+      feedback.textContent = buzzing ? 'Playing voice · 5 seconds of vibration requested.' :
+        'Playing voice. Vibration unavailable. Check your phone settings.';
+    } catch {
+      feedback.textContent = 'Could not play voice. Check site sound permission and media volume.';
+    }
+  };
   if (control) {
     control.checked = enabled;
     control.onchange = () => {
@@ -53,9 +79,11 @@
       document.getElementById('voice-dose-' + Number(event.data.id))?.remove();
       return;
     }
-    if (event.data?.type !== 'medicine-voice' || !enabled ||
+    if (!['medicine-voice','medicine-vibrate'].includes(event.data?.type) ||
         document.visibilityState !== 'visible' || Date.now() - last < 10000) return;
     last = Date.now();
+    vibrate();
+    if (!enabled || event.data.type === 'medicine-vibrate') return;
     const banner = document.createElement('div');
     banner.id = 'voice-dose-' + Number(event.data.id);
     banner.className = 'mg-feedback';
@@ -69,12 +97,21 @@
     link.href = '/dashboard/#dose-' + Number(event.data.id);
     link.textContent = 'Time to take your medicine';
     banner.append(link, close);
-    document.getElementById('mg-toast-region')?.appendChild(banner);
+    const modal = document.querySelector('dialog[open]');
+    if (modal) modal.prepend(banner);
+    else document.getElementById('mg-toast-region')?.appendChild(banner);
     setTimeout(() => banner.remove(), 20000);
-    clip.currentTime = 0;
-    try { await clip.play(); }
+    try { await playVoice(); }
     catch {
-      window.mgToast?.('Medicine reminder due. Check your schedule. Voice playback was blocked.', 'info');
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.textContent = 'Play voice';
+      retry.style.cssText = 'font-size:15px;color:#4846c7;font-weight:600';
+      retry.onclick = async () => {
+        try { await playVoice(); retry.remove(); }
+        catch { retry.textContent = 'Check sound'; }
+      };
+      banner.insertBefore(retry, close);
     }
   });
 })();

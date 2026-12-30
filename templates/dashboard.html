@@ -72,11 +72,12 @@
  <details style="grid-column:1/-1;width:100%;min-width:0;border-top:1px solid #e1e5f3;padding-top:12px">
    <summary style="font-weight:650;cursor:pointer">Voice reminder</summary>
    <label style="display:block;margin:12px 0"><input id="voice-pref" type="checkbox" checked style="accent-color:#4a46cf"> Play voice when the app is visible</label>
-   <small>Requires medicine details. If sound is blocked, tap play below.</small>
+   <small>Voice requires medicine details and the app on screen. Turn up media volume before the preview.</small>
    <small id="voice-cache" style="display:block;color:var(--mg-muted)" role="status"></small>
-   <audio id="voice-preview" controls preload="none" aria-label="Preview medicine reminder" style="width:100%;height:42px;margin:10px 0" src="{% static 'audio/medicine.wav' %}"></audio>
+   <button id="voice-try" class="mg-btn mg-btn--outline" style="width:100%;margin:12px 0" type="button">Play voice + vibration</button>
+   <small style="display:block;margin-bottom:8px" id="voice-result" role="status"></small>
    <a href="{% static 'audio/medicine.wav' %}" download="Medigurdian-reminder.wav">Download voice for Android</a>
-   <small style="display:block;margin-top:6px">For the lock screen, choose this file in Android notification settings if supported. Anyone nearby may hear it.</small>
+   <small style="display:block;margin-top:6px">Downloading does not change your lock-screen sound. If supported, long-press a notification and choose this file in Sound settings. Anyone nearby may hear it.</small>
  </details>
 </section>
 </dialog>

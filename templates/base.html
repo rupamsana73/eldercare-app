@@ -233,7 +233,7 @@
 
 <script src="{% static 'vendor/bootstrap.bundle.min.js' %}" defer></script>
 <script src="{% static 'js/app.js' %}?v=5" defer></script>
-<script src="{% static 'js/medicine-voice.js' %}?v=2" {% if user.is_authenticated %}data-voice="{% static 'audio/medicine.wav' %}"{% endif %} defer></script>
+<script src="{% static 'js/medicine-voice.js' %}?v=3" {% if user.is_authenticated %}data-voice="{% static 'audio/medicine.wav' %}"{% endif %} defer></script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>
