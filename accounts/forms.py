@@ -300,7 +300,7 @@ class EmergencyContactForm(forms.ModelForm):
             if user is not None:
                 existing = EmergencyContact.objects.filter(user=user)
                 next_priority = (existing.count() + 1)
-            self.fields["priority"].initial = next_priority
+            self.initial["priority"] = min(next_priority, 10)
 
     def clean_phone(self):
         phone = (self.cleaned_data.get("phone") or "").strip()

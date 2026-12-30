@@ -1,52 +1,45 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Emergency{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/emergency.css' %}?v=1">{% endblock %}
 {% block content %}
-
-<section class="mg-card mg-emergency-hero" style="margin-bottom:1rem">
-  <h1 style="color:#fff">Emergency help</h1>
-  <p style="color:#fbe9e9;max-width:56ch">
-    Call your first contact. If nobody answers, call the next one. For an ambulance or the
-    police, use the national numbers below.
-  </p>
-  <div class="mg-btn-row">
-    {% if primary %}
-      <a class="mg-btn mg-btn--outline" href="{{ primary.tel_link }}" style="background:#fff;color:#7d1a20">
-         Call {{ primary.name }}
-      </a>
-    {% endif %}
-    <a class="mg-btn mg-btn--outline" href="tel:112" style="background:#fff;color:#7d1a20">🚨 Emergency 112</a>
-    <a class="mg-btn mg-btn--outline" href="tel:108" style="background:#fff;color:#7d1a20">🚑 Ambulance 108</a>
-    <button class="mg-btn mg-btn--secondary" type="button" id="sosButton">Start SOS</button>
-  </div>
-  <p class="mg-small" style="color:#fbe9e9;margin:.9rem 0 0">
-    “Start SOS” alerts the family members you have linked inside Medigurdian. It does
-    <strong>not</strong> call anyone and does not contact emergency services — you stay in control.
-  </p>
-</section>
-
-<div id="sosResult" aria-live="polite"></div>
-
-<div class="mg-grid mg-grid--2">
-  <section class="mg-card" aria-labelledby="contacts-heading">
-    <div class="mg-card-header">
-      <h2 id="contacts-heading">Priority contacts</h2>
-      {% if can_manage %}<span class="mg-small mg-muted">{{ contacts|length }} of 10</span>{% endif %}
+<div class="ec">
+  <header class="ec-title">
+    <h1>Emergency help</h1>
+    {% if can_manage and contacts|length < 10 %}<a href="#contact-editor" class="mg-btn mg-btn--primary" id="add-contact">＋ Add contact</a>{% endif %}
+  </header>
+  <section class="ec-hero" aria-label="Emergency calls">
+    <div>
+      <div class="ec-caption">Emergency services · India</div>
+      <div class="ec-calls">
+        <a href="tel:112"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2C10 21 3 14 3 5a2 2 0 0 1 2-2Z"/></svg> Emergency 112</a>
+        <a href="tel:108"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2C10 21 3 14 3 5a2 2 0 0 1 2-2Z"/></svg> Ambulance 108</a>
+      </div>
     </div>
-    {% if contacts %}
+    <div class="ec-sos">
+      <button class="mg-btn" type="button" id="sosButton">Start SOS</button>
+      <small>Alerts your linked care members only. It won't place a call or contact emergency services.</small>
+    </div>
+  </section>
+  <div id="sosResult" aria-live="polite"></div>
+  <div class="ec-layout">
+    <section class="ec-box" aria-labelledby="contacts-heading">
+      <div class="ec-head"><h2 id="contacts-heading">Priority contacts</h2><span class="ec-chip">{{ contacts|length }}{% if can_manage %} of 10{% endif %}</span></div>
       {% for contact in contacts %}
-        <div class="mg-contact-row">
+      <article class="ec-person" id="contact-{{ contact.pk }}">
+        <div class="ec-summary">
+          <span class="ec-initial" aria-hidden="true">{{ contact.name|first|upper }}</span>
           <div>
-            <strong>{{ contact.name }}</strong>
-            {% if forloop.first %}<span class="mg-pill mg-pill--success">#1 first to call</span>{% endif %}
-            <div class="mg-dose-meta">
-              {{ contact.get_relationship_display }} · {{ contact.phone }}
-              {% if contact.email %} · {{ contact.email }}{% endif %}
-            </div>
+            <small>{% if forloop.first %}First to call{% else %}#{{ forloop.counter }}{% endif %}{% if contact.relationship %} · {{ contact.get_relationship_display }}{% endif %}</small>
+            <h3>{{ contact.name }}</h3>
+            <span>{{ contact.phone }}</span>
           </div>
-          <div class="mg-btn-row">
-            <a class="mg-btn mg-btn--secondary mg-btn--sm" href="{{ contact.tel_link }}">Call</a>
+          <a class="ec-call" aria-label="Call {{ contact.name }}" href="{{ contact.tel_link }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2C10 21 3 14 3 5a2 2 0 0 1 2-2Z"/></svg> Call</a>
+        </div>
+        {% if contact.email %}<small class="ec-email">{{ contact.email }}</small>{% endif %}
+        {% if can_manage %}<div class="ec-actions">
             {% if can_manage %}
-              <button class="mg-btn mg-btn--outline mg-btn--sm" type="button"
+              <button class="ec-link" type="button"
                       data-edit-contact="{{ contact.pk }}"
                       data-name="{{ contact.name }}"
                       data-phone="{{ contact.phone }}"
@@ -56,67 +49,55 @@
                       data-notes="{{ contact.notes }}">Edit</button>
               {% if not forloop.first %}
                 <form method="post" action="{% url 'make_primary_contact' contact.pk %}" class="m-0">
-                  {% csrf_token %}<button class="mg-btn mg-btn--ghost mg-btn--sm" type="submit">Make first</button>
+                  {% csrf_token %}<button class="ec-link" type="submit">Make first</button>
                 </form>
               {% endif %}
               <form method="post" action="{% url 'delete_emergency_contact' contact.pk %}" class="m-0" data-confirm="Remove {{ contact.name }} from your emergency contacts?">
-                {% csrf_token %}<button class="mg-btn mg-btn--danger mg-btn--sm" type="submit">Remove</button>
+                {% csrf_token %}<button class="ec-remove" type="submit">Remove</button>
               </form>
             {% endif %}
-          </div>
-        </div>
-      {% endfor %}
-    {% else %}
-      <div class="mg-empty">
-        
-        <p><strong>No emergency contacts yet.</strong></p>
-        <p class="mg-small">Add at least one person who should be called first.</p>
-      </div>
-    {% endif %}
-  </section>
 
-  <section class="mg-card" aria-labelledby="info-heading">
-    <div class="mg-card-header">
-      <h2 id="info-heading">Important medical information</h2>
-      {% if can_manage %}<a class="mg-small" href="{% url 'profile_edit' %}">Edit</a>{% endif %}
-    </div>
-    <dl class="mg-small" style="margin:0">
-      <dt class="mg-muted">Name</dt>
-      <dd style="margin:0 0 .7rem"><strong>{{ owner.get_full_name|default:owner.username }}</strong></dd>
-      <dt class="mg-muted">Blood group</dt>
-      <dd style="margin:0 0 .7rem">{{ profile.blood_group|default:"—" }}</dd>
-      <dt class="mg-muted">Emergency note</dt>
-      <dd style="margin:0 0 .7rem">{{ profile.emergency_note|default:"No medical notes recorded."|linebreaksbr }}</dd>
-      <dt class="mg-muted">Phone</dt>
-      <dd style="margin:0">{{ profile.phone_number|default:"—" }}</dd>
-    </dl>
-    <hr class="mg-divider">
+        </div>{% endif %}
+      </article>
+      {% empty %}
+      <div class="ec-empty"><strong>No contacts yet</strong><p>{% if can_manage %}Add a trusted person below. Your first contact will appear here with a call button.{% else %}No priority contacts are listed.{% endif %}</p></div>
+      {% endfor %}
+    </section>
+    <section class="ec-box ec-info" aria-labelledby="info-heading">
+      <div class="ec-head"><h2 id="info-heading">Medical details</h2>{% if can_manage %}<a href="{% url 'profile_edit' %}#medical">Edit</a>{% endif %}</div>
+      <dl>
+        <div><dt>Name</dt><dd>{{ owner.get_full_name|default:owner.username }}</dd></div>
+        <div><dt>Phone</dt><dd>{{ profile.phone_number|default:"Not added" }}</dd></div>
+        <div><dt>Blood group</dt><dd>{{ profile.blood_group|default:"Not added" }}</dd></div>
+        <div><dt>Emergency note</dt><dd>{{ profile.emergency_note|default:"No notes added."|linebreaksbr }}</dd></div>
+      </dl>
     <h3 style="font-size:1rem">Emergency instructions</h3>
     <ol class="mg-small mg-muted" style="padding-left:1.2rem;margin:0">
       <li>Stay calm and sit down if you feel faint.</li>
-      <li>Call your first contact; if no answer, call the next.</li>
+      <li>If your first contact does not answer, call the next one.</li>
       <li>For chest pain, breathing difficulty or a fall with injury, call 112 immediately.</li>
       <li>Keep your medicine list and relevant medical records ready for the ambulance team.</li>
     </ol>
-  </section>
-</div>
 
-{% if can_manage %}
-<section class="mg-card" aria-labelledby="add-heading" style="margin-top:1.1rem">
-  <h2 id="add-heading" id="contact-form-title">Add or edit a contact</h2>
+    </section>
+  </div>
+  {% if can_manage %}
+  <section class="ec-box ec-editor" id="contact-editor" aria-labelledby="contact-form-title">
+    <h2 id="contact-form-title">{% if form.instance.pk %}Edit contact{% else %}Add contact{% endif %}</h2>
+    <p>Only you and authorised care members can see your emergency information.</p>
   <form method="post" action="{% url 'save_emergency_contact' %}" novalidate id="contactForm">
     {% csrf_token %}
-    <input type="hidden" name="contact_id" id="contactId" value="">
+    <input type="hidden" name="contact_id" id="contactId" value="{{ form.instance.pk|default_if_none:'' }}">
     {% if form.non_field_errors %}
       <div class="mg-alert mg-alert--error"><div>{{ form.non_field_errors|join:" " }}</div></div>
     {% endif %}
-    <div class="mg-grid mg-grid--2">
+    <div class="ec-fields">
       <div class="mg-field {% if form.name.errors %}mg-field--error{% endif %}">
         <label for="{{ form.name.id_for_label }}">Name *</label>{{ form.name }}
         {% for error in form.name.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
       </div>
       <div class="mg-field">
-        <label for="{{ form.relationship.id_for_label }}">Relationship</label>{{ form.relationship }}
+        <label for="{{ form.relationship.id_for_label }}">Relationship</label>{{ form.relationship }}{{ form.relationship.errors }}
       </div>
       <div class="mg-field {% if form.phone.errors %}mg-field--error{% endif %}">
         <label for="{{ form.phone.id_for_label }}">Phone number *</label>{{ form.phone }}
@@ -128,24 +109,21 @@
       </div>
       <div class="mg-field {% if form.priority.errors %}mg-field--error{% endif %}">
         <label for="{{ form.priority.id_for_label }}">Call order</label>{{ form.priority }}
-        <div class="mg-help">1 = called first.</div>
+        <div class="mg-help">Choose 1 for the first contact. Others move down automatically.</div>
         {% for error in form.priority.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
       </div>
       <div class="mg-field">
-        <label for="{{ form.notes.id_for_label }}">Notes (optional)</label>{{ form.notes }}
+        <label for="{{ form.notes.id_for_label }}">Notes (optional)</label>{{ form.notes }}{{ form.notes.errors }}
       </div>
     </div>
     <div class="mg-btn-row">
-      <button class="mg-btn mg-btn--primary" type="submit">Save contact</button>
-      <button class="mg-btn mg-btn--ghost" type="reset" id="resetContact">Clear</button>
+      <button class="mg-btn mg-btn--primary" type="submit" id="save-contact">{% if form.instance.pk %}Save changes{% else %}Save contact{% endif %}</button>
+      <a class="mg-btn mg-btn--ghost" href="{% url 'emergency' %}">Cancel</a>
     </div>
   </form>
-</section>
-{% endif %}
 
-<div class="mg-alert mg-alert--plain" style="margin-top:1rem">
-  
-  <div>Emergency information is private to you and the care members you have explicitly authorised. It is never shown publicly.</div>
+  </section>
+  {% endif %}
 </div>
 {% endblock %}
 
@@ -164,7 +142,7 @@
         const response = await fetch("{% url 'sos_start' %}", {
           method: "POST",
           headers: {
-            "X-CSRFToken": (document.cookie.match(/csrftoken=([^;]+)/) || [, ""])[1],
+            "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]')?.value || '{{ csrf_token }}',
             "X-Requested-With": "XMLHttpRequest",
           },
         });
@@ -198,6 +176,8 @@
     button.addEventListener("click", () => {
       const form = document.getElementById("contactForm");
       if (!form) return;
+      document.getElementById('contact-form-title').textContent = 'Edit contact';
+      document.getElementById('save-contact').textContent = 'Save changes';
       idField.value = button.dataset.editContact;
       form.querySelector('[name="name"]').value = button.dataset.name || "";
       form.querySelector('[name="phone"]').value = button.dataset.phone || "";
@@ -210,8 +190,18 @@
     });
   });
 
-  const reset = document.getElementById("resetContact");
-  if (reset) reset.addEventListener("click", () => { if (idField) idField.value = ""; });
+  const add = document.getElementById('add-contact');
+  if (add) add.onclick = () => {
+    if (idField.value || document.querySelector('#contactForm .mg-error')) {
+      location.href = "{% url 'emergency' %}?new=1#contact-editor";
+      return false;
+    }
+    document.getElementById('id_name').focus({preventScroll:true});
+  };
+  {% if form.errors %}
+  document.getElementById('contact-editor').scrollIntoView();
+  document.querySelector('#contactForm [aria-invalid="true"]')?.focus({preventScroll:true});
+  {% endif %}
 })();
 </script>
 {% endblock %}

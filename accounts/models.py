@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 
 from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator, MaxValueValidator
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
 
 from . import constants
@@ -156,11 +156,13 @@ class EmergencyContact(models.Model):
     def __str__(self):
         return f"{self.user.username} - {self.name}"
 
+    @transaction.atomic
     def save(self, *args, **kwargs):
         if not self.priority:
             self.priority = 1
         super().save(*args, **kwargs)
-        self.sync_primary_flag()
+        primary = self.sync_primary_flag(self.user_id)
+        self.is_primary = bool(primary and primary.pk == self.pk)
 
     @classmethod
     def sync_primary_flag(cls, user):
@@ -173,7 +175,6 @@ class EmergencyContact(models.Model):
         )
         if primary and not primary.is_primary:
             cls.objects.filter(pk=primary.pk).update(is_primary=True)
-        elif primary:
             primary.is_primary = True
         return primary
 

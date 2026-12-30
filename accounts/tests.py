@@ -139,3 +139,34 @@ class LoginRedirectTests(TestCase):
             response["Location"],
             f"{reverse('account_login')}?next=%2Fprofile%2F",
         )
+
+
+class EmergencySaveTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(username="contact_test")
+        self.client.force_login(self.user)
+
+    def save_contact(self, name, priority=1, **extra):
+        data = dict(name=name, phone="2025550100", relationship="friend", priority=priority)
+        return self.client.post(reverse("save_emergency_contact"), {**data, **extra}, secure=True)
+
+    def test_contact_order_and_first(self):
+        for name in ("One", "Two"):
+            self.assertEqual(self.save_contact(name).status_code, 302)
+        first, second = self.user.emergency_contacts.order_by("priority")
+        self.assertEqual((first.name, first.is_primary, second.is_primary), ("Two", True, False))
+        self.client.post(reverse("make_primary_contact", args=[second.pk]), secure=True)
+        second.refresh_from_db()
+        self.assertTrue(second.is_primary)
+        self.client.post(reverse("delete_emergency_contact", args=[second.pk]), secure=True)
+        first.refresh_from_db()
+        self.assertEqual((first.priority, first.is_primary), (1, True))
+
+    def test_duplicate_and_invalid_edit(self):
+        self.save_contact("Test")
+        row = self.user.emergency_contacts.get()
+        self.assertEqual(self.save_contact("Test", phone="202 555 0100").status_code, 400)
+        invalid = self.save_contact("New", contact_id=row.pk, phone="12")
+        self.assertContains(invalid, f'id="contactId" value="{row.pk}"', status_code=400)
+        self.assertEqual(self.save_contact("New", contact_id=row.pk).status_code, 302)
+        self.assertEqual(self.user.emergency_contacts.get().name, "New")

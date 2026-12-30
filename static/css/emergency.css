@@ -1,0 +1,67 @@
+.ec{--line:#e4e7f1;--muted:#58627c;--pad:clamp(18px,2.2vw,30px);max-width:1180px;margin:auto;color:#181f41;overflow-wrap:anywhere}
+.ec :is(.ec-title,.ec-head,.ec-hero,.ec-summary,.ec-calls,.ec-sos,.ec-actions,.ec-call,.ec-calls a){display:flex;align-items:center;gap:14px}
+.ec :is(.ec-title,.ec-head,.ec-hero){justify-content:space-between}
+.ec .ec-title{margin-bottom:22px;flex-wrap:wrap}
+.ec h1,.ec h2,.ec h3{letter-spacing:-.035em;margin:0;color:#181f41}
+.ec h1{font-size:clamp(1.65rem,3vw,2.5rem)}
+.ec h2{font-size:1.26rem}
+.ec h3{font-size:1.16rem;margin:4px 0}
+.ec .ec-hero{padding:var(--pad);background:radial-gradient(ellipse at 90% 170%,#dc5572,transparent 62%),linear-gradient(110deg,#631737,#a51c41);color:white;border-radius:24px;gap:24px;flex-wrap:wrap}
+.ec-caption{font-weight:650;font-size:1rem;margin-bottom:14px}
+.ec .ec-calls{flex-wrap:wrap;gap:10px}
+.ec .ec-calls a,.ec .ec-call{border-radius:14px;background:white;color:#8b1838;font-weight:700;text-decoration:none;min-height:50px;padding:12px 16px;gap:9px;justify-content:center}
+.ec .ec-calls svg,.ec .ec-call svg{flex:none}
+.ec .ec-sos{max-width:380px;flex:1 1 275px}
+.ec .ec-sos button{background:#ffffff17;color:white;border:1px solid #ffffffaf;min-height:50px;flex:none}
+.ec .ec-sos small{color:#fff}
+.ec small,.ec dt,.ec-editor>p,.ec-empty p{font-size:.94rem;color:var(--muted);line-height:1.45}
+.ec-layout,.ec-fields{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);gap:20px;align-items:start;margin:20px 0}
+.ec-box{background:white;padding:var(--pad);border-radius:22px;border:1px solid var(--line);box-shadow:0 5px 18px #18225206;min-width:0}
+.ec .ec-head{margin-bottom:18px}
+.ec-chip,.ec-initial{background:#eeedff;color:#4944bb;font-weight:700}
+.ec-chip{padding:5px 12px;border-radius:20px;font-size:.9rem;white-space:nowrap}
+.ec-person,.ec-editor{scroll-margin-top:100px}
+.ec-person{padding:16px;border:1px solid var(--line);border-radius:18px;margin-top:12px}
+.ec-person:first-of-type{background:#f1fbf8;border-color:#cdeae1}
+.ec-person:first-of-type .ec-initial{background:#d4f3e9;color:#106954}
+.ec-person:first-of-type small:first-child{color:#116655;font-weight:650}
+.ec-person:target{outline:3px solid #706ae0;outline-offset:2px}
+.ec-initial{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:50%;font-size:1.25rem}
+.ec-summary>div{min-width:0}
+.ec .ec-call{margin-left:auto;background:#096d56;color:white;min-height:46px;flex:none}
+.ec-email{display:block;margin-top:8px}
+.ec .ec-actions{border-top:1px solid #24285c14;padding-top:6px;margin:14px 0 -9px;flex-wrap:wrap;gap:4px 16px}
+.ec-actions form:last-child{margin-left:auto!important}
+.ec-actions button{font-size:.94rem;color:#413caa;background:none;border:none;padding:8px 2px;min-height:44px;font-weight:650}
+.ec-actions .ec-remove{color:#ad2747}
+.ec :is(button,a):hover{text-decoration:underline}
+.ec-empty{padding:22px;background:#f6f7fd;border-radius:16px}
+.ec-empty p{margin:5px 0 0}
+.ec-info dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;border-bottom:1px solid var(--line);padding-bottom:20px}
+.ec-info dl div:last-child{grid-column:1/-1}
+.ec-info dt{font-weight:500}
+.ec-info dd{margin:4px 0 0;font-weight:600}
+.ec-info ol{margin-top:10px!important;line-height:1.6}
+.ec-editor>p{margin:6px 0 18px}
+.ec .ec-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 22px}
+.ec-fields .mg-field{margin:0;min-width:0}
+.ec-fields :is(input,select,textarea){width:100%;min-height:48px;font-size:1rem}
+.ec-fields [aria-invalid=true]{border-color:#bb2549}
+@media(max-width:1050px){.ec-layout{grid-template-columns:minmax(0,1fr)}.ec .ec-sos{max-width:100%}}
+@media(max-width:620px){
+.ec .ec-title{gap:10px;margin-bottom:16px}
+.ec .ec-title .mg-btn{padding:10px 12px;min-height:44px;font-size:.94rem;width:auto}
+.ec .ec-fields{grid-template-columns:minmax(0,1fr)}
+.ec .ec-hero{gap:16px}
+.ec .ec-calls a{flex:1 1 100%;min-height:48px;justify-content:flex-start}
+.ec .ec-hero>div{width:100%}
+.ec .ec-summary{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px}
+.ec .ec-initial{width:42px;height:42px}
+.ec .ec-call{grid-column:1/-1;width:100%}
+.ec .ec-actions{gap:4px 12px}
+.ec .ec-actions button{font-size:.9rem}
+.ec .ec-person{padding:13px}
+.ec .ec-sos{flex-wrap:wrap}
+.ec .ec-sos small{flex:1 1 150px;font-size:.84rem}
+.ec-layout{margin:14px 0;gap:14px}
+}
