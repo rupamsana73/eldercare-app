@@ -1,61 +1,59 @@
 {% extends "base.html" %}
+{% load static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/profile.css' %}?v=1">{% endblock %}
 {% block title %}Edit profile{% endblock %}
 {% block content %}
-<div class="mg-card-header">
-  <h1>Edit profile</h1>
-  <a class="mg-btn mg-btn--outline mg-btn--sm" href="{% url 'profile' %}">Back to profile</a>
-</div>
+<div class="pr">
+  <header class="pr-top"><h1>Edit profile</h1><a href="{% url 'profile' %}">Back to profile</a></header>
+  <div class="pr-cols pr-edit">
+    <div class="pr-stack">
+      <section class="pr-box">
+        <div class="pr-id">{% if user.avatar_photo %}<img class="pr-avatar" src="{% url 'my_avatar' %}?v={{ user.avatar_photo.updated|date:'Uu' }}" alt="Your profile photo">{% else %}<span class="pr-avatar" aria-hidden="true">{{ display_name|default:user.username|first|upper }}</span>{% endif %}<div><h2>Profile photo</h2><small>Also shown on your dashboard</small></div></div>
+      <form method="post" action="{% url 'profile_photo_upload' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="mg-field">
+          <label for="{{ photo_form.profile_image.id_for_label }}">JPG, PNG or WebP · Up to 10 MB</label>
+          {{ photo_form.profile_image }}
+          {% for error in photo_form.profile_image.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
+        </div>
+        <button class="mg-btn mg-btn--outline" type="submit">Save photo</button>
+      </form>
 
-<div class="mg-grid mg-grid--2">
-  <section class="mg-card">
-    <h2>Personal details</h2>
+      </section>
+    </div>
+    <section class="pr-box pr-details">
+      <h2>Personal details</h2>
     <form method="post" action="{% url 'profile_edit_submit' %}" novalidate>
       {% csrf_token %}
       {% if form.non_field_errors %}
         <div class="mg-alert mg-alert--error"><div>{{ form.non_field_errors|join:" " }}</div></div>
       {% endif %}
       <div class="mg-grid mg-grid--2">
-        <div class="mg-field"><label for="id_first_name">First name</label><input class="form-control" type="text" id="id_first_name" name="first_name" value="{{ user.first_name }}" maxlength="150"></div>
-        <div class="mg-field"><label for="id_last_name">Last name</label><input class="form-control" type="text" id="id_last_name" name="last_name" value="{{ user.last_name }}" maxlength="150"></div>
+        <div class="mg-field"><label for="id_first_name">First name</label><input class="form-control" type="text" id="id_first_name" name="first_name" value="{% if form.is_bound %}{{ request.POST.first_name }}{% else %}{{ user.first_name }}{% endif %}" maxlength="150"></div>
+        <div class="mg-field"><label for="id_last_name">Last name</label><input class="form-control" type="text" id="id_last_name" name="last_name" value="{% if form.is_bound %}{{ request.POST.last_name }}{% else %}{{ user.last_name }}{% endif %}" maxlength="150"></div>
       </div>
-      <div class="mg-field"><label for="id_email">Email address</label><input class="form-control" type="email" id="id_email" name="email" value="{{ user.email }}"></div>
+      <div class="mg-field"><label for="id_email">Email address</label><input class="form-control" type="email" id="id_email" name="email" value="{% if form.is_bound %}{{ request.POST.email }}{% else %}{{ user.email }}{% endif %}"></div>
 
       <div class="mg-field {% if form.phone_number.errors %}mg-field--error{% endif %}">
         <label for="{{ form.phone_number.id_for_label }}">Phone number</label>{{ form.phone_number }}
         {% for error in form.phone_number.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
       </div>
-      <div class="mg-grid mg-grid--2">
-        <div class="mg-field {% if form.date_of_birth.errors %}mg-field--error{% endif %}">
+      <div class="mg-field {% if form.date_of_birth.errors %}mg-field--error{% endif %}">
           <label for="{{ form.date_of_birth.id_for_label }}">Date of birth</label>{{ form.date_of_birth }}
           {% for error in form.date_of_birth.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
         </div>
-        <div class="mg-field"><label for="{{ form.blood_group.id_for_label }}">Blood group</label>{{ form.blood_group }}</div>
-      </div>
+      <h2 id="medical">Medical information</h2>
+      <div class="mg-field"><label for="{{ form.blood_group.id_for_label }}">Blood group</label>{{ form.blood_group }}{{ form.blood_group.errors }}</div>
       <div class="mg-field">
-        <label for="{{ form.emergency_note.id_for_label }}">Important medical information</label>{{ form.emergency_note }}
+        <label for="{{ form.emergency_note.id_for_label }}">Emergency note</label>{{ form.emergency_note }}{{ form.emergency_note.errors }}
         <div class="mg-help">Shown on the emergency screen to you and the care members you authorised.</div>
       </div>
-      <button class="mg-btn mg-btn--primary" type="submit">Save changes</button>
+      <button class="mg-btn mg-btn--primary" type="submit">Save details</button>
     </form>
-  </section>
 
-  <div class="mg-stack">
-    <section class="mg-card">
-      <h2>Profile photo</h2>
-      {% if user.avatar_photo %}<img class="mg-avatar mg-avatar--lg" style="width:88px;height:88px;object-fit:cover;border-radius:50%" src="{% url 'my_avatar' %}?v={{ user.avatar_photo.updated|date:'Uu' }}" alt="Your profile photo">{% endif %}
-      <form method="post" action="{% url 'profile_photo_upload' %}" enctype="multipart/form-data">
-        {% csrf_token %}
-        <div class="mg-field">
-          <label for="{{ photo_form.profile_image.id_for_label }}">Choose a photo (JPG, PNG or WebP, max 10 MB)</label>
-          {{ photo_form.profile_image }}
-          {% for error in photo_form.profile_image.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
-        </div>
-        <button class="mg-btn mg-btn--outline" type="submit">Save photo</button>
-      </form>
     </section>
-
-    <section class="mg-card">
-      <h2>Change password</h2>
+    <details class="pr-box pr-password">
+      <summary>Change password</summary>
       <form method="post" action="{% url 'change_password' %}">
         {% csrf_token %}
         <div class="mg-field"><label for="id_old_password">Current password</label><input class="form-control" type="password" name="old_password" id="id_old_password" autocomplete="current-password" required></div>
@@ -65,7 +63,8 @@
         <div class="mg-field"><label for="id_new_password2">Confirm new password</label><input class="form-control" type="password" name="new_password2" id="id_new_password2" autocomplete="new-password" required></div>
         <button class="mg-btn mg-btn--outline" type="submit">Update password</button>
       </form>
-    </section>
+
+    </details>
   </div>
 </div>
 {% endblock %}

@@ -1,61 +1,57 @@
 {% extends "base.html" %}
+{% load static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/profile.css' %}?v=1">{% endblock %}
 {% block title %}My profile{% endblock %}
 {% block content %}
-<div class="mg-card-header">
-  <h1>My profile</h1>
-  <a class="mg-btn mg-btn--primary mg-btn--sm" href="{% url 'profile_edit' %}">Edit profile</a>
-</div>
-
-<div class="mg-card">
-  <div style="display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap">
-    {% if user.avatar_photo %}
-      <img class="mg-avatar mg-avatar--lg" style="width:88px;height:88px;object-fit:cover;border-radius:50%" src="{% url 'my_avatar' %}?v={{ user.avatar_photo.updated|date:'Uu' }}" alt="Your profile photo">
-    {% else %}
-      <span class="mg-avatar mg-avatar--lg" aria-hidden="true">{{ display_name|first|upper }}</span>
-    {% endif %}
-    <div>
-      <h2 style="margin-bottom:.2rem">{{ display_name }}</h2>
-      <p class="mg-muted mg-small" style="margin:0">{{ user.email|default:"No email address on file" }}</p>
-      <p class="mg-small" style="margin:.4rem 0 0">
-        <span class="mg-pill mg-pill--info">{{ profile.get_role_display }}</span> <a href="{% url 'onboarding' %}">Change role</a>
-        {% if profile.phone_number %}<span class="mg-pill mg-pill--neutral">{{ profile.phone_number }}</span>{% endif %}
-        {% if profile.blood_group %}<span class="mg-pill mg-pill--neutral">Blood group {{ profile.blood_group }}</span>{% endif %}
-      </p>
+<div class="pr">
+  <header class="pr-top">
+    <h1>My profile</h1>
+    <a class="mg-btn mg-btn--primary" href="{% url 'profile_edit' %}"><svg width="21" height="21" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5M4 20l4-1L21 6l-4-4L4 15z"/></svg> Edit profile</a>
+  </header>
+  <section class="pr-hero">
+    <div class="pr-id">
+      {% if user.avatar_photo %}<img class="pr-avatar" src="{% url 'my_avatar' %}?v={{ user.avatar_photo.updated|date:'Uu' }}" alt="Your profile photo">{% else %}<span class="pr-avatar" aria-hidden="true">{{ display_name|default:user.username|first|upper }}</span>{% endif %}
+      <div><span class="pr-role">{{ profile.get_role_display }}</span>
+        <h2>{{ display_name }}</h2>
+        <span>Member since {{ user.date_joined|date:"F Y" }}</span>
+      </div>
+    </div>
+    <dl class="pr-stats">
+      <div><dt>Current streak</dt><dd>{{ profile.current_streak }} <span>day{{ profile.current_streak|pluralize }}</span></dd></div>
+      <div><dt>Best streak</dt><dd>{{ profile.best_streak }} <span>day{{ profile.best_streak|pluralize }}</span></dd></div>
+    </dl>
+  </section>
+  <div class="pr-cols">
+    <div class="pr-stack">
+      <section class="pr-box">
+        <h2>Personal details</h2>
+        <dl class="pr-list">
+          <div><dt>Email address</dt><dd>{{ user.email|default:"Not added" }}</dd></div>
+          <div><dt>Phone number</dt><dd>{{ profile.phone_number|default:"Not added" }}</dd></div>
+          <div><dt>Date of birth</dt><dd>{{ profile.date_of_birth|date:"j F Y"|default:"Not added" }}</dd></div>
+        </dl>
+      </section>
+      <section class="pr-box">
+        <h2>Medical information</h2>
+        <dl class="pr-list">
+          <div><dt>Blood group</dt><dd>{% if profile.blood_group %}<span class="pr-blood">{{ profile.blood_group }}</span>{% else %}Not added{% endif %}</dd></div>
+          <div class="pr-note"><dt>Emergency note</dt><dd>{% if profile.emergency_note %}{{ profile.emergency_note|linebreaksbr }}{% else %}<a href="{% url 'profile_edit' %}#medical">Add an emergency note</a>{% endif %}</dd></div>
+        </dl>
+      </section>
+    </div>
+    <div class="pr-stack">
+      <section class="pr-box">
+        <h2>Care &amp; support</h2>
+        <a class="pr-row" href="{% url 'emergency' %}"><span class="pr-icon rose"><svg width="21" height="21" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2C10 21 3 14 3 5a2 2 0 0 1 2-2Z"/></svg></span><span>Emergency contacts<small>Manage priority contacts</small></span><svg width="21" height="21" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
+        <a class="pr-row" href="{% url 'care_circle' %}"><span class="pr-icon mint"><svg width="21" height="21" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM3 21a7 7 0 0 1 14 0M17 5q6 3 0 6m1 4q4 2 3 6"/></svg></span><span>Care circle<small>Manage family access</small></span><svg width="21" height="21" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
+      </section>
+      <section class="pr-box">
+        <h2>Account</h2>
+        <a class="pr-row" href="{% url 'onboarding' %}"><span class="pr-icon "><svg width="21" height="21" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-4-4m4 14H4l4 4"/></svg></span><span>Change role<small>Current role · {{ profile.get_role_display }}</small></span><svg width="21" height="21" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
+        <a class="pr-row" href="{% url 'export_data' %}"><span class="pr-icon "><svg width="21" height="21" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></span><span>Download my data<small>Save a copy as JSON</small></span><svg width="21" height="21" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
+        <form method="post" action="{% url 'logout' %}" data-confirm="Sign out of Medigurdian?">{% csrf_token %}<button type="submit" class="pr-exit"><svg width="21" height="21" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h6m-1-8h12l-4-4m4 4-4 4"/></svg>Sign out</button></form>
+      </section>
     </div>
   </div>
-
-  <hr class="mg-divider">
-
-  <dl class="mg-grid mg-grid--3 mg-small" style="margin:0">
-    <div><dt class="mg-muted">Date of birth</dt><dd style="margin:0"><strong>{{ profile.date_of_birth|date:"j F Y"|default:"Not set" }}</strong></dd></div>
-    <div><dt class="mg-muted">Member since</dt><dd style="margin:0"><strong>{{ user.date_joined|date:"F Y" }}</strong></dd></div>
-    <div><dt class="mg-muted">Current streak</dt><dd style="margin:0"><strong>{{ profile.current_streak }} day{{ profile.current_streak|pluralize }}</strong> (best {{ profile.best_streak }})</dd></div>
-  </dl>
-
-  {% if profile.emergency_note %}
-    <hr class="mg-divider">
-    <h3 style="font-size:1.02rem">Important medical information</h3>
-    <p class="mg-small" style="margin:0">{{ profile.emergency_note|linebreaksbr }}</p>
-  {% endif %}
 </div>
-
-<div class="mg-grid mg-grid--3" style="margin-top:1.1rem">
-  <a class="mg-card" href="{% url 'emergency' %}" style="text-decoration:none">
-    <h2 style="font-size:1.05rem">Emergency contacts</h2>
-    <p class="mg-small mg-muted" style="margin:0">Priority list with one-tap calling.</p>
-  </a>
-  <a class="mg-card" href="{% url 'care_circle' %}" style="text-decoration:none">
-    <h2 style="font-size:1.05rem">Care circle</h2>
-    <p class="mg-small mg-muted" style="margin:0">Invite family and choose what they see.</p>
-  </a>
-  <a class="mg-card" href="{% url 'export_data' %}" style="text-decoration:none">
-    <h2 style="font-size:1.05rem">Download my data</h2>
-    <p class="mg-small mg-muted" style="margin:0">A JSON copy of your records.</p>
-  </a>
-</div>
-
-<form method="post" action="{% url 'logout' %}" style="margin-top:1.4rem" data-confirm="Sign out of Medigurdian?">
-  {% csrf_token %}
-  <button class="mg-btn mg-btn--outline" type="submit">Sign out</button>
-</form>
 {% endblock %}
