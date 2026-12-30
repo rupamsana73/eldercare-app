@@ -83,7 +83,7 @@ def device(request):
             return HttpResponse(status=429)
         PushDevice.objects.update_or_create(fingerprint=fp, defaults={
             'user': request.user, 'subscription': cipher().encrypt(json.dumps(info).encode()).decode(),
-            'test_at': None, 'test_received': None, 'show_details': False, 'delivered': [], 'last_tick': None})
+            'test_at': None, 'test_received': None, 'show_details': body.get('details') is True, 'delivered': [], 'last_tick': None})
     elif action == 'disable':
         rows.delete()
     elif action in ('details-on', 'details-off'):

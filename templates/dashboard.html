@@ -56,15 +56,15 @@
   <template id="notice-template"><form method="post" data-taken="{% url 'notification_taken' 987654 %}" action="{% url 'notification_read' 987654 %}">{% csrf_token %}<button type="submit"><strong></strong><span></span><small></small></button></form></template>
 <section id="device-alerts"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 0 1 14 0q0 5 2 7H3q2-2 2-7Zm5 10q2 3 4 0"/></svg><div><strong>Device reminders</strong><output aria-live="polite">Checking this browser…</output>
  <label id="detail-pref" hidden style="margin-top:.55rem;cursor:pointer;font-size:.9rem">
-   <input type="checkbox" style="vertical-align:middle;accent-color:#4a46cf"> Show medicine, dose &amp; Taken
+   <input type="checkbox" checked style="vertical-align:middle;accent-color:#4a46cf"> Show medicine, dose &amp; Taken
    <small style="display:block;color:var(--mg-muted)">Visible on the lock screen. Anyone with access could mark a dose taken. Use only on a personal device.</small>
  </label></div>
- <div class="device-buttons"><button type="button" hidden></button><button type="button" hidden>Send test</button></div>
+ <div class="device-buttons"><button type="button" hidden></button></div>
 </section>
 </dialog>
 <link rel="stylesheet" href="{% static 'css/notices.css' %}?v=2">
 <script src="{% static 'js/notices.js' %}?v=3" defer></script>
-<script src="{% static 'js/device.js' %}?v=3" defer></script>
+<script src="{% static 'js/device.js' %}?v=4" defer></script>
 {% endif %}
 <div class="overview-grid{% if not can_manage %} read-only{% endif %}">
 <section class="mg-card" aria-labelledby="today-heading" {% if not today_doses %}data-empty="true"{% endif %} >

@@ -1,7 +1,7 @@
 (() => {
  const panel = document.querySelector('#device-alerts');
  if (!panel) return;
- const [toggle, test] = panel.querySelectorAll('button');
+ const toggle = panel.querySelector('button');
  const note = panel.querySelector('output');
  const pref = panel.querySelector('#detail-pref');
  const details = pref.querySelector('input');
@@ -10,21 +10,19 @@
  async function call(action) {
    const response = await fetch('/api/device/', {
      method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':document.querySelector('[name=csrfmiddlewaretoken]').value},
-     body:JSON.stringify({action, subscription:sub || null})
+     body:JSON.stringify({action, subscription:sub || null, ...(action === 'enable' ? {details:details.checked} : {})})
    });
-   if (!response.ok || response.redirected) throw Error(response.status === 429 ? 'Wait a minute before testing again.' : 'Could not update alerts. Refresh and try again.');
+   if (!response.ok || response.redirected) throw Error(response.status === 429 ? 'Device limit reached. Turn off alerts on another device first.' : 'Could not update alerts. Refresh and try again.');
    state = await response.json();
-   pref.hidden = !state.enabled;
-   details.checked = !!state.details;
+   pref.hidden = false;
+   if (state.enabled) details.checked = !!state.details;
    toggle.hidden = false;
-   test.hidden = !state.enabled;
    toggle.textContent = state.enabled ? 'Turn off' : 'Enable alerts';
    panel.classList.toggle('enabled',state.enabled);
    if (!state.enabled) {
-     say('Enable alerts separately on each phone or browser.'); return;
+     say('Enable alerts for scheduled doses on this device.'); return;
    }
    const messages = ['On for this browser.'];
-   if (state.received) messages.push('Test displayed.');
    if (state.checked) {
      const when = new Date(state.checked);
      if (Date.now() - when > 15*60*1000) messages.push('Schedule check delayed. Check your doses manually.');
@@ -41,8 +39,8 @@
    }
  }
  function run(fn) {
-   details.disabled = toggle.disabled = test.disabled = true;
-   fn().catch(e => say(e.message)).finally(()=>{ details.disabled = toggle.disabled = test.disabled = false; });
+   details.disabled = toggle.disabled = true;
+   fn().catch(e => say(e.message)).finally(()=>{ details.disabled = toggle.disabled = false; });
  }
  if (!('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window)) {
    say('Use a supported browser. On iPhone, add this site to your Home Screen and open it there.'); return;
@@ -66,6 +64,7 @@
    await call('enable');
  });
  details.onchange = () => run(async () => {
+   if (!state.enabled) return;
    try {
      await call(details.checked ? 'details-on' : 'details-off');
      if (!details.checked) {
@@ -75,10 +74,5 @@
  });
  navigator.serviceWorker.addEventListener('message', event => {
    if (event.data?.type === 'dose-recorded' && document.getElementById('dose-'+event.data.id)) location.reload();
- });
- test.onclick = () => run(async () => {
-   await call('test');
-   say('Test scheduled in 25 seconds. Close this tab now, then reopen to check delivery.');
-   setTimeout(()=>run(()=>call('status')),40000);
  });
 })();
