@@ -20,13 +20,17 @@ logger = logging.getLogger(__name__)
 MAX_TURNS = 40
 
 
+def _latest_conversation(user, title):
+    conversation = AssistantConversation.objects.filter(user=user).order_by("-updated_at", "-pk").first()
+    if conversation is None:
+        conversation = AssistantConversation.objects.create(user=user, title=title)
+    return conversation
+
+
 @login_required
 @require_GET
 def assistant(request):
-    conversation, _ = AssistantConversation.objects.get_or_create(
-        user=request.user,
-        defaults={"title": "My questions"},
-    )
+    conversation = _latest_conversation(request.user, "My questions")
     return render(
         request,
         "assistant/assistant.html",
@@ -71,9 +75,7 @@ def ask(request):
             AssistantConversation, pk=conversation_id, user=request.user
         )
     else:
-        conversation, _ = AssistantConversation.objects.get_or_create(
-            user=request.user, defaults={"title": question[:60]}
-        )
+        conversation = _latest_conversation(request.user, question[:60])
 
     history = ai.stored_history(conversation)
     reply, meta = ai.answer(question, history=history, user=request.user)
