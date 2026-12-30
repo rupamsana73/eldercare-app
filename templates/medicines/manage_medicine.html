@@ -1,93 +1,87 @@
 {% extends "base.html" %}
-{% block title %}My medicines{% endblock %}
+{% load static %}
+{% block title %}Medicines{% endblock %}
 {% block content %}
-<div class="mg-card-header">
-  <div>
-    <h1 style="margin-bottom:.2rem">My medicines</h1>
-    <p class="mg-muted mg-small" style="margin:0">{{ medicines|length }} medicine{{ medicines|length|pluralize }} {% if query %}matching “{{ query }}”{% endif %}</p>
+<link rel="stylesheet" href="{% static 'css/medicine-list.css' %}">
+<section class="rx-library" aria-labelledby="rx-heading">
+  <div class="rx-title">
+    <div>
+      <h1 id="rx-heading">{% if is_viewing_shared %}{{ owner.get_full_name|default:owner.username }}’s medicines{% else %}My medicines{% endif %}</h1>
+      <p>{{ medicines|length }} medicine{{ medicines|length|pluralize }}{% if query or status_filter %} found{% endif %}{% if is_viewing_shared %} · Read only{% endif %}</p>
+    </div>
+    {% if can_manage %}<a class="mg-btn mg-btn--primary" href="{% url 'add_medicine' %}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg> Add medicine</a>{% endif %}
   </div>
-  {% if can_manage %}
-    <div class="mg-btn-row">
-      <a class="mg-btn mg-btn--primary" href="{% url 'add_medicine' %}"><span aria-hidden="true">＋</span> Add medicine</a>
+  <form class="rx-tools" method="get" role="search">
+    {% if is_viewing_shared %}<input type="hidden" name="owner" value="{{ owner.pk }}">{% endif %}
+    <div class="rx-search">
+      <input type="search" name="q" aria-label="Search by name" placeholder="Search medicines" value="{{ query }}" autocomplete="off">
+      <button name="status" value="{{ status_filter }}" aria-label="Search" type="submit"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg></button>
     </div>
-  {% endif %}
-</div>
-
-<form method="get" class="mg-card" style="margin-bottom:1rem">
-  <div class="mg-grid" style="grid-template-columns:2fr 1fr auto;align-items:end">
-    <div class="mg-field" style="margin:0">
-      <label for="q">Search by name</label>
-      <input type="search" id="q" name="q" value="{{ query }}" class="form-control" placeholder="e.g. Metformin">
+    <div class="rx-filter" role="group" aria-label="Medicine status">
+      <button type="submit" name="status" value="" aria-pressed="{% if not status_filter %}true{% else %}false{% endif %}">All</button>
+      {% for value,label in status_choices %}
+      <button type="submit" name="status" value="{{ value }}" aria-pressed="{% if status_filter == value %}true{% else %}false{% endif %}">{{ label }}</button>
+      {% endfor %}
     </div>
-    <div class="mg-field" style="margin:0">
-      <label for="status">Status</label>
-      <select id="status" name="status" class="form-select">
-        <option value="">All</option>
-        {% for value, label in status_choices %}
-          <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <button class="mg-btn mg-btn--outline" type="submit">Filter</button>
-  </div>
-</form>
-
-{% if medicines %}
-  <div class="mg-grid mg-grid--2">
+    {% if query %}<a href="{% url 'manage_medicine' %}{% if is_viewing_shared %}?owner={{ owner.pk }}{% endif %}">Clear</a>{% endif %}
+  </form>
+  {% if medicines %}
+  <div class="rx-grid">
     {% for medicine in medicines %}
-      <article class="mg-card">
-        <div class="mg-card-header" style="margin-bottom:.4rem">
-          <h2 style="font-size:1.15rem;margin:0">{{ medicine.name }}</h2>
-          <span class="mg-pill {% if medicine.status == 'active' %}mg-pill--success{% elif medicine.status == 'paused' %}mg-pill--warning{% else %}mg-pill--neutral{% endif %}">
-            {% if medicine.status == 'active' %}● Active{% elif medicine.status == 'paused' %}Ⅱ Paused{% else %}✓ Completed{% endif %}
-          </span>
-        </div>
-        <p class="mg-small mg-muted" style="margin-bottom:.5rem">
-          <strong style="color:var(--mg-text)">{{ medicine.dosage_display }}</strong> ·
-          {{ medicine.get_frequency_type_display }} ·
-          {{ medicine.food_timing }}
-        </p>
-        <p class="mg-small mg-muted" style="margin-bottom:.5rem">
-          Times: <strong>{{ medicine.schedule_summary }}</strong>
-        </p>
-        {% if medicine.days_of_week and medicine.frequency_type == 'custom_week' %}
-          <p class="mg-small mg-muted" style="margin-bottom:.5rem">Days: {{ medicine.days_of_week }}</p>
-        {% endif %}
-        <p class="mg-small mg-muted">
-          {% if medicine.end_date %}Until {{ medicine.end_date|date:"j M Y" }}{% else %}Ongoing{% endif %}
-        </p>
-
-        <div class="mg-btn-row" style="margin-top:.8rem">
-          <a class="mg-btn mg-btn--outline mg-btn--sm" href="{% url 'medicine_detail' medicine.pk %}">History</a>
-          {% if can_manage %}
-            <a class="mg-btn mg-btn--outline mg-btn--sm" href="{% url 'edit_medicine' medicine.pk %}">Edit</a>
+    <article class="rx-item" data-state="{{ medicine.status }}">
+      <div class="rx-top">
+        <span class="rx-icon"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 12 4a5.66 5.66 0 0 1 8 8L12 20a5.66 5.66 0 0 1-8-8ZM8 8l8 8"/></svg></span>
+        <span class="rx-status">{{ medicine.get_status_display }}</span>
+        {% if can_manage %}
+        <details class="rx-more" name="medicine-actions">
+          <summary aria-label="More actions for {{ medicine.name }}" title="More actions"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.5M12 12h.5M19 12h.5"/></svg></summary>
+          <div class="rx-pop">
             {% if medicine.status == 'active' %}
               <form method="post" action="{% url 'pause_medicine' medicine.pk %}" class="m-0" data-confirm-kind="pause" data-subject="{{ medicine.name }}" data-confirm="Reminders will stop until you resume this medicine.">
-                {% csrf_token %}<button class="mg-btn mg-btn--ghost mg-btn--sm" type="submit">Pause</button>
+                {% csrf_token %}<button class="rx-option" type="submit">Pause</button>
               </form>
             {% elif medicine.status == 'paused' %}
               <form method="post" action="{% url 'resume_medicine' medicine.pk %}" class="m-0">
-                {% csrf_token %}<button class="mg-btn mg-btn--secondary mg-btn--sm" type="submit">Resume</button>
+                {% csrf_token %}<button class="rx-option" type="submit">Resume</button>
               </form>
             {% endif %}
             {% if medicine.status != 'completed' %}
               <form method="post" action="{% url 'complete_medicine' medicine.pk %}" class="m-0" data-confirm-kind="complete" data-subject="{{ medicine.name }}" data-confirm="Reminders will stop. Your dose history will still be available.">
-                {% csrf_token %}<button class="mg-btn mg-btn--ghost mg-btn--sm" type="submit">Complete</button>
+                {% csrf_token %}<button class="rx-option" type="submit">Complete</button>
               </form>
             {% endif %}
             <form method="post" action="{% url 'delete_medicine' medicine.pk %}" class="m-0" data-confirm-kind="delete" data-subject="{{ medicine.name }}" data-confirm="This permanently deletes the medicine and its dose history.">
-              {% csrf_token %}<button class="mg-btn mg-btn--danger mg-btn--sm" type="submit">Delete</button>
+              {% csrf_token %}<button class="rx-option" type="submit">Delete</button>
             </form>
-          {% endif %}
-        </div>
-      </article>
+
+          </div>
+        </details>
+        {% endif %}
+      </div>
+      <h2>{{ medicine.name }}</h2>
+      <p class="rx-dose">{{ medicine.dosage_display }}</p>
+      <div class="rx-times" aria-label="Reminder times">
+        {% for time in medicine.schedule_times %}
+        <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2"/></svg>{{ time|time:"g:i A" }}</span>
+        {% empty %}No reminder times set{% endfor %}
+      </div>
+      <p>{{ medicine.get_frequency_type_display }}{% if medicine.food_timing %} · {{ medicine.food_timing }}{% endif %}</p>
+      {% if medicine.days_of_week and medicine.frequency_type == 'custom_week' %}<p>{{ medicine.days_of_week }}</p>{% endif %}
+      <p class="rx-date"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4M17 3v4M3 10h18"/></svg>
+        {% if medicine.end_date %}Until {{ medicine.end_date|date:"j M Y" }}{% elif medicine.status != 'completed' %}Ongoing{% else %}No end date{% endif %}
+      </p>
+      <div class="rx-links">
+        <a href="{% url 'medicine_detail' medicine.pk %}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg> History</a>
+        {% if can_manage %}<a href="{% url 'edit_medicine' medicine.pk %}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l5 5M4 16 17 3q1-1 2 0l2 2q1 1 0 2L8 20l-5 1z"/></svg> Edit</a>{% endif %}
+      </div>
+    </article>
     {% endfor %}
   </div>
-{% else %}
+  {% else %}
   <div class="mg-card mg-empty">
     
     {% if query or status_filter %}
-    <h2>No matching medicines</h2><a href="{% url 'manage_medicine' %}">Clear filters</a>
+    <h2>No matching medicines</h2><a href="{% url 'manage_medicine' %}{% if is_viewing_shared %}?owner={{ owner.pk }}{% endif %}">Clear filters</a>
     {% else %}<h2>No medicines yet</h2>
     <p class="mg-muted">Add your first medicine and Medigurdian builds a schedule with reminders for each dose.</p>
     {% if can_manage %}
@@ -97,8 +91,20 @@
   </div>
 {% endif %}
 
-<div class="mg-alert mg-alert--plain" style="margin-top:1rem">
-  
-  <div>Deleting a medicine removes its dose history. Use <strong>Pause</strong> when your doctor asks you to stop temporarily — that keeps your records intact.</div>
-</div>
+
+</section>
+<script>
+(() => {
+  const menus = document.querySelectorAll('.rx-more');
+  function closeOthers(target) {
+    for (const menu of menus) if (menu.open && !menu.contains(target)) menu.open = false;
+  }
+  document.addEventListener('click', e => closeOthers(e.target));
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+    const menu = document.querySelector('.rx-more[open]');
+    if (menu) { menu.open = false; menu.querySelector('summary').focus(); }
+  });
+})();
+</script>
 {% endblock %}
