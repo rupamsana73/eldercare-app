@@ -8,6 +8,7 @@ import logging
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from accounts.forms import AssistantQuestionForm
@@ -76,7 +77,11 @@ def ask(request):
     else:
         conversation = _latest_conversation(request.user, question[:60])
 
-    reply, meta = ai.answer(question, user=request.user)
+    # Only today's recent questions in this authenticated user's selected chat.
+    recent = conversation.messages.filter(
+        role=AssistantMessage.Role.USER, created_at__date=timezone.localdate()
+    ).order_by("-created_at", "-pk").values_list("content", flat=True)[:6]
+    reply, meta = ai.answer(question, history=list(recent)[::-1], user=request.user)
 
     AssistantMessage.objects.create(
         conversation=conversation,

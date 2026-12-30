@@ -121,3 +121,44 @@ class LocalAssistantTests(TestCase):
                 text = ai.normalize(phrase)
                 self.assertEqual(ai.topics(text)[:1], ai.understand(text)[1][:1], phrase)
         self.assertIn("night", ai.understand("আজ রতে কত ডোজ বকি")[1])
+
+    @patch.object(ai.doses, "todays_doses")
+    def test_context_filters_and_live_updates(self, fetch):
+        user = SimpleNamespace(is_authenticated=True)
+        def row(hour, name, status):
+            return SimpleNamespace(scheduled_time=time(hour), medicine=SimpleNamespace(name=name), status=status)
+        fetch.return_value = [row(8, "Early", "Pending"), row(9, "Past", "Missed"),
+                              row(20, "Done", "Taken"), row(21, "Late", "Pending")]
+        for first, follow in [("aj koto dose baki", "kon kon osud"), ("kon kon osud baki ache", "nam bolo"),
+                              ("আজ কত ডোজ বাকি?", "কোন কোন ওষুধ?"),
+                              ("how many doses are left", "which ones?"),
+                              ("aj koto dos bki", "ki ki oshudh bolo"),
+                              ("আজ কত ডোজ বাকি", "which medicines")]:
+            with self.subTest(question=follow):
+                fetch.reset_mock()
+                reply = ai.answer(follow, history=[first], user=user)[0]
+                fetch.assert_called_once_with(user)
+                for name in ("Early", "Late"):
+                    self.assertIn(name, reply)
+                for name in ("Past", "Done"):
+                    self.assertNotIn(name, reply)
+        history = ["aj koto dose baki", "ar rate?", "kon kon osud"]
+        reply = ai.answer("কখন?", history=history, user=user)[0]
+        self.assertIn("9:00 PM — Late", reply)
+        self.assertNotIn("Early", reply)
+        self.assertNotIn("Done", reply)
+        self.assertIn("Done", ai.answer("and taken", history=history, user=user)[0])
+        fetch.return_value[-1].status = "Taken"
+        self.assertIn("baki nei", ai.answer("kon kon osud", history=history, user=user)[0])
+        self.assertIn("Early", ai.answer("today's schedule", history=history, user=user)[0])
+
+    @patch.object(ai.doses, "todays_doses")
+    def test_context_boundaries(self, fetch):
+        user = SimpleNamespace(is_authenticated=True)
+        for history in ([], ["pending", "profile photo"], ["missed", "how are you"],
+                        ["pending"] + ["which ones"] * 6):
+            self.assertIn("rephrase", ai.answer("which ones", history=history, user=user)[0])
+        for q, guard in [("kon kon osud khabo", "medical_advice"), ("কোন কোন ওষুধ খাব", "medical_advice"),
+                         ("which medicine should I take", "medical_advice"), ("chest pain", "emergency")]:
+            self.assertEqual(ai.answer(q, history=["pending"], user=user)[1]["guardrail"], guard)
+        fetch.assert_not_called()

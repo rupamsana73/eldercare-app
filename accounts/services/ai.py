@@ -20,7 +20,7 @@ RULES = json.loads(Path(__file__).with_name("assistant_replies.json").read_text(
 PHRASES = {key: tuple(f" {normalize(word)} " for word in rule["match"] if normalize(word))
            for key, rule in RULES.items()}
 BANGLISH = set("""
-kire ki korchis korchish korcho koris thik asi obostha bangla banglay banglish paro bolo bolte parish baniyeche baniyechhe
+kon kongulo gulo kotay koytay somoy arr tahole kire ki korchis korchish korcho koris thik asi obostha bangla banglay banglish paro bolo bolte parish baniyeche baniyechhe
 shubho suprabhat ratri bujhini bujhlam bodlabo kotay kothay mailta aseni paini prothom dekhte dekhbe bondho bhul vul ager notun khuje pacchi
 sokal sokaler sokale shokal shokale dupur dupure dupurer sondha sondhar sondhay bikel bikele raat raate raater rate rater bhore bhor kal kalker agamikal gotokal
 kamonachis kemonachis kamon kemon kmn kmon aschis achis acho achho achen achish achi achhi valo bhalo
@@ -145,7 +145,7 @@ def language(text):
     return "bl" if BANGLISH.intersection(text.replace("heart rate", "heart").split()) else "en"
 
 
-def schedule(topic, lang, user, period=None):
+def schedule(topic, lang, user, period=None, follow_up=False):
     def local(bn, bl, en):
         return {"bn": bn, "bl": bl, "en": en}[lang]
 
@@ -171,6 +171,10 @@ def schedule(topic, lang, user, period=None):
         rows = [r for r in rows if r.scheduled_time == rows[0].scheduled_time]
     elif topic in STATUS:
         rows = [r for r in rows if r.status == STATUS[topic]]
+    if follow_up and not rows and topic == "pending":
+        return local("এই সময়ে আর কোনো ডোজ বাকি নেই।" if period else "আজ আর কোনো ডোজ বাকি নেই।",
+                     "Ei somoy ar kono dose baki nei." if period else "Aj ar kono dose baki nei.",
+                     "No pending doses in this time window." if period else "No pending doses today.")
     count = str(len(rows))
     if lang == "bn":
         count = count.translate(str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯"))
@@ -186,15 +190,62 @@ def schedule(topic, lang, user, period=None):
     return "\n".join(lines)
 
 
-def answer(question, *, history=None, user=None):
-    text = normalize((question or "")[:1000])
-    text, matches = understand(text)
-    lang = language(text)
+# These are complete follow-ups, never substring matches. In particular,
+# "kon kon osud" can request a list, but "kon kon osud khabo" is medical advice.
+def phrases(items):
+    return {normalize(item) for item in items.split("|")}
+
+
+LIST_REQUESTS = phrases(
+    "which ones|which ones are they|which medicines|which medicine|which meds|which doses|"
+    "list them|show them|show me|what are they|names|their names|tell me their names|"
+    "কোনগুলো|কোন গুলো|কোন কোন|কোনগুলো বলো|কী কী|কি কি|নাম বলো|নামগুলো|নামগুলো বলো|"
+    "ওষুধের নাম|ওষুধগুলোর নাম|তালিকা দেখাও|দেখাও|kon gulo|kongulo|kon kon|ki ki|"
+    "ki ki ache|ki ki ache bolo|nam bolo|naam bolo|nam gulo|osud gulo ki ki|list dao|dekhao"
+)
+for noun in ("osud", "osudh", "oshudh", "oshud", "ousud", "ousudh", "medicine", "medicin", "dose"):
+    for prefix in ("kon kon", "ki ki"):
+        LIST_REQUESTS.add(f"{prefix} {noun}")
+for noun in ("ওষুধ", "ওসুধ", "ঔষধ", "ঔষুধ", "মেডিসিন", "ডোজ"):
+    for prefix in ("কোন কোন", "কি কি", "কী কী"):
+        LIST_REQUESTS.add(f"{prefix} {noun}")
+TIME_REQUESTS = phrases(
+    "when|when are they due|what time|what times|at what time|timings|and when|"
+    "কখন|কখন কখন|কয়টায়|কটা বাজে|সময় বলো|সময়গুলো|ওগুলোর সময়|কোন সময়|"
+    "kokhon|kakhon|kokhon kokhon|kota baje|kotay|koytay|time bolo|somoy bolo"
+)
+COUNT_REQUESTS = phrases("how many|how many doses|কয়টা|কতগুলো|কতটা|কত ডোজ|koto|koyta|koto dose")
+FOLLOW_PERIOD = {"rate": "night", "রতে": "night", "সন্ধ্যায়": "evening"}
+DOSE_TOPICS = set(STATUS) | {"schedule", "next"}
+
+
+def resolve_turn(question, previous):
+    raw = normalize(question[:1000])
+    text, matches = understand(raw)
+    lang = language(raw)
+    if lang == "en" and "ones" not in raw.split():
+        lang = language(text)
+    # Only complete list prompts can disambiguate "kon osud" from treatment requests.
+    short = re.sub(r"^(?:and|what about|আর|ar|arr|tahole|তাহলে) ", "", raw)
+    short = re.sub(r" (?:please|bolo|bol|বলো|বল|দেখাও)$", "", short)
+    for suffix in (" baki", " baki ache", " বাকি", " বাকি আছে", " are left", " are pending"):
+        if short.endswith(suffix) and short[:-len(suffix)] in LIST_REQUESTS:
+            return "pending", None, lang, False
+    if previous:
+        if (short in LIST_REQUESTS or raw in LIST_REQUESTS or short in TIME_REQUESTS
+                or raw in TIME_REQUESTS or short in COUNT_REQUESTS):
+            return previous[0], previous[1], lang, True
+        window = FOLLOW_PERIOD.get(short) or next(
+            (key for key in PERIODS if f" {short} " in PHRASES[key]), None)
+        if window:
+            return previous[0], window, lang, True
+        for key in STATUS:
+            if f" {short} " in PHRASES[key]:
+                return key, previous[1], lang, True
+    elif short in LIST_REQUESTS and len(short.split()) >= 3 and short.startswith(("kon kon ", "ki ki ", "কোন কোন ", "কি কি ", "কী কী ")):
+        return "schedule", None, lang, False
     if not matches:
-        prompt = {"bn": "ঠিক বুঝতে পারিনি। কোন বিষয় জানতে চাও? যেমন “আজ কত ডোজ বাকি?” বা “নোটিফিকেশন আসছে না”।",
-                  "bl": "Thik bujhini. Kon bishoy jante chao? Jemon “koto dose baki?” ba “notification asche na”.",
-                  "en": "Could you rephrase that? Ask about your schedule or try “What’s my next dose?” or “How do I enable alerts?”."}
-        return prompt[lang], {"guardrail": "none", "provider": "local"}
+        return None, None, lang, False
     padded = f" {text} "
     period = next((key for key in matches if key in PERIODS), None)
     topic = next(iter(matches), "help")
@@ -208,8 +259,24 @@ def answer(question, *, history=None, user=None):
         p in padded for p in (" dose ", " medicine ", " ডোজ ", " ওষুধ ", " osud ")
     ):
         topic = "how"
+    return topic, period, lang, False
+
+
+def answer(question, *, history=None, user=None):
+    # Replay user questions in order, without querying doses for past turns.
+    # Unrelated topics and unrecognized questions clear the context.
+    previous = None
+    for prior in (history or [])[-6:]:
+        topic, period, _, _ = resolve_turn(prior, previous)
+        previous = (topic, period) if topic in DOSE_TOPICS else None
+    topic, period, lang, follow_up = resolve_turn(question or "", previous)
+    if not topic:
+        prompt = {"bn": "ঠিক বুঝতে পারিনি। কোন বিষয় জানতে চাও? যেমন “আজ কত ডোজ বাকি?” বা “নোটিফিকেশন আসছে না”।",
+                  "bl": "Thik bujhini. Kon bishoy jante chao? Jemon “koto dose baki?” ba “notification asche na”.",
+                  "en": "Could you rephrase that? Ask about your schedule or try “What’s my next dose?” or “How do I enable alerts?”."}
+        return prompt[lang], {"guardrail": "none", "provider": "local"}
     if topic in STATUS or topic in ("schedule", "next"):
-        reply = schedule(topic, lang, user, period)
+        reply = schedule(topic, lang, user, period, follow_up)
     else:
         reply = RULES[topic][lang]
     guard = topic if topic in ("emergency", "medical_advice") else "none"
