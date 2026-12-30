@@ -1,26 +1,28 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}Health records{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/health-space.css' %}">{% endblock %}
 {% block content %}
+<div class="hr-space">
 <div class="mg-card-header">
   <div>
     <h1 style="margin-bottom:.2rem">Health records</h1>
-    <p class="mg-muted mg-small" style="margin:0">Track measurements over time and keep your documents together.</p>
+    <p class="mg-muted mg-small" style="margin:0">{% if is_viewing_shared %}{{ owner.get_full_name|default:owner.username }} · Read only{% else %}Track your readings and keep your medical records together.{% endif %}</p>
   </div>
   {% if can_manage %}
     <button class="mg-btn mg-btn--primary mg-btn--sm" type="button" data-bs-toggle="collapse" data-bs-target="#addReading" aria-expanded="{% if request.GET.new %}true{% else %}false{% endif %}" aria-controls="addReading">
-      Add a reading
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg> Add a reading
     </button>
   {% endif %}
 </div>
 
 {% if can_manage %}
 <div class="collapse{% if request.GET.new %} show{% endif %}" id="addReading">
-  <section class="mg-card" style="margin-bottom:1rem">
+  <section class="hr-panel">
     <h2>Add a reading</h2>
     <form id="readingForm" novalidate>
       {% csrf_token %}
-      <div class="mg-grid mg-grid--2">
+      <div class="hr-fields hr-inputs">
         <div class="mg-field">
           <label for="{{ form.metric.id_for_label }}">What did you measure?</label>
           {{ form.metric }}
@@ -45,7 +47,7 @@
       </div>
       <div class="mg-btn-row">
         <button type="submit" class="mg-btn mg-btn--primary">Save reading</button>
-        <span class="mg-small mg-muted">Pressed after measuring — not before.</span>
+        <span class="mg-small mg-muted">Enter the time the measurement was taken.</span>
       </div>
     </form>
     <div id="readingResult" aria-live="polite" style="margin-top:.7rem"></div>
@@ -53,24 +55,40 @@
 </div>
 {% endif %}
 
-<section class="mg-grid mg-grid--3" aria-label="Latest readings">
+<nav class="hr-nav" aria-label="Health sections" hidden>
+  <button type="button" aria-controls="hr-readings" aria-pressed="true">Readings</button>
+  <button type="button" aria-controls="hr-background" aria-pressed="false">Background</button>
+  <button type="button" aria-controls="hr-documents" aria-pressed="false">Documents</button>
+</nav>
+<div id="hr-readings" class="hr-page">
+<div class="hr-caption"><h2>Latest readings</h2><span>Select a card to view trends</span></div>
+<section class="hr-grid" aria-label="Latest readings">
   {% for card in cards %}
-    <article class="mg-card mg-stat">
-      <span class="mg-stat-label">{{ card.label }}</span>
+    <button type="button" class="hr-tile" data-metric="{{ card.metric }}" aria-controls="trend-panel" aria-pressed="false">
+      <span class="hr-line"><span class="hr-symbol">
+        {% if card.metric == 'blood_pressure' %}<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg>
+        {% elif card.metric == 'blood_glucose' %}<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C9 7 5 10 5 15a7 7 0 0 0 14 0c0-5-4-8-7-13ZM9 15q0 2 2 3"/></svg>
+        {% elif card.metric == 'weight' %}<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12q3 0 3 3v12q0 3-3 3H6q-3 0-3-3V6q0-3 3-3ZM7 9q5-4 10 0m-5 3 2-4"/></svg>
+        {% elif card.metric == 'heart_rate' %}<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 4 13C-2 6 7-1 12 6c5-7 14 0 8 7Z"/></svg>
+        {% elif card.metric == 'spo2' %}<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v7m0-2-4 4m4-4 4 4M9 6Q5 6 3 13T6 21l3-1V9M15 6q4 0 6 7t-3 8l-3-1V9"/></svg>
+        {% elif card.metric == 'temperature' %}<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14V5a3 3 0 1 1 6 0v9a5 5 0 1 1-6 0Zm3-5v8m6-11h3m-3 4h2"/></svg>{% endif %}
+      </span>
+      {% if card.metric == 'blood_pressure' %}Blood pressure{% else %}{{ card.label }}{% endif %}
+      </span>
       {% if card.record %}
-        <span class="mg-stat-value" style="font-size:1.6rem">{{ card.record.display_value }} <span class="mg-small mg-muted">{{ card.record.unit }}</span></span>
-        <span class="mg-stat-hint">{{ card.record.measured_at|date:"j M Y, H:i" }}</span>
+        <span class="hr-value">{{ card.record.display_value }} <small>{{ card.record.unit }}</small></span>
+        <span class="hr-date">{{ card.record.measured_at|date:"j M Y · g:i A" }}</span>
       {% else %}
-        <span class="mg-stat-value" style="font-size:1.2rem;color:var(--mg-muted)">No readings</span>
-        <span class="mg-stat-hint">Add one to start the trend</span>
+        <span class="hr-value hr-none">No readings yet</span>
       {% endif %}
-    </article>
+    </button>
   {% endfor %}
 </section>
 
-<section class="mg-card" style="margin-top:1.1rem" aria-labelledby="trend-heading">
+
+<section class="hr-panel" id="trend-panel" aria-labelledby="trend-heading" tabindex="-1">
   <div class="mg-card-header">
-    <h2 id="trend-heading">Trends</h2>
+    <h2 id="trend-heading"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18l6-7 4 4 8-10M14 5h7v7"/></svg> Trends</h2>
     <select id="metricSelect" class="form-select form-select-sm" style="max-width:280px;min-height:44px" aria-label="Choose a measurement">
       <option value="blood_pressure">Blood pressure</option>
       <option value="blood_glucose">Blood glucose</option>
@@ -81,18 +99,45 @@
     </select>
   </div>
   <div class="mg-chart mg-chart--tall"><canvas id="trendChart" aria-label="Trend chart for the selected measurement" role="img"></canvas></div>
-  <p class="mg-small mg-muted" style="margin:.7rem 0 0" id="trendSummary">Showing the last 90 days of records you entered.</p>
+  <p class="mg-small mg-muted" style="margin:.7rem 0 0" id="trendSummary" aria-live="polite">Showing the last 90 days of records you entered.</p>
 </section>
 
-<div class="mg-grid mg-grid--2" style="margin-top:1.1rem">
-  <section class="mg-card" aria-labelledby="profile-heading">
-    <h2 id="profile-heading">Medical background</h2>
+<section class="hr-panel">
+  <h2><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg> Recent readings</h2>
+  {% if recent_records %}
+    <table class="hr-table">
+      <thead><tr><th>Measurement</th><th>Value</th><th>When</th><th>Note</th>{% if can_manage %}<th></th>{% endif %}</tr></thead>
+      <tbody>
+        {% for record in recent_records %}
+          <tr>
+            <td>{{ record.get_metric_display }}</td>
+            <td><strong>{{ record.display_value }} {{ record.unit }}</strong></td>
+            <td class="mg-small">{{ record.measured_at|date:"j M Y, H:i" }}</td>
+            <td class="mg-small mg-muted">{{ record.notes|default:"—" }}</td>
+            {% if can_manage %}
+              <td>
+                <form method="post" action="{% url 'delete_health_record' record.pk %}" class="m-0" data-confirm-kind="reading" data-subject="{{ record.get_metric_display }} · {{ record.measured_at|date:'j M Y, H:i' }}" data-confirm="This reading will be removed from your health records.">
+                  {% csrf_token %}<button class="mg-btn mg-btn--ghost mg-btn--sm" type="submit">Delete</button>
+                </form>
+              </td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="mg-small mg-muted" style="margin:0">No readings yet.</p>
+  {% endif %}
+</section>
+</div>
+<section id="hr-background" class="hr-page hr-panel" aria-labelledby="profile-heading">
+    <h2 id="profile-heading"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v16H4zM9 3h6v4H9zM9 14h6m-3-3v6"/></svg> Medical background</h2>
     <form method="post" action="{% url 'save_medical_profile' %}">
       {% csrf_token %}
       <div class="mg-field"><label for="id_conditions">Ongoing conditions</label><textarea name="conditions" id="id_conditions" class="form-control" rows="3" {% if not can_manage %}readonly{% endif %}>{{ medical.conditions }}</textarea></div>
       <div class="mg-field"><label for="id_allergies">Allergies</label><textarea name="allergies" id="id_allergies" class="form-control" rows="3" {% if not can_manage %}readonly{% endif %}>{{ medical.allergies }}</textarea></div>
       <div class="mg-field"><label for="id_medical_history">Past illnesses / operations</label><textarea name="medical_history" id="id_medical_history" class="form-control" rows="3" {% if not can_manage %}readonly{% endif %}>{{ medical.medical_history }}</textarea></div>
-      <div class="mg-grid mg-grid--3">
+      <div class="hr-fields">
         <div class="mg-field"><label for="id_doctor_name">Doctor</label><input type="text" name="doctor_name" id="id_doctor_name" class="form-control" value="{{ medical.doctor_name }}" {% if not can_manage %}readonly{% endif %}></div>
         <div class="mg-field"><label for="id_doctor_phone">Doctor phone</label><input type="tel" name="doctor_phone" id="id_doctor_phone" class="form-control" value="{{ medical.doctor_phone }}" {% if not can_manage %}readonly{% endif %}></div>
         <div class="mg-field"><label for="id_hospital_name">Hospital / clinic</label><input type="text" name="hospital_name" id="id_hospital_name" class="form-control" value="{{ medical.hospital_name }}" {% if not can_manage %}readonly{% endif %}></div>
@@ -105,8 +150,8 @@
     </div>
   </section>
 
-  <section class="mg-card" aria-labelledby="documents-heading">
-    <h2 id="documents-heading">Documents</h2>
+  <section id="hr-documents" class="hr-page hr-panel" aria-labelledby="documents-heading">
+    <h2 id="documents-heading"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h10l6 6v12H4zM14 3v6h6M8 13h8M8 17h5"/></svg> Documents</h2>
     {% if can_manage %}
       <form method="post" action="{% url 'upload_document' %}" enctype="multipart/form-data" class="mg-stack" style="margin-bottom:1rem">
         {% csrf_token %}
@@ -132,7 +177,7 @@
             <div class="mg-btn-row">
               <a class="mg-btn mg-btn--outline mg-btn--sm" href="{{ document.document.url }}" target="_blank" rel="noopener">Open</a>
               {% if can_manage %}
-                <form method="post" action="{% url 'delete_document' document.pk %}" class="m-0" data-confirm-kind="document" data-confirm="This document will be removed from your health records.">
+                <form method="post" action="{% url 'delete_document' document.pk %}" class="m-0" data-confirm-kind="document" data-subject="{{ document.title }}" data-confirm="This document will be removed from your health records.">
                   {% csrf_token %}<button class="mg-btn mg-btn--danger mg-btn--sm" type="submit">Delete</button>
                 </form>
               {% endif %}
@@ -144,35 +189,8 @@
       <p class="mg-small mg-muted" style="margin:0">No documents uploaded yet.</p>
     {% endif %}
   </section>
-</div>
 
-<section class="mg-card" style="margin-top:1.1rem">
-  <h2>Recent readings</h2>
-  {% if recent_records %}
-    <table class="mg-table">
-      <thead><tr><th>Measurement</th><th>Value</th><th>When</th><th>Note</th>{% if can_manage %}<th></th>{% endif %}</tr></thead>
-      <tbody>
-        {% for record in recent_records %}
-          <tr>
-            <td>{{ record.get_metric_display }}</td>
-            <td><strong>{{ record.display_value }} {{ record.unit }}</strong></td>
-            <td class="mg-small">{{ record.measured_at|date:"j M Y, H:i" }}</td>
-            <td class="mg-small mg-muted">{{ record.notes|truncatechars:40|default:"—" }}</td>
-            {% if can_manage %}
-              <td>
-                <form method="post" action="{% url 'delete_health_record' record.pk %}" class="m-0" data-confirm-kind="reading" data-confirm="This reading will be removed from your health records.">
-                  {% csrf_token %}<button class="mg-btn mg-btn--ghost mg-btn--sm" type="submit">Delete</button>
-                </form>
-              </td>
-            {% endif %}
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  {% else %}
-    <p class="mg-small mg-muted" style="margin:0">No readings yet.</p>
-  {% endif %}
-</section>
+</div>
 {% endblock %}
 
 {% block extra_js %}
@@ -185,11 +203,22 @@
   const series = JSON.parse(document.getElementById("series-data").textContent);
   const meta = JSON.parse(document.getElementById("metrics-meta").textContent);
 
+  const tabs = document.querySelector('.hr-nav');
+  const pages = document.querySelectorAll('.hr-page');
+  function switchPage(id) {
+    pages.forEach(page => page.hidden = page.id !== id);
+    tabs.querySelectorAll('button').forEach(tab => tab.setAttribute('aria-pressed', String(tab.getAttribute('aria-controls') === id)));
+  }
+  tabs.hidden = false;
+  tabs.querySelectorAll('button').forEach(tab => tab.addEventListener('click', () => switchPage(tab.getAttribute('aria-controls'))));
+  switchPage('hr-readings');
+  const tiles = document.querySelectorAll('.hr-tile');
   let chart = null;
   const canvas = document.getElementById("trendChart");
   const summary = document.getElementById("trendSummary");
 
   function render(metric) {
+    tiles.forEach(tile => tile.setAttribute('aria-pressed', String(tile.dataset.metric === metric)));
     const data = series[metric] || { labels: [], values: [], secondary: [] };
     const info = meta[metric] || {};
     const empty = !data.labels.length;
@@ -197,7 +226,7 @@
     if (chart) { chart.destroy(); chart = null; }
 
     if (empty) {
-      summary.textContent = "No " + (info.label || metric).toLowerCase() + " readings in the last 90 days. Add one above.";
+      summary.textContent = "No " + select.selectedOptions[0].textContent.toLowerCase() + " readings in the last 90 days.";
       const existing = document.getElementById("trendEmpty");
       if (!existing && canvas) {
         const note = document.createElement("div");
@@ -216,24 +245,28 @@
     const datasets = [{
       label: info.label + (info.unit ? " (" + info.unit + ")" : ""),
       data: data.values,
-      borderColor: "#153D35",
-      backgroundColor: "rgba(21,61,53,.08)",
-      fill: true,
-      tension: 0.3,
-      pointRadius: 3,
+      borderColor: "#5047d9",
+      backgroundColor: "#5047d9",
+      fill: false,
+      tension: 0,
+      pointRadius: data.labels.length === 1 ? 6 : 3, pointHoverRadius: 6,
     }];
     if (data.secondary && data.secondary.length) {
       datasets.push({
         label: info.secondary_label || "Diastolic",
         data: data.secondary,
-        borderColor: "#2E7D68",
-        backgroundColor: "rgba(46,125,104,.08)",
-        fill: true,
-        tension: 0.3,
-        pointRadius: 3,
+        borderColor: "#087d72",
+        backgroundColor: "#087d72",
+        fill: false,
+        tension: 0,
+        pointRadius: data.labels.length === 1 ? 6 : 3, pointHoverRadius: 6,
       });
     }
 
+    if (!window.Chart) {
+      summary.textContent = 'Chart unavailable. Check recent readings below.';
+      return;
+    }
     chart = new Chart(canvas, {
       type: "line",
       data: { labels: data.labels, datasets: datasets },
@@ -242,7 +275,7 @@
         maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
         plugins: {
-          legend: { labels: { boxWidth: 14, font: { size: 13 } } },
+          legend: { labels: { usePointStyle: true, boxWidth: 10, font: { size: 13 } } },
           tooltip: { callbacks: { label: (ctx) => ctx.dataset.label + ": " + ctx.formattedValue } },
         },
         scales: {
@@ -251,12 +284,19 @@
         },
       },
     });
-    summary.textContent = data.labels.length + " reading(s) in the last 90 days. Charts are not a diagnosis — show them to your doctor.";
+    summary.textContent = data.labels.length + (data.labels.length === 1 ? " reading in the last 90 days. A second reading will show a trend." : " readings in the last 90 days.");
   }
 
   const select = document.getElementById("metricSelect");
   if (select) {
     select.addEventListener("change", () => render(select.value));
+    tiles.forEach(tile => tile.addEventListener('click', () => {
+      select.value = tile.dataset.metric;
+      render(select.value);
+      const panel = document.getElementById('trend-panel');
+      panel.focus({preventScroll:true});
+      panel.scrollIntoView({block:'start', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+    }));
     render(select.value);
   }
 
@@ -271,7 +311,7 @@
     const isBp = metricInput.value === "blood_pressure";
     if (secondaryField) secondaryField.hidden = !isBp;
     if (valueLabel) valueLabel.textContent = isBp ? "Systolic (top number)" : "Reading";
-    if (valueHelp) valueHelp.textContent = "Units: " + (info.unit || "") + ". Expected range " + (info.min || "") + "–" + (info.max || "") + ".";
+    if (valueHelp) valueHelp.textContent = "Units: " + (info.unit || "") + ".";
   }
   if (metricInput) {
     metricInput.addEventListener("change", syncMetricFields);
