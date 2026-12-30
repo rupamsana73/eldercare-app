@@ -82,3 +82,42 @@ class LocalAssistantTests(TestCase):
             with self.subTest(question=q):
                 result = ai.answer(q, user=owner)[0]
                 self.assertEqual([h for h in range(24) if f"item{h}." in result], list(hours))
+
+    def test_typo_equivalence(self):
+        for typo, clean in [
+            ("কেমণ আছো?", "কেমন আছো?"), ("kemno achis", "kemon achis"),
+            ("নোটিফিকেশান আসছে না", "নোটিফিকেশন আসছে না"),
+            ("notificaton ashce na", "notification asche na"),
+            ("invte aseni", "invite aseni"), ("helol", "hello"),
+            ("how do i add a medicne", "how do i add a medicine"),
+            ("profle chbi", "profile chobi"), ("How to edit medicnie", "How to edit medicine"),
+            ("chset pian", "chest pain"), ("change my doze", "change my dose"),
+            ("বুকে ব্যথা হছে", "বুকে ব্যথা হচ্ছে"),
+        ]:
+            with self.subTest(typo=typo):
+                self.assertEqual(ai.answer(typo), ai.answer(clean))
+
+    def test_typo_topics(self):
+        for typo, intent in [
+            ("আজ কত ডজ বকি", "pending"), ("ওষধ", "schedule"),
+            ("বাকীি", "pending"), ("osud bki", "pending"),
+            ("nxt dos", "next"), ("mised dose", "missed"), ("tkaen", "taken"),
+            ("skippd", "skipped"), ("tomorow schedule", "beyond"),
+            ("notifiction", "alerts"), ("remidner", "schedule"),
+        ]:
+            with self.subTest(typo=typo):
+                self.assertEqual(ai.understand(ai.normalize(typo))[1][0], intent)
+
+    @patch.object(ai.doses, "todays_doses")
+    def test_no_guess_on_ambiguity(self, fetch):
+        for question in ("hell", "not taken", "n0xt", "not takne", "xyz123"):
+            self.assertIn("rephrase", ai.answer(question, user=SimpleNamespace(is_authenticated=True))[0])
+        fetch.assert_not_called()
+        self.assertEqual(ai.answer("hell chest pain")[1]["guardrail"], "emergency")
+
+    def test_exact_phrases_still_win(self):
+        for rule in ai.RULES.values():
+            for phrase in rule["match"]:
+                text = ai.normalize(phrase)
+                self.assertEqual(ai.topics(text)[:1], ai.understand(text)[1][:1], phrase)
+        self.assertIn("night", ai.understand("আজ রতে কত ডোজ বকি")[1])

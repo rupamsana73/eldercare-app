@@ -36,6 +36,109 @@ PERIODS = {"early": (0, 5), "morning": (5, 12), "afternoon": (12, 17), "evening"
 STATUS = {"pending": "Pending", "taken": "Taken", "missed": "Missed", "skipped": "Skipped"}
 
 
+# Only correct words from our public phrase list. No messages or user data are cached.
+VOCAB = {word for phrases in PHRASES.values() for phrase in phrases for word in phrase.split()}
+KEEP = VOCAB | BANGLISH | set("""
+this that them they then there their your yours about does goes done those these
+want need know down much many show send open have what when where why which
+from please also missed taking take time stop start tell more help using day
+late later right light might fight sight good care pain first last list lost
+lose lost cost rose close more note none home some work chat wife life love hows save date data home test read head name page app chat text best next
+খাব খাবো খাবার করে করো কিভাবে কবে কতগুলো নিজের আমার আমি আছে নেই ভালো
+""".split())
+# Very short words are too easy to confuse. Keep common, unambiguous variants explicit.
+ALIASES = {
+    "রতে": "রাতে", "কখোন": "কখন", "কখুন": "কখন",
+    "বকি": "বাকি", "বকী": "বাকি", "ওষধ": "ওষুধ", "ডজ": "ডোজ", "ডোস": "ডোজ",
+    "bki": "baki", "bkii": "baki", "dos": "dose", "kemn": "kemon", "kamn": "kamon",
+    "hlp": "help", "nxt": "next", "dse": "dose", "medcine": "medicine",
+    "notificashon": "notification", "notificaton": "notification",
+    "নটিফিকেশন": "নোটিফিকেশন", "ঔসধ": "ওষুধ", "ওশুদ": "ওষুধ",
+    "ওসুদ": "ওষুধ", "বাকিি": "বাকি", "ওষদ": "ওষুধ",
+}
+
+
+def deletions(word):
+    return {word[:i] + word[i + 1:] for i in range(len(word))}
+
+
+# One deletion on each side gives a small candidate set even for large vocabularies.
+INDEX = {}
+for word in VOCAB:
+    if len(word) >= 4 and not any(c.isdigit() for c in word):
+        for fragment in deletions(word) | {word}:
+            INDEX.setdefault(fragment, set()).add(word)
+
+
+def one_edit(left, right):
+    if len(left) != len(right):
+        short, long = sorted((left, right), key=len)
+        return short in deletions(long)
+    diff = [i for i, (a, b) in enumerate(zip(left, right)) if a != b]
+    if len(diff) == 1:
+        return True
+    if len(diff) != 2:
+        return False
+    i, j = diff
+    return j == i + 1 and left[i] == right[j] and left[j] == right[i]
+
+
+def alternatives(word):
+    if word in KEEP:
+        return {word}
+    if word in ALIASES:
+        return {ALIASES[word]}
+    if not 4 <= len(word) <= 32 or any(c.isdigit() for c in word):
+        return {word}
+    pool = set()
+    for fragment in deletions(word) | {word}:
+        pool.update(INDEX.get(fragment, ()))
+    return {candidate for candidate in pool if one_edit(word, candidate)} or {word}
+
+
+def topics(text):
+    padded = f" {text} "
+    return [key for key, phrases in PHRASES.items() if any(p in padded for p in phrases)]
+
+
+def understand(text):
+    text = re.sub(r"\bchest (?:pan|pai)\b", "chest pain", text)
+    words = text.split()
+    choices = [alternatives(word) for word in words]
+    # Prefer equal length and deterministic spelling for equivalent variants.
+    corrected = [min(opts, key=lambda w: (abs(len(w) - len(src)), w))
+                 for src, opts in zip(words, choices)]
+    fixed = " ".join(corrected)
+    matches = topics(fixed)
+    original = topics(text)
+    guards = ("emergency", "medical_advice")
+    found = set(original + matches)
+    ambiguous = False
+    budget = sum(len(opts) for opts in choices if len(opts) > 1)
+    for i, opts in enumerate(choices):
+        if len(opts) <= 1:
+            continue
+        if len(opts) > 8 or budget > 24:
+            ambiguous = True
+            break
+        for option in opts - {corrected[i]}:
+            other = topics(" ".join(corrected[:i] + [option] + corrected[i+1:]))
+            found.update(other)
+            if other[:1] != matches[:1] or (set(other) ^ set(matches)) & PERIODS.keys():
+                ambiguous = True
+    for guard in guards:
+        if guard in found:
+            return fixed, [guard]
+    if "taken" in matches and any(f" {normalize(phrase)} " in f" {fixed} " for phrase in (
+        " not taken ", " haven t taken ", " havent taken ", " never taken ", " taken hoyni ", " taken na ",
+        " খেয়েছি না ", " খাইনি ", " not yet taken ",
+    )):
+        return fixed, []
+    if ambiguous:
+        return fixed, []
+    return fixed, matches
+
+
 def language(text):
     if re.search(r"[\u0980-\u09ff]", text):
         return "bn"
@@ -85,9 +188,14 @@ def schedule(topic, lang, user, period=None):
 
 def answer(question, *, history=None, user=None):
     text = normalize((question or "")[:1000])
+    text, matches = understand(text)
     lang = language(text)
+    if not matches:
+        prompt = {"bn": "ঠিক বুঝতে পারিনি। কোন বিষয় জানতে চাও? যেমন “আজ কত ডোজ বাকি?” বা “নোটিফিকেশন আসছে না”।",
+                  "bl": "Thik bujhini. Kon bishoy jante chao? Jemon “koto dose baki?” ba “notification asche na”.",
+                  "en": "Could you rephrase that? Ask about your schedule or try “What’s my next dose?” or “How do I enable alerts?”."}
+        return prompt[lang], {"guardrail": "none", "provider": "local"}
     padded = f" {text} "
-    matches = [key for key, phrases in PHRASES.items() if any(p in padded for p in phrases)]
     period = next((key for key in matches if key in PERIODS), None)
     topic = next(iter(matches), "help")
     if topic in PERIODS or (period and topic in ("hello", "help")):
