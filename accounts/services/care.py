@@ -29,8 +29,14 @@ def accepted_members(owner):
     ).select_related("member")
 
 
+def invite(owner, **kwargs):
+    invitation = _save_invitation(owner, **kwargs)
+    invitation.email_status = _send_invitation_email(invitation)
+    return invitation
+
+
 @transaction.atomic
-def invite(
+def _save_invitation(
     owner,
     *,
     email,
@@ -40,7 +46,7 @@ def invite(
     message="",
     invited_by=None,
 ):
-    """Create (or refresh) an invitation and email it to the invitee."""
+    """Create (or refresh) an invitation before contacting the email provider."""
     email = (email or "").strip().lower()
     if not email:
         raise ValidationError("An email address is required.")
@@ -77,7 +83,6 @@ def invite(
             created_by=invited_by or owner,
         )
 
-    _send_invitation_email(invitation)
     audit.log(
         None,
         "care_invited",
@@ -90,30 +95,57 @@ def invite(
 
 def _send_invitation_email(invitation):
     from django.conf import settings
+    from http.client import HTTPSConnection
+    import json
 
     base = f"{getattr(settings, 'SITE_PROTOCOL', 'https')}://{getattr(settings, 'SITE_DOMAIN', 'localhost')}"
+    base = settings.CARE_PUBLIC_URL.rstrip("/") or base
     url = f"{base}{reverse('care_accept', args=[invitation.token])}"
     owner_name = invitation.owner.get_full_name() or invitation.owner.username
     body = (
         f"{owner_name} invited you to join their Medigurdian care circle "
         f"as a {invitation.get_role_display().lower()}.\n\n"
         f"{('Message: ' + invitation.message + chr(10) + chr(10)) if invitation.message else ''}"
-        f"Accept the invitation here (expires in 7 days):\n{url}\n\n"
+        f"Review your invitation here (expires {invitation.expires_at:%d %b %Y}):\n{url}\n\n"
         "If you were not expecting this email you can ignore it."
     )
+    key = settings.BREVO_API_KEY.strip()
+    sender = settings.BREVO_SENDER_EMAIL.strip()
     try:
+        if key and sender:
+            payload = {
+                "sender": {"name": "Medigurdian", "email": sender},
+                "to": [{"email": invitation.email}],
+                "subject": "Your Medigurdian Care Circle invitation",
+                "textContent": body,
+            }
+            connection = HTTPSConnection("api.brevo.com", timeout=8)
+            try:
+                connection.request("POST", "/v3/smtp/email", body=json.dumps(payload),
+                                   headers={"api-key": key, "Content-Type": "application/json"})
+                response = connection.getresponse()
+                if response.status == 201 and json.loads(response.read()).get("messageId"):
+                    return "accepted"
+                logger.warning("Care email rejected, HTTP %s", response.status)
+                return "failed"
+            finally:
+                connection.close()
+        if key or sender or settings.EMAIL_BACKEND.endswith(("console.EmailBackend", "dummy.EmailBackend")) or (
+            settings.EMAIL_BACKEND.endswith("smtp.EmailBackend") and settings.EMAIL_HOST == "localhost"
+        ):
+            return "unconfigured"
         from django.core.mail import send_mail
-
-        send_mail(
-            subject=f"{owner_name} invited you to Medigurdian",
+        result = send_mail(
+            subject="Your Medigurdian Care Circle invitation",
             message=body,
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[invitation.email],
-            fail_silently=True,
+            fail_silently=False,
         )
-    except Exception:  # pragma: no cover - SMTP dependent
-        logger.exception("Invitation email failed for %s", invitation.email)
-    logger.info("Care invitation for %s created: %s", invitation.email, url)
+        return "accepted" if result == 1 else "failed"
+    except Exception as exc:
+        logger.warning("Care email delivery unconfirmed (%s)", type(exc).__name__)
+        return "unknown"
 
 
 def get_invitation(token):

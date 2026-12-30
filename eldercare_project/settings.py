@@ -276,6 +276,9 @@ ALLOWED_IMAGE_EXTENSIONS = {'jpg', 'jpeg', 'png', 'webp'}
 # ---------------------------------------------------------------------------
 # Email
 # ---------------------------------------------------------------------------
+BREVO_API_KEY = get_env('BREVO_API_KEY', '')
+BREVO_SENDER_EMAIL = get_env('BREVO_SENDER_EMAIL', '')
+CARE_PUBLIC_URL = get_env('CARE_PUBLIC_URL', '')
 EMAIL_BACKEND = get_env(
     'EMAIL_BACKEND',
     'django.core.mail.backends.console.EmailBackend' if DEBUG

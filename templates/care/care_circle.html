@@ -95,12 +95,17 @@
 {% if invitations %}
   <section class="mg-card" style="margin-top:1.1rem" aria-labelledby="pending-heading">
     <h2 id="pending-heading">Pending invitations</h2>
+    <p class="mg-small">Share each private link only with the person listed. They must sign in with the invited email.</p>
+    <div style="overflow-x:auto">
     <table class="mg-table">
       <thead><tr><th>Email</th><th>Role</th><th>Expires</th><th></th></tr></thead>
       <tbody>
         {% for invitation in invitations %}
           <tr>
-            <td>{{ invitation.email }}</td>
+            <td>{{ invitation.email }}<br>
+              <button type="button" class="mg-btn mg-btn--outline mg-btn--sm" aria-live="polite" data-copy-invite="{% url 'care_accept' invitation.token %}">Copy link</button>
+              <input readonly hidden aria-label="Private invitation link">
+            </td>
             <td>{{ invitation.get_role_display }}</td>
             <td class="mg-small">{{ invitation.expires_at|date:"j M Y" }}</td>
             <td>
@@ -112,6 +117,24 @@
         {% endfor %}
       </tbody>
     </table>
+    </div>
+    <script>
+    document.querySelectorAll('[data-copy-invite]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const url = new URL(button.dataset.copyInvite, location.origin).href;
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = 'Copied';
+          setTimeout(() => button.textContent = 'Copy link', 2500);
+        } catch {
+          const field = button.nextElementSibling;
+          field.hidden = false;
+          field.value = url;
+          field.select();
+        }
+      });
+    });
+    </script>
   </section>
 {% endif %}
 

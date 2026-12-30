@@ -50,7 +50,7 @@ def invite_member(request):
         )
         return redirect("care_circle")
     try:
-        care_service.invite(
+        invitation = care_service.invite(
             request.user,
             email=form.cleaned_data["email"],
             role=form.cleaned_data["role"],
@@ -61,10 +61,14 @@ def invite_member(request):
     except ValidationError as exc:
         messages.error(request, exc.messages[0] if exc.messages else str(exc))
         return redirect("care_circle")
-    messages.success(
-        request,
-        f"Invitation sent to {form.cleaned_data['email']}. They will appear here once they accept.",
-    )
+    if invitation.email_status == "accepted":
+        messages.success(request, f"Invitation queued for {invitation.email}. Ask them to check their inbox and spam folder.")
+    else:
+        reason = {
+            "unconfigured": "Email delivery is not set up.",
+            "failed": "The email provider declined the request.",
+        }.get(invitation.email_status, "Email delivery could not be confirmed.")
+        messages.warning(request, f"Invitation saved. {reason} Copy the private link below and share it only with the invitee.")
     return redirect("care_circle")
 
 
