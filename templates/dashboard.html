@@ -49,6 +49,15 @@
  {% if overall.total %}<div class="trend"><b>{{ overall.percent }}%</b>30-day average</div>{% endif %}
 </section>
 {% if not is_viewing_shared %}
+<div id="install-alerts" data-owner="{{ user.pk }}" hidden>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:white;padding:16px;border-radius:18px;margin:16px 0;border:1px solid #dedff5">
+    <div style="flex:1 1 205px"><strong>Medicine reminders</strong>
+      <small style="display:block;color:var(--mg-muted)">Get alerts on this device. Medicine, dose and Taken can appear on your lock screen. <a href="#device-alerts">Options</a></small>
+    </div>
+    <button class="mg-btn mg-btn--primary mg-btn--sm" type="button">Enable alerts</button>
+    <button type="button" class="mg-btn mg-btn--outline mg-btn--sm">Not now</button>
+  </div>
+</div>
 <dialog id="notice-center" aria-labelledby="notice-title">
   <header><h2 id="notice-title">Notifications</h2><button type="button" aria-label="Close notifications" id="notice-close">×</button></header>
   <div class="notice-bar"><strong id="notice-count">Unread</strong><a href="{% url 'notification_list' %}">View all alerts</a></div>
@@ -64,7 +73,8 @@
    <summary style="font-weight:650;cursor:pointer">Voice reminder</summary>
    <label style="display:block;margin:12px 0"><input id="voice-pref" type="checkbox" checked style="accent-color:#4a46cf"> Play voice when the app is visible</label>
    <small>Requires medicine details. If sound is blocked, tap play below.</small>
-   <audio controls preload="none" aria-label="Preview medicine reminder" style="width:100%;height:42px;margin:10px 0" src="{% static 'audio/medicine.wav' %}"></audio>
+   <small id="voice-cache" style="display:block;color:var(--mg-muted)" role="status"></small>
+   <audio id="voice-preview" controls preload="none" aria-label="Preview medicine reminder" style="width:100%;height:42px;margin:10px 0" src="{% static 'audio/medicine.wav' %}"></audio>
    <a href="{% static 'audio/medicine.wav' %}" download="Medigurdian-reminder.wav">Download voice for Android</a>
    <small style="display:block;margin-top:6px">For the lock screen, choose this file in Android notification settings if supported. Anyone nearby may hear it.</small>
  </details>
@@ -72,7 +82,7 @@
 </dialog>
 <link rel="stylesheet" href="{% static 'css/notices.css' %}?v=2">
 <script src="{% static 'js/notices.js' %}?v=3" defer></script>
-<script src="{% static 'js/device.js' %}?v=4" defer></script>
+<script src="{% static 'js/device.js' %}?v=5" defer></script>
 {% endif %}
 <div class="overview-grid{% if not can_manage %} read-only{% endif %}">
 <section class="mg-card" aria-labelledby="today-heading" {% if not today_doses %}data-empty="true"{% endif %} >

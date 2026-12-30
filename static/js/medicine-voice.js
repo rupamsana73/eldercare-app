@@ -1,6 +1,14 @@
 (() => {
   if (!('serviceWorker' in navigator)) return;
   const url = document.currentScript.dataset.voice;
+  const ready = navigator.serviceWorker.register('/care-worker.js', {updateViaCache:'none'})
+    .then(() => navigator.serviceWorker.ready);
+  window.mgWorkerReady = ready;
+  const warm = () => ready.then(reg => reg.active?.postMessage({type:'cache-voice'})).catch(() => {});
+  warm();
+  window.addEventListener('online', warm);
+  window.addEventListener('appinstalled', warm);
+  if (!url) return;
   const control = document.getElementById('voice-pref');
   const key = 'medigurdian.voice';
   let enabled = true;
@@ -8,6 +16,23 @@
   const clip = new Audio();
   clip.preload = 'none';
   clip.src = url;
+  // Use a local blob so Android's media range requests do not need a network round trip.
+  async function useCachedVoice() {
+    try {
+      const response = await (await caches.open('medigurdian-voice')).match('/static/audio/medicine.wav');
+      if (!response) return;
+      const local = URL.createObjectURL(await response.blob());
+      if (clip.paused) clip.src = local;
+      const preview = document.getElementById('voice-preview');
+      if (preview?.paused) preview.src = local;
+      const status = document.getElementById('voice-cache');
+      if (status) status.textContent = 'Voice saved on this device';
+    } catch { /* The network URL still works if local storage is unavailable. */ }
+  }
+  ready.then(useCachedVoice).catch(() => {});
+  navigator.serviceWorker.addEventListener('message', e => {
+    if (e.data?.type === 'voice-cached') useCachedVoice();
+  });
   if (control) {
     control.checked = enabled;
     control.onchange = () => {

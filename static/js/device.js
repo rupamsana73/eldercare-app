@@ -5,7 +5,21 @@
  const note = panel.querySelector('output');
  const pref = panel.querySelector('#detail-pref');
  const details = pref.querySelector('input');
+ const setup = document.getElementById('install-alerts');
+ const [enable, later] = setup.querySelectorAll('button');
+ const owner = setup.dataset.owner;
+ const option = 'medigurdian.reminder.' + owner;
+ const read = () => { try { return localStorage.getItem(option); } catch { return null; } };
+ const remember = value => { try { localStorage.setItem(option, value); } catch {} };
  let reg, sub, state;
+ let installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+ function offer() {
+   setup.hidden = !installed || !state || state.enabled || read() === 'off' ||
+     read() === 'later' || Notification.permission === 'denied';
+ }
+ window.addEventListener('appinstalled', () => { installed = true; offer(); });
+ later.onclick = () => { remember('later'); setup.hidden = true; };
+ enable.onclick = () => toggle.click();
  const say = msg => note.textContent = msg;
  async function call(action) {
    const response = await fetch('/api/device/', {
@@ -14,13 +28,17 @@
    });
    if (!response.ok || response.redirected) throw Error(response.status === 429 ? 'Device limit reached. Turn off alerts on another device first.' : 'Could not update alerts. Refresh and try again.');
    state = await response.json();
+   if (state.enabled) remember(state.details ? 'detailed' : 'private');
+   if (action === 'disable') remember('off');
+   offer();
    pref.hidden = false;
    if (state.enabled) details.checked = !!state.details;
    toggle.hidden = false;
    toggle.textContent = state.enabled ? 'Turn off' : 'Enable alerts';
    panel.classList.toggle('enabled',state.enabled);
    if (!state.enabled) {
-     say('Enable alerts for scheduled doses on this device.'); return;
+     say(Notification.permission === 'denied' ? 'Allow notifications in your browser settings to receive alerts.' :
+       sub ? 'Reconnect alerts for this account on this device.' : 'Enable alerts for scheduled doses on this device.'); return;
    }
    const messages = ['On for this browser.'];
    if (state.checked) {
@@ -39,17 +57,27 @@
    }
  }
  function run(fn) {
-   details.disabled = toggle.disabled = true;
-   fn().catch(e => say(e.message)).finally(()=>{ details.disabled = toggle.disabled = false; });
+   enable.disabled = details.disabled = toggle.disabled = true;
+   fn().catch(e => {
+     say(e.message);
+     if (!setup.hidden) window.mgToast?.(e.message, 'error');
+   }).finally(()=>{ enable.disabled = details.disabled = toggle.disabled = false; });
  }
  if (!('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window)) {
    say('Use a supported browser. On iPhone, add this site to your Home Screen and open it there.'); return;
  }
  run(async () => {
-   await navigator.serviceWorker.register('/care-worker.js');
-   reg = await navigator.serviceWorker.ready;
+   reg = await (window.mgWorkerReady || navigator.serviceWorker.register('/care-worker.js').then(() => navigator.serviceWorker.ready));
    sub = await reg.pushManager.getSubscription();
    await call('status');
+   // Restore only a missing subscription for the same account after prior opt-in.
+   const prior = read();
+   if (!sub && !state.enabled && Notification.permission === 'granted' &&
+       (prior === 'private' || prior === 'detailed')) {
+     details.checked = prior === 'detailed';
+     sub = await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:state.key});
+     await call('enable');
+   }
  });
  toggle.onclick = () => run(async () => {
    if (state.enabled) {
@@ -57,11 +85,14 @@
      await sub.unsubscribe(); sub = null; return;
    }
    if (await Notification.requestPermission() !== 'granted') {
-     say('Allow notifications in site settings and try again.'); return;
+     offer();
+     say('Allow notifications in site settings and try again.');
+     window.mgToast?.(note.textContent, 'info'); return;
    }
    if (sub) await sub.unsubscribe();
    sub = await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:state.key});
    await call('enable');
+   window.mgToast?.('Medicine reminders enabled on this device.', 'success');
  });
  details.onchange = () => run(async () => {
    if (!state.enabled) return;

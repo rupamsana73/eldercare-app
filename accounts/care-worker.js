@@ -1,4 +1,23 @@
-self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
+// Only cache the public voice clip. Never cache account pages or reminder data.
+const voicePath = '/static/audio/medicine.wav';
+const voiceCache = 'medigurdian-voice';
+let pendingVoice;
+function cacheVoice(refresh = false) {
+  if (!pendingVoice) pendingVoice = (async () => {
+    const cache = await caches.open(voiceCache);
+    if (!refresh && await cache.match(voicePath)) return;
+    const response = await fetch(voicePath, {cache:'reload', credentials:'omit', signal:AbortSignal.timeout(8000)});
+    if (response.status !== 200 || !response.headers.get('content-type')?.startsWith('audio/')) return;
+    await cache.put(voicePath, response);
+    const windows = await self.clients.matchAll({type:'window', includeUncontrolled:true});
+    for (const win of windows) win.postMessage({type:'voice-cached'});
+  })().catch(() => {}).finally(() => { pendingVoice = null; });
+  return pendingVoice;
+}
+self.addEventListener('install', event => event.waitUntil(Promise.all([self.skipWaiting(), cacheVoice(true)])));
+self.addEventListener('message', event => {
+  if (event.data?.type === 'cache-voice') event.waitUntil(cacheVoice());
+});
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
 
 async function preview(ticket) {
