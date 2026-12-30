@@ -1,25 +1,41 @@
-.circle-strip,.circle-strip a,.circle-choices{display:flex;align-items:center;gap:10px;min-width:0}
-.circle-strip{justify-content:space-between;flex-wrap:wrap;padding:12px 16px;margin:0 0 22px;border:1px solid #dedff6;border-radius:20px;background:linear-gradient(110deg,#fff 15%,#eeefff);box-shadow:0 5px 18px #24236708}
+.circle-strip,.circle-strip a{display:flex;align-items:center;gap:10px;min-width:0}
+.circle-strip{position:relative;z-index:8;justify-content:space-between;flex-wrap:wrap;padding:12px 16px;margin:0 0 22px;border:1px solid #dedff6;border-radius:20px;background:linear-gradient(110deg,#fff 15%,#eeefff);box-shadow:0 5px 18px #24236708}
 .circle-strip a{min-height:46px;max-width:100%;box-sizing:border-box;text-decoration:none;color:#20244b;font-size:1rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
 .circle-strip a:focus-visible{outline:3px solid #5348da;outline-offset:3px}
 .circle-strip svg{flex:none;color:#5147d3}
 .circle-hub svg{padding:10px;border-radius:14px;background:#eeecff;box-sizing:content-box}
 .circle-hub small{display:block;color:#586383;font-weight:500;font-size:.85rem;margin-top:3px}
-.circle-choices{flex-wrap:wrap;justify-content:flex-end;max-width:100%}
-.circle-strip .circle-person{border:1px solid #d9dcfa;border-radius:30px;padding:6px 13px 6px 7px;background:white;box-shadow:0 3px 8px #302e8110}
 .circle-initials{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:linear-gradient(145deg,#645cf2,#4237b1);color:white;font-size:.84rem}
 .circle-person svg{margin-left:auto}
 .circle-strip .circle-person[aria-current]{background:#e8f8f3;border-color:#92d7c6;color:#115e50}
 .circle-person[aria-current] svg{color:#08765f}
 .circle-person[aria-current] .circle-initials{background:#08765f}
-.circle-strip .circle-back{color:#443abb;padding:0 8px;justify-content:center}
-.circle-strip .circle-person:hover{border-color:#6962db;box-shadow:0 4px 12px #302e8120}
-.circle-strip .circle-hub:hover,.circle-strip .circle-back:hover{text-decoration:underline;text-underline-offset:3px}
+
+.care-switch{position:relative;max-width:100%;min-width:0}
+.care-switch summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:46px;padding:8px 15px;background:white;border:1px solid #d9dcfa;color:#4338bd;font-weight:700;border-radius:14px;cursor:pointer;box-shadow:0 3px 8px #302e8110}
+.care-switch summary::-webkit-details-marker{display:none}
+.cs-current{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:20rem}
+.care-switch[open] summary svg{transform:rotate(180deg)}
+.care-switch summary:hover,.care-switch[open] summary{border-color:#8079db}
+.care-switch summary:focus-visible,.care-switch input:focus-visible{outline:3px solid #5348da;outline-offset:2px}
+.cs-menu{position:absolute;right:0;top:calc(100% + 8px);width:min(350px,80vw);box-sizing:border-box;padding:12px;background:#fff;border:1px solid #dddff1;border-radius:18px;box-shadow:0 15px 44px #22235526;max-height:60vh;overflow:auto;overscroll-behavior:contain}
+.cs-menu a{padding:8px 10px;border-radius:12px}
+.cs-menu a:hover{background:#f2f2ff}
+.cs-menu .cs-self{color:#4338bd}
+.cs-menu a[aria-current]{background:#e8f8f3;color:#115e50}
+.cs-self[aria-current]::after{content:"✓";margin-left:auto}
+.cs-menu input{width:100%;min-width:0;box-sizing:border-box;background:#f7f8ff;border:1px solid #d8dbef;padding:10px 12px;font-size:1rem;min-height:44px;border-radius:12px;color:#20244b;margin:8px 0}
+.cs-menu [hidden]{display:none!important}
+.cs-menu p{margin:10px;color:#586383}
+.cs-results{max-height:32vh;overflow:auto;overscroll-behavior:contain;padding:5px;margin-top:4px}
 @media(max-width:600px){
- .circle-strip{padding:12px;margin-bottom:16px;gap:8px}
- .circle-choices{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
- .circle-hub span{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
- .circle-hub svg{width:20px;height:20px;padding:7px}
- .circle-strip .circle-hub{min-height:36px}
- .circle-strip .circle-person{border-radius:14px}
+ .circle-strip{padding:10px;gap:6px;margin-bottom:16px;flex-wrap:nowrap}
+ .circle-hub svg{display:none}
+ .circle-strip .circle-hub{font-size:.95rem;flex-shrink:0}
+ .circle-hub small{font-size:.78rem}
+ .care-switch{position:static}
+ .care-switch summary{gap:4px;padding:8px;font-size:.92rem}
+ .cs-current{max-width:40vw}
+ .cs-menu{width:100%;top:calc(100% + 4px)}
 }
+@media(max-width:350px){.circle-strip{flex-wrap:wrap}.care-switch{width:100%}.cs-current{max-width:80%}}
