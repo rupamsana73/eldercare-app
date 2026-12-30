@@ -1,56 +1,48 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Health assistant{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/health-chat.css' %}">{% endblock %}
 {% block content %}
-<div class="mg-card-header">
-  <div>
-    <h1 style="margin-bottom:.2rem">Health assistant</h1>
-    <p class="mg-muted mg-small" style="margin:0">General health education and help using Medigurdian.</p>
-  </div>
-  <form method="post" action="{% url 'assistant_new_conversation' %}">
-    {% csrf_token %}<button class="mg-btn mg-btn--outline mg-btn--sm" type="submit">Start a new conversation</button>
-  </form>
-</div>
-
-<div class="mg-alert mg-alert--warning" role="note">
-  
-  <div>
-    <strong>This assistant is not a doctor.</strong>
-    {{ disclaimer }} In an emergency, call 112 (India) or your local emergency number.
-  </div>
-</div>
-
-<section class="mg-card" aria-labelledby="chat-heading">
-  <h2 id="chat-heading" class="mg-sr-only">Conversation</h2>
-  <div id="chatLog" aria-live="polite" style="max-height:52vh;overflow-y:auto;padding-right:.4rem">
-    {% for message in conversation_messages %}
-      <div class="mg-alert {% if message.role == 'user' %}mg-alert--info{% else %}mg-alert--plain{% endif %}" style="margin-bottom:.7rem">
-        
-        <div>
+<div class="hc">
+  <header class="hc-top">
+    <span class="hc-star"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9Zm9-2v6m-3-3h6"/></svg></span>
+    <div><h1>Health assistant</h1><p>Health questions and help with Medigurdian</p></div>
+    <form method="post" action="{% url 'assistant_new_conversation' %}">
+      {% csrf_token %}<button type="submit"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg> New chat</button>
+    </form>
+  </header>
+  <section class="hc-panel" aria-label="Conversation">
+    <div id="chatLog" role="log" aria-label="Messages" tabindex="0">
+      {% for message in conversation_messages %}
+        <div class="hc-msg{% if message.role == 'user' %} hc-mine{% endif %}">
           <strong>{% if message.role == 'user' %}You{% else %}Assistant{% endif %}</strong>
-          <div style="white-space:pre-line">{{ message.content }}</div>
+          <div>{{ message.content }}</div>
         </div>
+      {% empty %}
+        <div id="hc-intro">
+          <h2>How can I help today?</h2>
+          <p>Choose a question to edit or write your own.</p>
+          <div class="hc-options">
+            <button type="button"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l8-8a5.65 5.65 0 0 1 8 8l-8 8a5.65 5.65 0 0 1-8-8Zm4-4 8 8"/></svg><strong>Medicine labels</strong><span>What does “after food” mean?</span></button>
+            <button type="button"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg><strong>Health records</strong><span>How do I log my blood pressure?</span></button>
+            <button type="button"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-2a6 5 0 0 0-12 0v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 4q6 3 0 7m0 4q5 1 5 6"/></svg><strong>Care circle</strong><span>How can I share my schedule?</span></button>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <form method="post" action="{% url 'assistant_ask' %}" id="askForm">
+      {% csrf_token %}
+      <input type="hidden" name="conversation_id" value="{{ conversation.pk }}">
+      <label for="question" class="mg-sr-only">Your question</label>
+      <textarea id="question" name="question" rows="2" minlength="3" maxlength="1000" required placeholder="Ask a question…"></textarea>
+      <div class="hc-send"><span id="hc-count">0 / 1000</span>
+        <button type="submit">Send <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 3 10l8 3 3 8 7-18ZM11 13 21 3"/></svg></button>
       </div>
-    {% empty %}
-      <p class="mg-muted mg-small">Ask about a medicine instruction, how to record a reading, or how sharing with family works. Try: “What does ‘after food’ mean?”</p>
-    {% endfor %}
-  </div>
-
-  <form method="post" action="{% url 'assistant_ask' %}" id="askForm" style="margin-top:1rem">
-    {% csrf_token %}
-    <input type="hidden" name="conversation_id" value="{{ conversation.pk }}">
-    <div class="mg-field">
-      <label for="question">Your question</label>
-      <textarea id="question" name="question" class="form-control" rows="3" maxlength="1000" required
-                placeholder="e.g. What does ‘after food’ mean on my medicine?"></textarea>
-    </div>
-    <div class="mg-btn-row">
-      <button class="mg-btn mg-btn--primary" type="submit">Ask</button>
-      <span class="mg-small mg-muted">Answers are educational only. Provider: {{ provider|capfirst }}.</span>
-    </div>
-  </form>
-</section>
-
-<div class="mg-card" style="margin-top:1.1rem">
+    </form>
+    <p class="hc-provider">For education only · Provider: {{ provider|capfirst }}</p>
+  </section>
+  <aside role="note"><strong>This assistant is not a doctor.</strong> {{ disclaimer }} In an emergency, call 112 (India) or your local emergency number.</aside>
+  <details><summary>What the assistant can and can’t do</summary>
   <h2 style="font-size:1.05rem">What I can help with</h2>
   <ul class="mg-small mg-muted" style="margin:0">
     <li>Explaining wording on a medicine label (“before food”, “twice daily”).</li>
@@ -63,62 +55,78 @@
     <li>Diagnose a condition or interpret your symptoms as a diagnosis.</li>
     <li>Claim that a doctor, pharmacy or emergency service has been contacted.</li>
   </ul>
+</details>
 </div>
 {% endblock %}
-
 {% block extra_js %}
 <script>
-(function () {
-  "use strict";
-  const form = document.getElementById("askForm");
-  const log = document.getElementById("chatLog");
-  if (!form) return;
-
-  function bubble(role, text) {
-    const wrapper = document.createElement("div");
-    wrapper.className = "mg-alert " + (role === "user" ? "mg-alert--info" : "mg-alert--plain");
-    wrapper.style.marginBottom = ".7rem";
-    const body = document.createElement("div");
-    const name = document.createElement("strong");
-    name.textContent = role === "user" ? "You" : "Assistant";
-    const content = document.createElement("div");
-    content.style.whiteSpace = "pre-line";
+(() => {
+  const form = document.getElementById('askForm');
+  const log = document.getElementById('chatLog');
+  const field = document.getElementById('question');
+  const send = form.querySelector('button');
+  const update = () => {
+    document.getElementById('hc-count').textContent = field.value.length + ' / 1000';
+    field.setCustomValidity(field.value && field.value.trim().length < 3 ? 'Enter at least 3 characters.' : '');
+  };
+  field.addEventListener('input', update);
+  update();
+  document.querySelectorAll('.hc-options button').forEach(button => {
+    button.addEventListener('click', () => {
+      if (field.value.trim() && !Array.from(document.querySelectorAll('.hc-options span')).some(s => s.textContent === field.value)) return field.focus();
+      field.value = button.querySelector('span').textContent;
+      update();
+      field.focus();
+    });
+  });
+  const latest = () => { log.scrollTop = log.scrollHeight; };
+  if (log.querySelector('.hc-msg')) latest();
+  function bubble(mine, text) {
+    const row = document.createElement('div');
+    row.className = mine ? 'hc-msg hc-mine' : 'hc-msg';
+    const name = document.createElement('strong');
+    name.textContent = mine ? 'You' : 'Assistant';
+    const content = document.createElement('div');
     content.textContent = text;
-    body.appendChild(name);
-    body.appendChild(content);
-    wrapper.appendChild(body);
-    log.appendChild(wrapper);
-    log.scrollTop = log.scrollHeight;
-    return wrapper;
+    row.append(name, content);
+    log.append(row);
+    return content;
   }
-
-  form.addEventListener("submit", async (event) => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
-    const textarea = document.getElementById("question");
-    const question = textarea.value.trim();
-    if (question.length < 3) return;
-
-    bubble("user", question);
-    textarea.value = "";
-    const pending = bubble("assistant", "Thinking…");
-
+    if (send.disabled || !form.reportValidity()) return;
+    const question = field.value.trim();
+    const body = new FormData(form);
+    body.set('question', question);
+    document.getElementById('hc-intro')?.remove();
+    bubble(true, question);
+    field.value = '';
+    update();
+    send.disabled = true;
+    const reply = bubble(false, 'Thinking…');
+    reply.classList.add('hc-wait');
+    latest();
     try {
-      const body = new FormData(form);
-      body.set("question", question);
-      const response = await fetch("{% url 'assistant_ask' %}", {
-        method: "POST",
-        headers: {
-          "X-CSRFToken": body.get("csrfmiddlewaretoken"),
-          "X-Requested-With": "XMLHttpRequest",
-        },
-        body: body,
+      const response = await fetch(form.action, {
+        method: 'POST', body,
+        headers: {'X-CSRFToken': body.get('csrfmiddlewaretoken'), 'X-Requested-With': 'XMLHttpRequest'}
       });
-      const data = await response.json();
-      if (!response.ok || !data.success) throw new Error(data.error || "The assistant could not answer.");
-      pending.querySelector("div div:last-child").textContent = data.answer;
-      if (data.conversation_id) form.querySelector('[name="conversation_id"]').value = data.conversation_id;
-    } catch (error) {
-      pending.querySelector("div div:last-child").textContent = error.message;
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.success || !data.answer) {
+        reply.textContent = data?.error || 'Could not get an answer. Please try again.';
+        if (!field.value) field.value = question;
+      } else {
+        reply.textContent = data.answer;
+        if (data.conversation_id) form.elements.conversation_id.value = data.conversation_id;
+      }
+    } catch {
+      reply.textContent = 'Connection interrupted. Check your connection and try again.';
+      if (!field.value) field.value = question;
+    } finally {
+      send.disabled = false;
+      reply.classList.remove('hc-wait');
+      update();
+      log.scrollTop = reply.parentElement.offsetTop;
     }
   });
 })();
