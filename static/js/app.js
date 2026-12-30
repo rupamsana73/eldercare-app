@@ -36,24 +36,41 @@
   }
 
   /* --------------------------------------------------------------- toasts */
+  const region = document.createElement("div");
+  region.id = "mg-toast-region";
+  region.setAttribute("aria-live", "polite");
+  document.body.appendChild(region);
   window.mgToast = function (message, type = "success") {
-    const region = document.getElementById("mg-toast-region") || (() => {
-      const el = document.createElement("div");
-      el.id = "mg-toast-region";
-      el.setAttribute("aria-live", "polite");
-      el.style.cssText = "position:fixed;right:1rem;bottom:1rem;z-index:60;max-width:min(92vw,420px)";
-      document.body.appendChild(el);
-      return el;
-    })();
-    const tone = { success: "success", error: "error", warning: "warning", info: "info" }[type] || "info";
     const toast = document.createElement("div");
-    toast.className = "mg-alert mg-alert--" + tone;
-    toast.style.boxShadow = "0 10px 30px rgba(21,61,53,.18)";
-    toast.innerHTML = '<div></div>';
-    toast.firstChild.textContent = message;
+    toast.className = "mg-feedback";
+    toast.dataset.tone = type;
+    const icon = document.createElement("b");
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = type === "success" ? "✓" : type === "info" ? "i" : "!";
+    const copy = document.createElement("span");
+    copy.textContent = message;
+    const close = document.createElement("button");
+    close.type = "button";
+    close.setAttribute("aria-label", "Dismiss notification");
+    close.textContent = "×";
+    toast.append(icon, copy, close);
     region.appendChild(toast);
-    setTimeout(() => toast.remove(), 7000);
+    let timer;
+    const pause = () => clearTimeout(timer);
+    const dismiss = () => { pause(); toast.remove(); };
+    const resume = () => {
+      pause();
+      if (!toast.matches(":hover, :focus-within")) timer = setTimeout(dismiss, 7000);
+    };
+    close.onclick = dismiss;
+    toast.onmouseenter = toast.onfocusin = pause;
+    toast.onmouseleave = toast.onfocusout = () => setTimeout(resume, 0);
+    timer = setTimeout(dismiss, 7000);
   };
+  document.querySelectorAll("#mg-flashes .mg-alert--success, #mg-flashes .mg-alert--info").forEach(el => {
+    window.mgToast(el.textContent.trim(), el.classList.contains("mg-alert--success") ? "success" : "info");
+    el.remove();
+  });
 
   /* ----------------------------------------------------------- dose marking */
   document.addEventListener("click", async (event) => {

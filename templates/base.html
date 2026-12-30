@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="{% static 'css/workspace.css' %}?v=2">
   <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'css/pulse.css' %}">
+  <link rel="stylesheet" href="{% static 'css/feedback.css' %}?v=1">
   {% block extra_head %}{% endblock %}
 </head>
 <body data-reload-after-dose="true" class="{% block body_class %}{% endblock %}">
@@ -68,37 +69,48 @@
   opacity:0; visibility:hidden; transition:opacity .16s,transform .16s,visibility .16s;
 }
 #care-loading.active {opacity:1; visibility:visible; transform:translate(-50%,0)}
-#care-loading svg {background:linear-gradient(135deg,#736aff,#413ac2); border-radius:15px}
-#care-loading.active path:last-child {animation:care-beat 1.25s ease-in-out infinite}
-@keyframes care-beat {from{stroke-dashoffset:1} to{stroke-dashoffset:-1}}
-@media (prefers-reduced-motion:reduce) {
-  #care-loading {transition:none}
-  #care-loading.active path:last-child {animation:none; stroke-dasharray:none}
-}
+@media (prefers-reduced-motion:reduce){#care-loading{transition:none}}
 </style>
-<div id="care-loading" role="status">
-  <svg width="40" height="40" viewBox="-2 -2 28 28" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path opacity=".35" d="M2 12h5l3-8 4 16 3-8h5"/>
-    <path d="M2 12h5l3-8 4 16 3-8h5" pathLength="1" stroke-dasharray="1 1"/>
-  </svg>
-  Loading…
+<div id="care-placeholder" hidden aria-hidden="true">
+  <div class="mg-bones">
+    <i></i><i></i><i></i>
+    <section>
+      <article><i></i><i></i><i></i><i></i></article>
+      <article><i></i><i></i><i></i></article>
+    </section>
+  </div>
 </div>
+<div id="care-loading" role="status">Loading…</div>
 <script>
 (() => {
   const badge = document.getElementById('care-loading');
+  const placeholder = document.getElementById('care-placeholder');
   let delay, timeout;
   function stop() {
     clearTimeout(delay);
     clearTimeout(timeout);
+    placeholder.hidden = true;
     badge.classList.remove('active');
   }
-  function start() {
+  function start(showLayout = true) {
     stop();
-    delay = setTimeout(() => badge.classList.add('active'), 240);
+    delay = setTimeout(() => {
+      badge.classList.add('active');
+      const main = document.getElementById('main-content');
+      if (!showLayout || !main || document.querySelector('dialog[open]')) return;
+      const box = main.getBoundingClientRect();
+      Object.assign(placeholder.style, {
+        left: Math.max(0,box.left)+'px', top: Math.max(0,box.top)+'px',
+        right: Math.max(0,innerWidth-box.right)+'px', bottom:'0'
+      });
+      placeholder.hidden = false;
+    }, 240);
     timeout = setTimeout(stop, 12000);
   }
   const launch = document.getElementById('care-launch');
-  if (!launch || launch.hidden) start();
+  if (!launch || launch.hidden) start(false);
+  placeholder.addEventListener('click', stop);
+  window.addEventListener('focusin', () => { placeholder.hidden = true; });
   window.addEventListener('load', stop, {once:true});
   window.addEventListener('pageshow', stop);
   window.addEventListener('pagehide', stop);
@@ -107,7 +119,7 @@
     window.navigation.addEventListener('navigate', e => {
       if (e.destination.url === new URL("{% url 'export_data' %}", location.origin).href || e.hashChange || e.downloadRequest != null || e.destination.sameDocument ||
           new URL(e.destination.url).origin !== location.origin) return;
-      start();
+      start(!e.formData);
       e.signal.addEventListener('abort', stop, {once:true});
     });
     window.navigation.addEventListener('navigateerror', stop);
@@ -120,7 +132,7 @@
       start();
     });
     window.addEventListener('submit', e => {
-      if (!e.defaultPrevented && !e.target.target && e.target.method !== 'dialog') start();
+      if (!e.defaultPrevented && !e.target.target && e.target.method !== 'dialog') start(false);
     });
   }
 })();
@@ -174,7 +186,7 @@
 
   <main id="main-content" data-page="{{ request.resolver_match.url_name }}" class="mg-main {% block main_class %}{% endblock %}">
     {% if messages %}
-      <div aria-live="polite">
+      <div id="mg-flashes" aria-live="polite">
         {% for message in messages %}
           <div class="mg-alert mg-alert--{% if message.tags == 'error' %}error{% elif message.tags == 'warning' %}warning{% elif message.tags == 'success' %}success{% else %}info{% endif %}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">
             
@@ -220,7 +232,7 @@
 </div>
 
 <script src="{% static 'vendor/bootstrap.bundle.min.js' %}" defer></script>
-<script src="{% static 'js/app.js' %}?v=4" defer></script>
+<script src="{% static 'js/app.js' %}?v=5" defer></script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

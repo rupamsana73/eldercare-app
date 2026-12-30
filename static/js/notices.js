@@ -37,6 +37,7 @@
           action.setAttribute('aria-label', 'Taken · ' + item.dose.name + ' at ' + item.dose.time);
           action.onclick = async () => {
             action.disabled = true;
+            action.setAttribute('aria-busy','true');
             const body = new FormData(form);
             body.set('version',item.dose.version);
             try {
@@ -48,6 +49,7 @@
               location.reload();
             } catch {
               action.disabled = false;
+              action.removeAttribute('aria-busy');
               action.textContent = 'Retry';
               count.textContent = 'Check your schedule before retrying.';
             }
@@ -64,7 +66,11 @@
   }
   function openPanel() {
     if (!dialog.open) dialog.showModal();
-    list.textContent = 'Checking alerts…';
+    const loading = document.createElement('div');
+    loading.className = 'mg-checking';
+    loading.setAttribute('role', 'status');
+    loading.textContent = 'Checking alerts…';
+    list.replaceChildren(loading);
     refresh();
   }
   bell.onclick = openPanel;
