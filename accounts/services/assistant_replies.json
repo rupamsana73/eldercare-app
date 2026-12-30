@@ -102,6 +102,517 @@
     "bl": "Ami rog ba dose thik kore dite pari na. Ki korbe seta doctor ba pharmacist ke jiggesh koro.",
     "en": "I can’t diagnose or recommend medication changes. Ask your doctor or pharmacist about your specific situation."
   },
+  "invite_missing": {
+    "match": [
+      "invite aseni",
+      "invite paini",
+      "email asche na",
+      "mail aseni",
+      "invite not received",
+      "no invitation",
+      "didn't get invite",
+      "did not get the invite",
+      "invite আসেনি",
+      "ইমেল আসছে না",
+      "মেল পাইনি",
+      "আমন্ত্রণ পাইনি",
+      "ইনভাইট আসেনি",
+      "invitation paini",
+      "invitation aseni",
+      "invite asche na"
+    ],
+    "bn": "Spam দেখো। যিনি পাঠিয়েছেন তাঁকে Care circle → Pending invitations থেকে ইমেল মিলিয়ে Copy link দিয়ে ব্যক্তিগতভাবে পাঠাতে বলো।",
+    "bl": "Spam dekho. Sender ke Care circle → Pending invitations e email miliye Copy link diye privately pathate bolo.",
+    "en": "Check spam. Ask the sender to verify your email under Care circle → Pending invitations and send you the copied link privately."
+  },
+  "revoke": {
+    "match": [
+      "revoke",
+      "remove access",
+      "stop sharing",
+      "sharing bondho",
+      "access bondho",
+      "access remove",
+      "শেয়ার বন্ধ",
+      "অ্যাক্সেস বন্ধ",
+      "অনুমতি বাতিল"
+    ],
+    "bn": "Care circle → Who has access থেকে নাম মিলিয়ে Revoke access চাপো।",
+    "bl": "Care circle → Who has access e naam miliye Revoke access chapo.",
+    "en": "Find the person under Care circle → Who has access. Verify their name and choose Revoke access."
+  },
+  "permissions": {
+    "match": [
+      "permissions",
+      "who can see",
+      "who has access",
+      "ke dekhte",
+      "ke dekhbe",
+      "কে দেখতে",
+      "কে দেখছে",
+      "অনুমতি",
+      "পারমিশন"
+    ],
+    "bn": "Care circle → Who has access খুলে প্রতিজনের অনুমতি দেখো। দরকারি অপশন টিক দিয়ে Save permissions চাপো।",
+    "bl": "Care circle → Who has access e permission dekho. Dorkari option tick kore Save permissions chapo.",
+    "en": "Check each person under Care circle → Who has access. Select what they can see and choose Save permissions."
+  },
+  "cancel_invite": {
+    "match": [
+      "cancel invite",
+      "cancel invitation",
+      "invite cancel",
+      "pending invitations",
+      "আমন্ত্রণ বাতিল",
+      "ইনভাইট বাতিল"
+    ],
+    "bn": "Care circle → Pending invitations থেকে ইমেল মিলিয়ে Cancel invite চাপো।",
+    "bl": "Care circle → Pending invitations e email miliye Cancel invite chapo.",
+    "en": "Open Care circle → Pending invitations, check the email and choose Cancel invite."
+  },
+  "switch": {
+    "match": [
+      "switch profile",
+      "shared profile",
+      "profile switch",
+      "প্রোফাইল বদল",
+      "অন্যের প্রোফাইল",
+      "প্রোফাইল সুইচ"
+    ],
+    "bn": "অন্য কেউ তথ্য শেয়ার করলে উপরের Switch profile থেকে তাঁর নাম বেছে নাও। এই চ্যাটে শুধু নিজের ডোজ দেখা যায়।",
+    "bl": "Keu share korle Switch profile theke tar naam beche nao. Chat e shudhu nijer dose dekhabe.",
+    "en": "If someone shared access, choose their name under Switch profile. Chat only shows your own doses."
+  },
+  "priority": {
+    "match": [
+      "make first",
+      "first contact",
+      "priority contact",
+      "প্রথম নম্বর",
+      "আগে কল",
+      "prothom number"
+    ],
+    "bn": "Emergency → Priority contacts থেকে সঠিক ব্যক্তির পাশে Make first চাপো।",
+    "bl": "Emergency → Priority contacts e naam dekhe Make first chapo.",
+    "en": "Open Emergency → Priority contacts and choose Make first beside the right person."
+  },
+  "contact": {
+    "match": [
+      "emergency contact",
+      "emergency contacts",
+      "add contact",
+      "contact add",
+      "save contact",
+      "জরুরি যোগাযোগ",
+      "জরুরি নম্বর সেভ",
+      "কন্টাক্ট",
+      "নম্বর যোগ"
+    ],
+    "bn": "Emergency → Add contact এ নাম ও ফোন নম্বর লিখে Save contact চাপো। Priority contacts-এ নম্বর মিলিয়ে নাও।",
+    "bl": "Emergency → Add contact e naam ar phone number diye Save contact chapo. Priority contacts e number miliye nao.",
+    "en": "Open Emergency → Add contact. Enter the name and phone number, choose Save contact, then check the number under Priority contacts."
+  },
+  "documents": {
+    "match": [
+      "documents",
+      "document",
+      "upload report",
+      "my reports",
+      "report upload",
+      "report kothay",
+      "রিপোর্ট",
+      "ডকুমেন্ট"
+    ],
+    "bn": "Health → Documents খুলে ফাইল বেছে Upload চাপো। আগে সঠিক রিপোর্ট নির্বাচন করেছ কি না দেখে নাও।",
+    "bl": "Health → Documents e thik file ta beche Upload chapo.",
+    "en": "Open Health → Documents, verify that you selected the right file and choose Upload."
+  },
+  "trends": {
+    "match": [
+      "trends",
+      "trend",
+      "graph",
+      "chart",
+      "previous readings",
+      "reading history",
+      "গ্রাফ",
+      "চার্ট",
+      "আগের রিডিং",
+      "পুরনো রিডিং"
+    ],
+    "bn": "Health → Readings থেকে একটি কার্ড চাপলে Trends দেখাবে। আগের মানগুলো Recent readings-এ আছে।",
+    "bl": "Health → Readings e card chaple Trends dekhabe. Ager value Recent readings e pabe.",
+    "en": "Select a measurement card in Health → Readings to see Trends. Look under Recent readings for past values."
+  },
+  "background": {
+    "match": [
+      "medical background",
+      "medical history",
+      "allergies",
+      "allergy",
+      "blood group",
+      "অ্যালার্জি",
+      "মেডিকেল হিস্ট্রি",
+      "রক্তের গ্রুপ"
+    ],
+    "bn": "Health → Background-এ তথ্য দেখে সংশোধন করো। Save background চাপতে ভুলো না।",
+    "bl": "Health → Background e details check kore Save background chapo.",
+    "en": "Review your medical details in Health → Background and choose Save background after editing."
+  },
+  "unread": {
+    "match": [
+      "unread",
+      "mark read",
+      "mark all",
+      "red dot",
+      "লাল দাগ",
+      "নোটিফিকেশন পড়া",
+      "সব পড়া"
+    ],
+    "bn": "Alerts খুলে একটির জন্য Mark read বা সবগুলোর জন্য Mark all as read চাপো। এতে ডোজ Taken হয় না।",
+    "bl": "Alerts e Mark read ba Mark all as read chapo. Ete dose Taken hoy na.",
+    "en": "Open Alerts and choose Mark read or Mark all as read. Reading a notification does not mark a dose taken."
+  },
+  "voice": {
+    "match": [
+      "vibration",
+      "vibrate",
+      "sound",
+      "voice",
+      "silent",
+      "ভাইব্রেশন",
+      "সাউন্ড",
+      "ভয়েস",
+      "আওয়াজ",
+      "শব্দ",
+      "sound nei",
+      "vibration hocche na"
+    ],
+    "bn": "Dashboard → Device reminders-এ Play voice + vibration দিয়ে পরীক্ষা করো। ফোনের নোটিফিকেশন সাউন্ডও দেখো। অ্যাপ বন্ধ থাকলে ভয়েস নাও বাজতে পারে।",
+    "bl": "Dashboard → Device reminders e Play voice + vibration test koro. Phone er notification sound dekho. App bondho thakle voice nao bajte pare.",
+    "en": "Try Play voice + vibration in Dashboard → Device reminders. Check your phone’s notification sound. Voice playback may be unavailable when the app is closed."
+  },
+  "push_fix": {
+    "match": [
+      "not getting notifications",
+      "no notification",
+      "notifications not working",
+      "notification asche na",
+      "notification dhukche na",
+      "reminder asche na",
+      "alert asche na",
+      "নোটিফিকেশন আসছে না",
+      "রিমাইন্ডার আসছে না"
+    ],
+    "bn": "যে ফোনে অ্যালার্ট চাও সেখানে লগইন করে Dashboard → Device reminders দেখো। Enable alerts দেখালে চাপো, তারপর ব্রাউজারে Allow দাও। Reminders-এ সময় আর সুইচ মিলিয়ে নাও।",
+    "bl": "Je phone e alert chao sekhane Dashboard → Device reminders dekho. Enable alerts dekhale chapo, tarpor browser e Allow dao. Reminders e time ar switch check koro.",
+    "en": "On the phone that should receive alerts, check Dashboard → Device reminders. Select Enable alerts if shown. Allow notifications in that browser and verify the time and switch in Reminders."
+  },
+  "privacy": {
+    "match": [
+      "privacy",
+      "private",
+      "chat history",
+      "chat saved",
+      "গোপনীয়তা",
+      "চ্যাট সেভ",
+      "চ্যাট হিস্ট্রি"
+    ],
+    "bn": "প্রশ্ন ও উত্তর অ্যাকাউন্টে সেভ হয়। এই Assistant বাইরের AI-তে চ্যাট পাঠায় না। পাসওয়ার্ড বা OTP লিখো না।",
+    "bl": "Chat account e save hoy. Bairer AI te pathano hoy na. Password ba OTP likho na.",
+    "en": "Questions and replies are saved to your account. This assistant does not send chats to an external AI. Keep passwords and verification codes out of chat."
+  },
+  "export": {
+    "match": [
+      "download my data",
+      "export",
+      "data download",
+      "ডেটা ডাউনলোড",
+      "ডাটা ডাউনলোড"
+    ],
+    "bn": "Profile থেকে Download my data বেছে নাও। ফাইলটি ব্যক্তিগত ডিভাইসে রাখো।",
+    "bl": "Profile → Download my data chapo. File ta personal device e rakho.",
+    "en": "Choose Download my data in Profile. Store the file on a private device."
+  },
+  "photo": {
+    "match": [
+      "photo",
+      "picture",
+      "avatar",
+      "dp",
+      "chobi",
+      "ছবি",
+      "ফটো"
+    ],
+    "bn": "Profile → Edit profile থেকে ছবি বেছে আপলোড করো। তারপর Dashboard রিফ্রেশ করে দেখো।",
+    "bl": "Profile → Edit profile e chobi upload koro. Tarpor Dashboard refresh kore dekho.",
+    "en": "Choose a photo in Profile → Edit profile and upload it. Refresh Dashboard to check the result."
+  },
+  "logout": {
+    "match": [
+      "log out",
+      "logout",
+      "sign out",
+      "লগআউট",
+      "লগ আউট"
+    ],
+    "bn": "মোবাইলে Menu খুলে Sign out বেছে নাও। ডেস্কটপে বাঁ দিকের মেনু দেখো।",
+    "bl": "Mobile e Menu → Sign out. Desktop e bam diker menu dekho.",
+    "en": "On mobile open Menu and choose Sign out. On desktop look in the left sidebar."
+  },
+  "new_chat": {
+    "match": [
+      "new chat",
+      "new conversation",
+      "notun chat",
+      "নতুন চ্যাট"
+    ],
+    "bn": "উপরের New chat চাপলে আলাদা কথোপকথন শুরু হবে। পুরোনো চ্যাট মুছে যাবে না।",
+    "bl": "Upore New chat chaple alada chat shuru hobe. Ager chat delete hobe na.",
+    "en": "Choose New chat at the top to start a separate conversation. This does not delete earlier chats."
+  },
+  "undo": {
+    "match": [
+      "undo",
+      "wrongly marked",
+      "by mistake",
+      "accidentally marked",
+      "bhul kore",
+      "vul kore",
+      "ভুল করে",
+      "ভুল করে নিয়েছি",
+      "ফিরিয়ে",
+      "ভুলে taken",
+      "wrong dose marked"
+    ],
+    "bn": "ভুল ডোজে Taken চাপলে Dashboard-এ নাম আর সময় মিলিয়ে Undo চাপো। তারপর স্ট্যাটাস দেখে নাও।",
+    "bl": "Bhul dose e Taken chaple Dashboard e naam ar time miliye Undo chapo. Tarpor status dekho.",
+    "en": "If you marked the wrong dose taken, check its name and time on Dashboard, tap Undo and verify the status."
+  },
+  "edit": {
+    "match": [
+      "edit medicine",
+      "edit a medicine",
+      "medicine edit",
+      "change time",
+      "change reminder time",
+      "time change",
+      "somoy bodlabo",
+      "সময় বদল",
+      "সময় পরিবর্তন",
+      "টাইম চেঞ্জ",
+      "ওষুধ এডিট"
+    ],
+    "bn": "Medicines থেকে সঠিক ওষুধের Edit চাপো। ঘড়িতে সময় ঠিক করে সেভ করো। Reminders-এ নতুন সময় মিলিয়ে নাও।",
+    "bl": "Medicines e Edit chapo. Clock e time set kore save koro. Reminders e notun time dekho.",
+    "en": "Choose Edit beside the medicine in Medicines. Set the clock, save and verify the updated time in Reminders."
+  },
+  "clock": {
+    "match": [
+      "am pm",
+      "am or pm",
+      "12 pm",
+      "12 am",
+      "clock",
+      "ঘড়ি",
+      "সকাল না রাত",
+      "দুপুর বারোটা"
+    ],
+    "bn": "ঘড়িতে রাত ১২টা হলো 12 AM আর দুপুর ১২টা হলো 12 PM। সেভের আগে AM/PM মিলিয়ে নাও।",
+    "bl": "Raat 12 ta holo 12 AM, dupur 12 ta holo 12 PM. Save korar age AM/PM dekho.",
+    "en": "12 AM is midnight and 12 PM is noon. Check AM or PM on the clock before saving."
+  },
+  "history": {
+    "match": [
+      "dose history",
+      "medicine history",
+      "past doses",
+      "আগের ডোজ",
+      "ইতিহাস",
+      "হিস্ট্রি",
+      "ager dose"
+    ],
+    "bn": "Medicines খুলে ওষুধটির History চাপো। Dose history-তে আগের সময় আর স্ট্যাটাস পাবে।",
+    "bl": "Medicines e oi medicine er History chapo. Dose history te ager time ar status pabe.",
+    "en": "In Medicines, select History for the medicine. Dose history shows earlier scheduled times and statuses."
+  },
+  "pause": {
+    "match": [
+      "pause reminder",
+      "pause medicine",
+      "resume",
+      "paused",
+      "আবার চালু",
+      "সাময়িক বন্ধ",
+      "পজ"
+    ],
+    "bn": "Medicines-এ Pause করলে নতুন রিমাইন্ডার থামে। আবার চালাতে Resume চাপো। এটা চিকিৎসা বদলানোর নির্দেশ নয়।",
+    "bl": "Medicines e Pause korle notun reminder thame. Resume e abar chalu hoy. Eta treatment bodlanor instruction noy.",
+    "en": "Pause in Medicines stops new reminders. Resume restarts them. These controls manage the app schedule only."
+  },
+  "complete": {
+    "match": [
+      "completed",
+      "complete medicine",
+      "mark complete",
+      "কোর্স শেষ",
+      "কমপ্লিট",
+      "course sesh"
+    ],
+    "bn": "শেষ হওয়া কোর্স খুঁজতে Medicines → Completed দেখো। আগের রেকর্ড দেখতে History চাপো।",
+    "bl": "Sesh howa course er jonno Medicines → Completed dekho. Ager record History te pabe.",
+    "en": "Find finished courses under Medicines → Completed. Select History for past records."
+  },
+  "filter": {
+    "match": [
+      "search medicine",
+      "find medicine",
+      "find a medicine",
+      "search for a medicine",
+      "filter",
+      "খুঁজে পাচ্ছি না",
+      "ওষুধ খুঁজ",
+      "khuje pacchi na"
+    ],
+    "bn": "Medicines → All বেছে নামের কিছু অংশ লেখো। ফল না এলে Clear filters দিয়ে বানান মিলিয়ে দেখো।",
+    "bl": "Medicines → All e naam er kichuta lekho. Na pele Clear filters diye spelling dekho.",
+    "en": "Select All in Medicines and enter part of the name. If there are no results, clear filters and check the spelling."
+  },
+  "meaning": {
+    "match": [
+      "what does pending mean",
+      "what does missed mean",
+      "what does skipped mean",
+      "pending mane",
+      "missed mane",
+      "taken mane",
+      "skipped mane",
+      "pending মানে",
+      "মিসড মানে",
+      "স্কিপ মানে",
+      "পেন্ডিং মানে",
+      "dose status"
+    ],
+    "bn": "Pending মানে এখনও নিশ্চিত করা হয়নি। Taken নেওয়া হিসেবে সেভ হয়েছে। Skipped ইচ্ছাকৃতভাবে বাদ দেওয়া। Missed নির্দিষ্ট সময় পেরিয়ে নিশ্চিত করা হয়নি।",
+    "bl": "Pending mane confirm hoyni. Taken mane neowa record hoyeche. Skipped mane bad deowa hoyeche. Missed mane time periyeo confirm hoyni.",
+    "en": "Pending is unconfirmed. Taken is recorded as taken. Skipped was deliberately skipped. Missed is unconfirmed after the allowed time window."
+  },
+  "progress": {
+    "match": [
+      "progress",
+      "adherence",
+      "streak",
+      "weekly report",
+      "প্রগ্রেস",
+      "স্ট্রিক",
+      "সপ্তাহের হিসাব"
+    ],
+    "bn": "Dashboard-এর Daily progress আজকের হিসাব দেখায়। সপ্তাহের জন্য Weekly adherence আর ধারাবাহিকতার জন্য Streak দেখো।",
+    "bl": "Dashboard e Daily progress ajker hisab. Weekly adherence ar Streak e ager hisab dekho.",
+    "en": "Daily progress on Dashboard covers today. Scroll to Weekly adherence and Streak for longer-term activity."
+  },
+  "language": {
+    "match": [
+      "language",
+      "বাংলা পারো",
+      "বাংলায় বল",
+      "বাংলায় কথা",
+      "bangla paro",
+      "banglay bolo",
+      "bangla bol",
+      "banglish paro",
+      "speak bengali"
+    ],
+    "bn": "হ্যাঁ, বাংলা, Banglish বা English-এ লিখতে পারো। যেমন “আজ কত ডোজ বাকি?”",
+    "bl": "Haan, Bangla, Banglish ar English bujhi. Likhe dekho “Aj koto dose baki?”",
+    "en": "I understand বাংলা, Banglish and English. Try “Aj koto dose baki?”"
+  },
+  "creator": {
+    "match": [
+      "who made you",
+      "who created you",
+      "ke baniyeche",
+      "ke baniyechhe",
+      "কে বানিয়েছে",
+      "কে তৈরি করেছে",
+      "are you ai",
+      "are you a bot"
+    ],
+    "bn": "আমি Medigurdian-এর নিজস্ব সহকারী। লেখা নিয়ম আর তোমার সময়সূচি থেকে উত্তর দিই।",
+    "bl": "Ami Medigurdian er nijer assistant. Lekha niyom ar tomar schedule theke uttor di.",
+    "en": "I’m Medigurdian’s built-in assistant. I use written rules and your own schedule to answer."
+  },
+  "morning_hi": {
+    "match": [
+      "good morning",
+      "সুপ্রভাত",
+      "শুভ সকাল",
+      "suprabhat"
+    ],
+    "bn": "শুভ সকাল! দিনটা ভালো কাটুক। আজকের তালিকার জন্য “আজকের ওষুধ” লিখো।",
+    "bl": "Suprabhat! Din ta bhalo katuk. Ajker list dekhte “ajker osud” lekho.",
+    "en": "Good morning! Hope your day goes well. Try “today’s schedule” for your list."
+  },
+  "evening_hi": {
+    "match": [
+      "good evening",
+      "শুভ সন্ধ্যা",
+      "shubho sondha"
+    ],
+    "bn": "শুভ সন্ধ্যা! সন্ধ্যার তালিকা দেখতে “সন্ধ্যার ওষুধ” লিখো।",
+    "bl": "Shubho sondha! “Sondhar osud” likhle list dekhabo.",
+    "en": "Good evening! Try “evening medicines” to see your list."
+  },
+  "doing": {
+    "match": [
+      "what are you doing",
+      "ki korchis",
+      "ki korcho",
+      "ki koris",
+      "কি করছিস",
+      "কী করছো",
+      "কি করছ",
+      "কি করো",
+      "কি করছো",
+      "কী করছিস",
+      "ki korchish"
+    ],
+    "bn": "তোমার প্রশ্নের অপেক্ষায় আছি! সময়সূচি দেখাব, নাকি অ্যাপ নিয়ে সাহায্য করব?",
+    "bl": "Tomar proshner opekkhay achi! Schedule dekhabo naki app niye help korbo?",
+    "en": "I’m here to help! Would you like your schedule or a quick app tip?"
+  },
+  "sorry": {
+    "match": [
+      "wrong answer",
+      "not helpful",
+      "didn't understand",
+      "bujhini",
+      "bujhlam na",
+      "বুঝিনি",
+      "বুঝলাম না",
+      "ভুল উত্তর"
+    ],
+    "bn": "দুঃখিত, আরেকভাবে বলি। শুধু “বাকি”, “সময়সূচি” বা “নোটিফিকেশন” লিখে দেখো। একবারে একটা বিষয় বুঝতে পারি।",
+    "bl": "Sorry! Shudhu “baki”, “schedule” ba “notification” likhe dekho. Ekbare ekta topic bujhi.",
+    "en": "Sorry I missed that. Try one topic at a time, like “pending”, “schedule” or “notifications”."
+  },
+  "beyond": {
+    "match": [
+      "tomorrow",
+      "yesterday",
+      "আগামীকাল",
+      "গতকাল",
+      "কালকের",
+      "কাল",
+      "kal",
+      "kalker",
+      "agamikal",
+      "gotokal"
+    ],
+    "bn": "চ্যাটে শুধু আজকের ডোজ দেখাতে পারি। আগের ডোজের জন্য Medicines → History আর নির্ধারিত সময়ের জন্য Medicines দেখো।",
+    "bl": "Chat e shudhu ajker dose dekhate pari. Ager dose Medicines → History te ar schedule Medicines e pabe.",
+    "en": "Chat only shows today’s doses. See Medicines → History for past doses and Medicines for scheduled times."
+  },
   "add": {
     "match": [
       "add medicine",
@@ -207,7 +718,14 @@
       "সুগার",
       "ওজন",
       "রিডিং",
-      "pressure"
+      "pressure",
+      "oxygen",
+      "pulse",
+      "temperature",
+      "spo2",
+      "হার্ট রেট",
+      "অক্সিজেন",
+      "তাপমাত্রা"
     ],
     "bn": "Health → Add a reading খুলে কী মেপেছ বেছে নাও। মান, একক আর সময় মিলিয়ে সেভ করো।",
     "bl": "Health → Add a reading e giye ki mepecho beche nao. Value, unit ar time miliye save koro.",
@@ -275,7 +793,13 @@
       "বাকি",
       "বাকী",
       "baki",
-      "baaki"
+      "baaki",
+      "বাকী আছে",
+      "পেন্ডিং",
+      "বাকিটা",
+      "বাকিগুলো",
+      "baki ache",
+      "due today"
     ],
     "bn": "আজ বাকি",
     "bl": "Aj baki",
@@ -374,7 +898,19 @@
       "oushodh",
       "osod",
       "ousudher",
-      "osudh gulo"
+      "osudh gulo",
+      "মেডিসিনের",
+      "টাইম টেবিল",
+      "রুটিন",
+      "রিমাইন্ডারগুলো",
+      "routine",
+      "timetable",
+      "medication list",
+      "medicine er time",
+      "ঔষধগুলো",
+      "oshodh",
+      "oshudi",
+      "medicin"
     ],
     "bn": "আজকের সময়সূচি",
     "bl": "Ajker schedule",
@@ -389,7 +925,12 @@
       "bhalo achhi",
       "i am fine",
       "i m fine",
-      "doing well"
+      "doing well",
+      "valo asi",
+      "bhalo asi",
+      "i am good",
+      "i m good",
+      "ভালোই আছি"
     ],
     "bn": "শুনে ভালো লাগল! আজকের সময়সূচি দেখতে চাও? “আজকের ওষুধ” লিখে দেখো।",
     "bl": "Shune bhalo laglo! Schedule dekhte “ajker osud” lekho.",
@@ -421,7 +962,16 @@
       "kemon aschis",
       "kemon acho",
       "কেমন আছস",
-      "কেমন"
+      "কেমন",
+      "kmn achis",
+      "ki obostha",
+      "কি অবস্থা",
+      "কী অবস্থা",
+      "kemon achish",
+      "ki khobor bol",
+      "whats up",
+      "what s up",
+      "how have you been"
     ],
     "bn": "ভালো আছি! তুমি কেমন আছো? এই অ্যাপে তোমাকে কীভাবে সাহায্য করতে পারি?",
     "bl": "Bhalo achi! Tumi kemon acho? Ei app e tomake ki bhabe help korte pari?",
@@ -435,7 +985,13 @@
       "dhonnobad",
       "dhanyabad",
       "thank u",
-      "thx"
+      "thx",
+      "thankyou",
+      "thank u so much",
+      "ধন্যবাদ ভাই",
+      "ধন্যবাদ রে",
+      "onek dhonnobad",
+      "ধন্যবাদ তোমাকে"
     ],
     "bn": "স্বাগতম! আর কিছু জানতে চাও?",
     "bl": "Swagatom! Ar kichu jante chao?",
@@ -449,7 +1005,11 @@
       "শুভরাত্রি",
       "বিদায়",
       "tata",
-      "bhalo theko"
+      "bhalo theko",
+      "শুভ রাত্রি",
+      "shubho ratri",
+      "goodnight",
+      "gn"
     ],
     "bn": "ভালো থেকো! আবার কথা হবে।",
     "bl": "Bhalo theko! Abar kotha hobe.",
@@ -490,7 +1050,18 @@
       "হাইরে",
       "assalamu alaikum",
       "hola",
-      "salam"
+      "salam",
+      "hiii",
+      "hlw",
+      "heyy",
+      "হাই ভাই",
+      "হ্যালো ভাই",
+      "হাই রে",
+      "হেল্লো",
+      "কিরে",
+      "kire",
+      "oi",
+      "হাই বন্ধু"
     ],
     "bn": "হ্যালো! আজ কীভাবে সাহায্য করব? “কত ডোজ বাকি?” লিখে দেখতে পারো।",
     "bl": "Hello! Aj ki bhabe help korbo? “Koto dose baki?” likhe dekho.",
@@ -502,10 +1073,101 @@
       "সাহায্য",
       "সাহায্য করো",
       "ki korte paro",
-      "what can you do"
+      "what can you do",
+      "ki korte parish",
+      "কি করতে পারো",
+      "কী করতে পারো",
+      "কি কি পারো",
+      "সাহায্য চাই",
+      "features",
+      "commands"
     ],
     "bn": "আজকের ওষুধ, বাকি ডোজ বা অ্যাপ নিয়ে প্রশ্ন করো। যেমন “পরের ওষুধ কখন?” বা “পরিবারকে কীভাবে যোগ করব?”",
     "bl": "Ajker osud, baki dose ba app niye jiggesh koro. Jemon “Porer osud kokhon?” ba “Family ke invite korbo ki bhabe?”",
     "en": "Ask about your schedule or the app. Try “What’s my next dose?” or “How do I invite family?”"
+  },
+  "early": {
+    "match": [
+      "early morning",
+      "midnight",
+      "ভোরে",
+      "ভোরের",
+      "ভোর",
+      "bhore",
+      "bhor"
+    ],
+    "bn": "আজ রাত ১২টা থেকে ভোর ৫টার আগে",
+    "bl": "Aj raat 12ta theke bhor 5tar age",
+    "en": "Today · midnight to before 5 AM"
+  },
+  "morning": {
+    "match": [
+      "morning",
+      "সকাল",
+      "সকালের",
+      "সকালে",
+      "sokal",
+      "sokaler",
+      "sokale",
+      "shokal",
+      "shokale"
+    ],
+    "bn": "আজ সকাল ৫টা থেকে দুপুর ১২টার আগে",
+    "bl": "Aj sokal 5ta theke dupur 12tar age",
+    "en": "Today · 5 AM to before noon"
+  },
+  "afternoon": {
+    "match": [
+      "afternoon",
+      "noon",
+      "দুপুর",
+      "দুপুরের",
+      "দুপুরে",
+      "dupur",
+      "dupure",
+      "dupurer"
+    ],
+    "bn": "আজ দুপুর ১২টা থেকে বিকেল ৫টার আগে",
+    "bl": "Aj dupur 12ta theke bikel 5tar age",
+    "en": "Today · noon to before 5 PM"
+  },
+  "evening": {
+    "match": [
+      "evening",
+      "সন্ধ্যা",
+      "সন্ধ্যায়",
+      "সন্ধ্যার",
+      "বিকেলে",
+      "বিকেলের",
+      "sondha",
+      "sondhar",
+      "sondhay",
+      "bikel",
+      "bikele"
+    ],
+    "bn": "আজ বিকেল ৫টা থেকে রাত ৮টার আগে",
+    "bl": "Aj bikel 5ta theke raat 8tar age",
+    "en": "Today · 5 PM to before 8 PM"
+  },
+  "night": {
+    "match": [
+      "night",
+      "tonight",
+      "রাত",
+      "রাতে",
+      "রাতের",
+      "raat",
+      "raate",
+      "raater",
+      "rater",
+      "rate ki",
+      "rate kon",
+      "rate koto",
+      "rate osud",
+      "rate medicine"
+    ],
+    "bn": "আজ রাত ৮টা থেকে মধ্যরাতের আগে",
+    "bl": "Aj raat 8ta theke modhyorater age",
+    "en": "Today · 8 PM to before midnight"
   }
 }

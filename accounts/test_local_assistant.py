@@ -49,3 +49,36 @@ class LocalAssistantTests(TestCase):
         fetch.reset_mock()
         self.assertIn("sign in", ai.answer("my schedule")[0])
         fetch.assert_not_called()
+
+    def test_more_topics(self):
+        cases = [
+            ("I missed a dose", "doctor"), ("good night", "Take care"),
+            ("ki korchis", "opekkhay"), ("শুভ সকাল", "দিনটা"),
+            ("invite aseni", "pathate"), ("কে দেখতে পারে", "অনুমতি"),
+            ("cancel invite", "Cancel invite"), ("family permissions", "Save permissions"),
+            ("Who has access?", "Save permissions"), ("time change korbo", "Clock"),
+            ("ভুল করে Taken করেছি", "Undo"), ("add emergency contact", "Save contact"),
+            ("how to switch profile", "Switch profile"), ("photo upload korbo", "chobi"),
+            ("notification asche na", "Je phone"), ("report upload korbo", "beche"),
+            ("আমার গ্রাফ", "Trends"), ("download my data", "private device"),
+            ("my heart rate", "Choose the measurement"), ("tomorrow schedule", "only shows"),
+            ("কালকের ডোজ", "শুধু আজকের"), ("সাউন্ড নেই", "vibration"),
+            ("pending mane ki", "confirm hoyni"), ("chat history", "external AI"),
+            ("change time chest pain", "112"), ("new chat", "separate"),
+        ]
+        for q, expected in cases:
+            with self.subTest(question=q):
+                self.assertIn(expected, ai.answer(q)[0])
+
+    @patch.object(ai.doses, "todays_doses")
+    def test_day_parts(self, fetch):
+        owner = SimpleNamespace(is_authenticated=True)
+        fetch.return_value = [SimpleNamespace(scheduled_time=time(h), medicine=SimpleNamespace(name=f"item{h}."),
+                                             status="Taken" if h == 21 else "Pending") for h in range(24)]
+        for q, hours in [("ভোরের ওষুধ", range(5)), ("morning medicines", range(5,12)),
+                         ("dupur er osud", range(12,17)), ("সন্ধ্যায়", range(17,20)),
+                         ("tonight", range(20,24)), ("আজ রাতে কী বাকি?", [20,22,23]),
+                         ("raate koto dose baki", [20,22,23]), ("taken tonight", [21])]:
+            with self.subTest(question=q):
+                result = ai.answer(q, user=owner)[0]
+                self.assertEqual([h for h in range(24) if f"item{h}." in result], list(hours))
