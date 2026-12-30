@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 @require_GET
 def care_circle(request):
     """Owner view: who has access, what they can see, pending invitations."""
-    links = list(care_service.link_queryset_for(request.user))
+    links = list(care_service.link_queryset_for(request.user).filter(status=CareLink.Status.ACCEPTED))
     invitations = list(care_service.pending_invitations(request.user))
     return render(
         request,
@@ -161,11 +161,13 @@ def cancel_invitation(request, invitation_id):
 @require_GET
 def care_hub(request):
     """Helper view: the people whose data the signed-in user can see."""
-    owners = care_service.shared_owners_for(request.user)
+    shared_links = CareLink.objects.filter(
+        member=request.user, status=CareLink.Status.ACCEPTED
+    ).select_related("owner")
     return render(
         request,
         "care/care_hub.html",
-        {"owners": owners, "page_title": "People I care for"},
+        {"shared_links": shared_links, "page_title": "People I care for"},
     )
 
 

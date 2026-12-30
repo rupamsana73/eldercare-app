@@ -1,33 +1,39 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}People I care for{% endblock %}
+{% block owner_switcher %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/care-space.css' %}">{% endblock %}
 {% block content %}
-<div class="mg-card-header">
-  <div>
-    <h1 style="margin-bottom:.2rem">People I care for</h1>
-    <p class="mg-muted mg-small" style="margin:0">Open a read-only dashboard for anyone who shared access with you.</p>
+<div class="cc-space">
+  <div class="cc-heading">
+    <div><h1>Care circle</h1><p>Open the information each person has shared with you.</p></div>
+    
   </div>
-  <a class="mg-btn mg-btn--outline mg-btn--sm" href="{% url 'care_circle' %}">My care circle</a>
-</div>
-
-{% if owners %}
-  <div class="mg-grid mg-grid--2">
-    {% for owner in owners %}
-      <article class="mg-card">
-        <h2 style="font-size:1.15rem">{{ owner.get_full_name|default:owner.username }}</h2>
-        <p class="mg-small mg-muted">{{ owner.email|default:"No email on file" }}</p>
-        <div class="mg-btn-row">
-          <a class="mg-btn mg-btn--primary mg-btn--sm" href="{% url 'dashboard' %}?owner={{ owner.pk }}">View dashboard</a>
-          <a class="mg-btn mg-btn--outline mg-btn--sm" href="{% url 'manage_medicine' %}?owner={{ owner.pk }}">Medicines</a>
-          <a class="mg-btn mg-btn--outline mg-btn--sm" href="{% url 'health_overview' %}?owner={{ owner.pk }}">Health</a>
+  <nav class="cc-tabs" aria-label="Care circle views">
+    <a href="{% url 'care_circle' %}" >My circle</a>
+    <a href="{% url 'care_hub' %}" aria-current="page">People I care for</a>
+  </nav>
+  {% if shared_links %}
+    <div class="cc-grid">
+    {% for link in shared_links %}
+      {% with owner=link.owner %}
+      <article class="cc-card">
+        <div class="cc-person"><span class="cc-avatar" aria-hidden="true">{{ owner.first_name|default:owner.username|slice:":1"|upper }}{{ owner.last_name|slice:":1"|upper }}</span><div><h2>{{ owner.get_full_name|default:owner.username }}</h2><p>{{ owner.email }}</p></div></div>
+        <div class="cc-chips">{% for label in link.permission_labels %}<span>{{ label }}</span>{% empty %}<span>No permissions selected</span>{% endfor %}</div>
+        <div class="cc-actions">
+          {% if 'view_medicines' in link.permissions %}
+            {% if 'view_adherence' in link.permissions %}<a class="mg-btn mg-btn--primary mg-btn--sm" href="{% url 'dashboard' %}?owner={{ owner.pk }}">View dashboard</a>{% endif %}
+            <a class="cc-link" href="{% url 'manage_medicine' %}?owner={{ owner.pk }}">Medicines</a>
+          {% endif %}
+          {% if 'view_health' in link.permissions %}<a class="cc-link" href="{% url 'health_overview' %}?owner={{ owner.pk }}">Health</a>{% endif %}
+          {% if 'view_emergency' in link.permissions %}<a class="cc-link" href="{% url 'emergency' %}?owner={{ owner.pk }}">Emergency contacts</a>{% endif %}
         </div>
       </article>
+      {% endwith %}
     {% endfor %}
-  </div>
-{% else %}
-  <div class="mg-card mg-empty">
-    
-    <h2>No one has shared access with you yet</h2>
-    <p class="mg-muted">Ask your relative to invite you from their Care circle page. You will receive an email with a private link.</p>
-  </div>
-{% endif %}
+    </div>
+  {% else %}
+    <div class="cc-card cc-empty"><span><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM2 20a7 6 0 0 1 14 0m1-16a4 4 0 0 1 0 8m1 3q4 1 4 5"/></svg></span><h2>No shared profiles yet</h2><p>Ask someone to invite you from their Care circle. Open their email link and sign in with the invited address.</p></div>
+  {% endif %}
+</div>
 {% endblock %}

@@ -1,124 +1,71 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Care circle{% endblock %}
+{% block owner_switcher %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/care-space.css' %}">{% endblock %}
 {% block content %}
-<div class="mg-card-header">
-  <div>
-    <h1 style="margin-bottom:.2rem">Care circle</h1>
-    <p class="mg-muted mg-small" style="margin:0">Choose exactly what each family member or caregiver can see.</p>
+<div class="cc-space">
+  <div class="cc-heading">
+    <div><h1>Care circle</h1><p>Choose who can see your care information.</p></div>
+    <a class="mg-btn mg-btn--primary cc-jump" href="#cc-invite"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM3 21a7 6 0 0 1 14 0M19 6v6m-3-3h6"/></svg> Invite someone</a>
   </div>
-  <a class="mg-btn mg-btn--outline mg-btn--sm" href="{% url 'care_hub' %}">People I care for</a>
-</div>
-
-<div class="mg-grid mg-grid--2">
-  <section class="mg-card" aria-labelledby="invite-heading">
-    <h2 id="invite-heading">Invite someone</h2>
-    <form method="post" action="{% url 'care_invite' %}">
-      {% csrf_token %}
-      <div class="mg-field">
-        <label for="{{ form.email.id_for_label }}">Their email address</label>
-        {{ form.email }}
-        {% for error in form.email.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
-      </div>
-      <div class="mg-grid mg-grid--2">
-        <div class="mg-field">
-          <label for="{{ form.role.id_for_label }}">They are my</label>{{ form.role }}
-        </div>
-        <div class="mg-field">
-          <label for="{{ form.relationship.id_for_label }}">Relationship</label>{{ form.relationship }}
-        </div>
-      </div>
-      <fieldset class="mg-field" style="border:0;padding:0">
-        <legend class="mg-label">They can see</legend>
-        {% for checkbox in form.permissions %}
-          <label class="mg-check">{{ checkbox.tag }}<span>{{ checkbox.choice_label }}</span></label>
-        {% endfor %}
-        {% for error in form.permissions.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
-      </fieldset>
-      <div class="mg-field">
-        <label for="{{ form.message.id_for_label }}">Personal message (optional)</label>{{ form.message }}
-      </div>
-      <button class="mg-btn mg-btn--primary mg-btn--block" type="submit">Send invitation</button>
-      <p class="mg-help">The invitation expires in 7 days. Nothing is shared until they accept.</p>
-    </form>
-  </section>
-
-  <section class="mg-card" aria-labelledby="people-heading">
-    <h2 id="people-heading">Who has access</h2>
-    {% if links %}
-      {% for link in links %}
-        <div class="mg-contact-row" style="align-items:flex-start">
-          <div>
-            <strong>{{ link.member.get_full_name|default:link.member.username }}</strong>
-            <span class="mg-pill {% if link.status == 'accepted' %}mg-pill--success{% elif link.status == 'pending' %}mg-pill--warning{% else %}mg-pill--neutral{% endif %}">
-              {{ link.get_status_display }}
-            </span>
-            <div class="mg-dose-meta">
-              {{ link.relationship|default:link.member.email|default:"—" }}
-              {% if link.accepted_at %} · joined {{ link.accepted_at|date:"j M Y" }}{% endif %}
-            </div>
-            {% if link.status == 'accepted' %}
-              <div class="mg-small" style="margin-top:.3rem">
-                {% for label in link.permission_labels %}<span class="mg-pill mg-pill--info" style="margin:.15rem">{{ label }}</span>{% endfor %}
-              </div>
-            {% endif %}
+  <nav class="cc-tabs" aria-label="Care circle views">
+    <a href="{% url 'care_circle' %}" aria-current="page">My circle</a>
+    <a href="{% url 'care_hub' %}" >People I care for</a>
+  </nav>
+  <div class="cc-columns">
+    <div class="cc-stack">
+      <section class="cc-card">
+        <h2><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM2 20a7 6 0 0 1 14 0m1-16a4 4 0 0 1 0 8m1 3q4 1 4 5"/></svg>Who has access <span class="cc-count">{{ links|length }}</span></h2>
+        {% for link in links %}
+        <article class="cc-row">
+          <div class="cc-person"><span class="cc-avatar" aria-hidden="true">{{ link.member.first_name|default:link.member.username|slice:":1"|upper }}{{ link.member.last_name|slice:":1"|upper }}</span>
+            <div><h3>{{ link.member.get_full_name|default:link.member.username }}</h3><p>{{ link.relationship|default:link.member.email }}{% if link.accepted_at %} · Joined {{ link.accepted_at|date:"j M Y" }}{% endif %}</p></div>
+            <span class="cc-tag">Active</span>
           </div>
-          <div style="min-width:230px">
-            {% if link.status == 'accepted' %}
+          <div class="cc-chips">{% for label in link.permission_labels %}<span>{{ label }}</span>{% empty %}<span>No permissions selected</span>{% endfor %}</div>
+          <details class="cc-permissions">
+            <summary>Manage access</summary>
               <form method="post" action="{% url 'care_update_permissions' link.pk %}" style="margin-bottom:.5rem">
                 {% csrf_token %}
                 {% for key, label in permission_labels.items %}
-                  <label class="mg-check" style="padding:.15rem 0">
+                  <label class="cc-check">
                     <input type="checkbox" name="permissions" value="{{ key }}" {% if key in link.permissions %}checked{% endif %}>
                     <span class="mg-small">{{ label }}</span>
                   </label>
                 {% endfor %}
-                <button class="mg-btn mg-btn--outline mg-btn--sm" type="submit">Update</button>
+                <button class="mg-btn mg-btn--outline mg-btn--sm" type="submit">Save permissions</button>
               </form>
-            {% endif %}
-            <form method="post" action="{% url 'care_revoke' link.pk %}" data-confirm-kind="revoke" data-confirm="This person will immediately lose access to your shared information.">
-              {% csrf_token %}
-              <button class="mg-btn mg-btn--danger mg-btn--sm" type="submit">Revoke access</button>
-            </form>
-          </div>
-        </div>
-      {% endfor %}
-    {% else %}
-      <div class="mg-empty">
-        
-        <p><strong>Nobody has access yet.</strong></p>
-        <p class="mg-small">Invite a family member or caregiver using the form.</p>
-      </div>
-    {% endif %}
-  </section>
-</div>
 
-{% if invitations %}
-  <section class="mg-card" style="margin-top:1.1rem" aria-labelledby="pending-heading">
-    <h2 id="pending-heading">Pending invitations</h2>
-    <p class="mg-small">Share each private link only with the person listed. They must sign in with the invited email.</p>
-    <div style="overflow-x:auto">
-    <table class="mg-table">
-      <thead><tr><th>Email</th><th>Role</th><th>Expires</th><th></th></tr></thead>
-      <tbody>
-        {% for invitation in invitations %}
-          <tr>
-            <td>{{ invitation.email }}<br>
-              <button type="button" class="mg-btn mg-btn--outline mg-btn--sm" aria-live="polite" data-copy-invite="{% url 'care_accept' invitation.token %}">Copy link</button>
-              <input readonly hidden aria-label="Private invitation link">
-            </td>
-            <td>{{ invitation.get_role_display }}</td>
-            <td class="mg-small">{{ invitation.expires_at|date:"j M Y" }}</td>
-            <td>
-              <form method="post" action="{% url 'care_cancel_invitation' invitation.pk %}" data-confirm-kind="invite" data-confirm="The recipient will no longer be able to accept this invitation.">
-                {% csrf_token %}<button class="mg-btn mg-btn--ghost mg-btn--sm" type="submit">Cancel</button>
-              </form>
-            </td>
-          </tr>
+            <form method="post" action="{% url 'care_revoke' link.pk %}" data-confirm-kind="revoke" data-subject="{{ link.member.get_full_name|default:link.member.username }}" data-confirm="This person will immediately lose access to your shared information.">
+              {% csrf_token %}
+              <button class="cc-danger" type="submit">Revoke access</button>
+            </form>
+
+          </details>
+        </article>
+        {% empty %}
+          <div class="cc-empty"><span><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg></span><h3>Only you have access</h3><p>Invite someone you trust and choose what they can view.</p></div>
         {% endfor %}
-      </tbody>
-    </table>
-    </div>
-    <script>
+      </section>
+      {% if invitations %}
+      <section class="cc-card cc-pending">
+        <h2><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2"/></svg>Pending invitations <span class="cc-count">{{ invitations|length }}</span></h2>
+        {% for invitation in invitations %}
+          <article class="cc-row">
+            <h3>{{ invitation.email }}</h3>
+            <p>{{ invitation.get_role_display }} · Expires {{ invitation.expires_at|date:"j M Y" }}</p>
+            <div class="cc-actions">
+              <button type="button" class="cc-link" aria-live="polite" data-copy-invite="{% url 'care_accept' invitation.token %}">Copy link</button>
+              <input readonly hidden aria-label="Private invitation link">
+              <form method="post" action="{% url 'care_cancel_invitation' invitation.pk %}" data-subject="{{ invitation.email }}" data-confirm-kind="invite" data-confirm="The recipient will no longer be able to accept this invitation.">
+                {% csrf_token %}<button class="cc-danger" type="submit">Cancel invite</button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+        <p>Only share a private link with its intended recipient. They must sign in with the invited email.</p>
+        <script>
     document.querySelectorAll('[data-copy-invite]').forEach(button => {
       button.addEventListener('click', async () => {
         const url = new URL(button.dataset.copyInvite, location.origin).href;
@@ -135,11 +82,42 @@
       });
     });
     </script>
-  </section>
-{% endif %}
+      </section>
+      {% endif %}
+      <div class="cc-info"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg><p>Members can view only what you share. They cannot edit your records. You can change or revoke access at any time.</p></div>
+    </div>
+    <section class="cc-card cc-invite" id="cc-invite" tabindex="-1">
+      <h2><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM3 21a7 6 0 0 1 14 0M19 6v6m-3-3h6"/></svg>Invite someone</h2>
+    <form method="post" action="{% url 'care_invite' %}">
+      {% csrf_token %}
+      <div class="mg-field">
+        <label for="{{ form.email.id_for_label }}">Their email address</label>
+        {{ form.email }}
+        {% for error in form.email.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="cc-pair">
+        <div class="mg-field">
+          <label for="{{ form.role.id_for_label }}">Role</label>{{ form.role }}
+        </div>
+        <div class="mg-field">
+          <label for="{{ form.relationship.id_for_label }}">Relationship (optional)</label>{{ form.relationship }}
+        </div>
+      </div>
+      <fieldset class="mg-field" style="border:0;padding:0">
+        <legend class="mg-label">What to share</legend>
+        {% for checkbox in form.permissions %}
+          <label class="cc-check">{{ checkbox.tag }}<span>{{ checkbox.choice_label }}</span></label>
+        {% endfor %}
+        {% for error in form.permissions.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
+      </fieldset>
+      <div class="mg-field">
+        <label for="{{ form.message.id_for_label }}">Personal message (optional)</label>{{ form.message }}
+      </div>
+      <button class="mg-btn mg-btn--primary mg-btn--block" type="submit"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M21 3 3 10l8 3 3 8zM11 13 21 3"/></svg> Send invitation</button>
+      <p class="mg-help">Expires in 7 days. Access starts only after they accept.</p>
+    </form>
 
-<div class="mg-alert mg-alert--plain" style="margin-top:1rem">
-  
-  <div>Family members and caregivers can only <strong>view</strong> what you tick. They cannot edit your medicines, records or contacts, and you can revoke access at any time.</div>
+    </section>
+  </div>
 </div>
 {% endblock %}
