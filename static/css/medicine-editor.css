@@ -1,0 +1,54 @@
+.mf-editor{--edge:#dfe3f4;--purple:#4942c8;max-width:1120px;margin:auto;color:#191e42}
+.mf-editor [hidden]{display:none!important}
+.mf-editor svg{flex:none}
+.mf-heading,.mf-bar,.mf-editor .mf-toggle,.mf-panel h2,.mf-heading a{display:flex;align-items:center;gap:10px}
+.mf-heading{justify-content:space-between;flex-wrap:wrap;margin-bottom:22px}
+.mf-editor a{font-weight:650;color:var(--purple);text-decoration:none}
+.mf-editor a:hover{text-decoration:underline}
+.mf-heading a{width:fit-content;min-height:36px;font-size:.95rem}
+.mf-heading h1{margin:6px 0 0;letter-spacing:-.04em}
+.mf-heading .mf-history{border:1px solid var(--edge);background:white;border-radius:13px;min-height:44px;padding:8px 14px}
+.mf-layout,.mf-pair,.mf-days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.mf-panel{min-width:0;background:#fff;padding:clamp(18px,2vw,28px);border:1px solid var(--edge);border-radius:22px;box-shadow:0 6px 22px #24285707;display:flex;flex-direction:column;gap:17px}
+.mf-panel h2{font-size:1.23rem;letter-spacing:-.025em;margin:0 0 2px;line-height:1.25}
+.mf-panel h2 svg{box-sizing:content-box;padding:10px;border-radius:13px;color:var(--purple);background:#eeedff}
+.mf-schedule h2 svg{background:#dcf8f2;color:#08765c}
+.mf-dates h2 svg{background:#fff2dc;color:#99570f}
+.mf-notes h2 svg{background:#e7f1ff;color:#275fb1}
+.mf-editor .mg-field{margin:0;min-width:0}
+.mf-editor .mg-field>label,.mf-editor .mg-label{display:block;font-size:.96rem;font-weight:650;color:#282e52;margin:0 0 7px}
+.mf-editor .mg-field :is(.form-control,.form-select){display:block;max-width:100%;min-width:0;width:100%;border:1px solid #cfd6e9;border-radius:12px;min-height:49px;background-color:#fafbff;padding:10px 12px;font-size:1rem;color:#191e42;box-sizing:border-box}
+.mf-editor .mg-field select.form-select{appearance:auto;background-image:none}
+.mf-editor textarea{resize:vertical}
+.mf-editor .mg-field :is(.form-control,.form-select):focus{border-color:#5950db;background-color:white;box-shadow:0 0 0 3px #5046db1c;outline:none}
+.mf-editor .mg-field [aria-invalid=true]{border-color:#b2223d}
+.mf-editor :is(.mg-help,p){color:#5b6784;font-size:.91rem;line-height:1.45;margin:6px 0 0}
+.mf-days{gap:7px}
+.mf-days .mg-check{background:#f8f9fe;border:1px solid var(--edge);border-radius:11px;margin:0;min-height:44px;display:flex;align-items:center;gap:7px;padding:7px;cursor:pointer;font-size:.9rem}
+.mf-days .mg-check:has(:checked){background:#efeeff;color:#4236bf;border-color:#c2bcff}
+.mf-days input{width:18px;height:18px;accent-color:var(--purple)}
+.mf-editor .mf-toggle{margin:auto 0 0;justify-content:space-between;flex-direction:row-reverse;border-top:1px solid var(--edge);padding-top:15px;cursor:pointer;font-weight:600;min-height:46px}
+.mf-editor .mf-toggle input.form-check-input{appearance:none;float:none;margin:0;flex:none;width:50px;height:29px;border:0;border-radius:30px;background:#777f96;display:grid;align-items:center;cursor:pointer;padding:4px}
+.mf-toggle input:before{content:"";width:21px;height:21px;background:white;border-radius:50%;box-shadow:0 1px 4px #17153c30}
+.mf-editor .mf-toggle input.form-check-input:checked{background:var(--purple)}
+.mf-toggle input:checked:before{transform:translateX(21px)}
+.mf-editor .mf-toggle input:focus-visible{outline:3px solid #746ee7;outline-offset:3px}
+.mf-dates .mf-pair>:first-child{grid-column:1/-1}
+.mf-bar{position:sticky;bottom:14px;z-index:6;justify-content:flex-end;background:#fffffff7;backdrop-filter:blur(12px);border:1px solid var(--edge);border-radius:20px;padding:12px;margin:18px 0 0;box-shadow:0 7px 28px #2a266718}
+.mf-bar a{padding:12px 18px;color:#4c5876}
+.mf-bar button{min-height:48px}
+.mf-editor .mf-note{text-align:center;margin-top:14px}
+.mf-editor :is(input,textarea,select,button){scroll-margin-bottom:190px}
+@media(max-width:1150px){.mf-layout{grid-template-columns:minmax(0,1fr)}.mf-editor{max-width:740px}}
+@media(max-width:760px){
+ .mf-layout{gap:14px}.mf-pair{gap:12px}.mf-panel{padding:16px;gap:15px;border-radius:18px}
+ .mf-bar{bottom:calc(5.6rem + env(safe-area-inset-bottom));padding:9px;gap:4px;border-radius:16px}
+ .mf-bar button{flex:1;padding:10px 6px;font-size:.98rem}
+ .mf-bar a{padding:10px}
+ .mf-heading{margin-bottom:14px}.mf-heading h1{font-size:1.9rem}
+ .mf-dates .mf-pair{grid-template-columns:1fr}
+ .mf-editor .mg-field :is(.form-control,.form-select){padding:10px 8px}
+ .mf-schedule .mf-pair{grid-template-columns:1fr}
+}
+@media(max-width:385px){.mf-days,.mf-pair{grid-template-columns:minmax(0,1fr)}}
+@media(max-height:540px){.mf-bar{position:static}}

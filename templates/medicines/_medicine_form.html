@@ -1,9 +1,17 @@
-{% comment %}Shared medicine form fields for add/edit.{% endcomment %}
-{% if form.non_field_errors %}
-  <div class="mg-alert mg-alert--error" role="alert"><span aria-hidden="true">⚠️</span><div>{{ form.non_field_errors|join:" " }}</div></div>
-{% endif %}
-
-<div class="mg-field {% if form.name.errors %}mg-field--error{% endif %}">
+{% load static %}
+<div class="mf-heading">
+  <div>
+    <a class="mf-back" href="{% url 'manage_medicine' %}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg> My medicines</a>
+    <h1>{% if editing %}Edit medicine{% else %}Add medicine{% endif %}</h1>
+    {% if editing %}<p>Time changes update today and tomorrow. Past records stay unchanged.</p>{% endif %}
+  </div>
+  {% if editing %}<a class="mf-history" href="{% url 'medicine_detail' medicine.pk %}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg> View history</a>{% endif %}
+</div>
+{% if form.errors %}<div class="mg-alert mg-alert--error" role="alert">Check the highlighted fields. {{ form.non_field_errors|join:" " }} {{ form.days_of_week.errors|join:" " }}</div>{% endif %}
+<div class="mf-layout">
+  <section class="mf-panel">
+    <h2><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4a5.66 5.66 0 0 1 8 8L12 20a5.66 5.66 0 0 1-8-8ZM8 8l8 8"/></svg>Medicine details</h2>
+    <div class="mg-field {% if form.name.errors %}mg-field--error{% endif %}">
   <label for="{{ form.name.id_for_label }}">Medicine name *</label>
   {{ form.name }}
   <datalist id="medicine-names">
@@ -18,7 +26,7 @@
   {% for error in form.name.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
 </div>
 
-<div class="mg-grid mg-grid--2">
+<div class="mf-pair">
   <div class="mg-field {% if form.dosage_amount.errors %}mg-field--error{% endif %}">
     <label for="{{ form.dosage_amount.id_for_label }}">Dosage amount</label>
     {{ form.dosage_amount }}
@@ -31,8 +39,19 @@
   </div>
 </div>
 
-<div class="mg-field {% if form.reminder_times.errors %}mg-field--error{% endif %}">
-  <label for="{{ form.reminder_times.id_for_label }}">Reminder times *</label>
+
+    <div class="mg-field">
+  <label for="{{ form.food_timing.id_for_label }}">Food timing *</label>
+  {{ form.food_timing }}
+  {% for error in form.food_timing.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
+</div>
+
+
+  </section>
+  <section class="mf-panel mf-schedule">
+    <h2><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2"/></svg>Schedule & reminders</h2>
+    <div class="mg-field {% if form.reminder_times.errors %}mg-field--error{% endif %}">
+  <label for="{{ form.reminder_times.id_for_label }}">Reminder times</label>
   {{ form.reminder_times }}
   <div class="mg-help">24-hour clock, separated by commas. Example: <kbd>08:00, 14:00, 20:00</kbd></div>
   {% load static %}
@@ -52,7 +71,7 @@
   {% for error in form.reminder_times.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
 </div>
 
-<div class="mg-grid mg-grid--2">
+<div class="mf-pair">
   <div class="mg-field">
     <label for="{{ form.frequency_type.id_for_label }}">How often</label>
     {{ form.frequency_type }}
@@ -65,19 +84,30 @@
   </div>
 </div>
 
+<p class="mf-weekly" hidden>Weekly reminders follow the weekday of your start date.</p>
 <div class="mg-field {% if form.days_of_week_select.errors %}mg-field--error{% endif %}" data-days-field>
   <span class="mg-label">{{ form.days_of_week_select.label }}</span>
-  <div class="mg-grid mg-grid--4" style="gap:.2rem">
+  <div class="mf-days">
     {% for checkbox in form.days_of_week_select %}
       <label class="mg-check">{{ checkbox.tag }}<span>{{ checkbox.choice_label }}</span></label>
     {% endfor %}
   </div>
-  <div class="mg-help">Only used when "Custom days" or "Weekly" is selected.</div>
+  <div class="mg-help">Select the days for this schedule.</div>
   {% for error in form.days_of_week_select.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
 </div>
 {{ form.days_of_week }}
 
-<div class="mg-grid mg-grid--3">
+
+    <label class="mf-toggle">
+  {{ form.is_reminder_enabled }}
+  <span>Send reminders</span>
+</label>
+
+    {{ form.is_reminder_enabled.errors }}
+  </section>
+  <section class="mf-panel mf-dates">
+    <h2><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Course dates</h2>
+    <div class="mf-pair">
   <div class="mg-field">
     <label for="{{ form.start_date.id_for_label }}">Start date</label>
     {{ form.start_date }}
@@ -95,23 +125,43 @@
   </div>
 </div>
 
-<div class="mg-field">
-  <label for="{{ form.food_timing.id_for_label }}">Food timing *</label>
-  {{ form.food_timing }}
-  {% for error in form.food_timing.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
-</div>
 
-<div class="mg-field">
+    <p>For an ongoing schedule, leave duration and end date blank.</p>
+  </section>
+  <section class="mf-panel mf-notes">
+    <h2><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 8h8M8 12h8M8 16h4"/></svg>Instructions & notes</h2>
+    <div class="mg-field">
   <label for="{{ form.special_instructions.id_for_label }}">{{ form.special_instructions.label }}</label>
-  {{ form.special_instructions }}
+  {{ form.special_instructions }}{{ form.special_instructions.errors }}
 </div>
 
 <div class="mg-field">
   <label for="{{ form.notes.id_for_label }}">Notes for your family or doctor</label>
-  {{ form.notes }}
+  {{ form.notes }}{{ form.notes.errors }}
 </div>
 
-<label class="mg-check">
-  {{ form.is_reminder_enabled }}
-  <span>Send me reminders for this medicine</span>
-</label>
+
+  </section>
+</div>
+<div class="mf-bar">
+  <a href="{% url 'manage_medicine' %}">Cancel</a>
+  <button class="mg-btn mg-btn--primary" type="submit"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg> {% if editing %}Save changes{% else %}Save medicine{% endif %}</button>
+</div>
+{% if not editing %}<p class="mf-note">Check the dose and times against the label. If unsure, ask your doctor or pharmacist.</p>{% endif %}
+<script>
+(() => {
+  const form = document.querySelector('.mf-editor');
+  const frequency = form.elements.namedItem('frequency_type');
+  const days = form.querySelector('[data-days-field]');
+  const weekly = form.querySelector('.mf-weekly');
+  function refreshDays() {
+    days.hidden = frequency.value !== 'custom_week';
+    weekly.hidden = frequency.value !== 'weekly';
+  }
+  frequency.addEventListener('change', refreshDays);
+  window.addEventListener('pageshow', refreshDays);
+  refreshDays();
+  const error = form.querySelector('.mg-error,.errorlist');
+  if (error) requestAnimationFrame(() => error.scrollIntoView({block:'center'}));
+})();
+</script>
