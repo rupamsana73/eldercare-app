@@ -185,7 +185,7 @@ class MedicineForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if self.instance and self.instance.pk:
             self.fields["reminder_times"].initial = ", ".join(
-                t.strftime("%H:%M") for t in self.instance.times.order_by("time")
+                t.time.strftime("%H:%M") for t in self.instance.times.order_by("time")
             )
             self.fields["days_of_week_select"].initial = self.instance.active_days
         if not self.instance.pk:
