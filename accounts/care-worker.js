@@ -17,13 +17,18 @@ self.addEventListener('push', event => event.waitUntil((async () => {
   const id = Number(payload.dose) || 0;
   const details = await preview(payload.ticket);
   const options = {
-    body: details ? details.amount + ' · ' + details.time + ' · Medigurdian' :
+    body: details ? details.name + ' · ' + details.amount + ' · Scheduled for ' + details.time :
       test ? 'Test only. No dose is due from this alert.' : 'Open your schedule to check your reminders.',
     tag: test ? 'care-test' : 'care-' + id,
     icon: '/app-icon/192.png', timestamp: Date.now(),
     data: {id, ticket:details ? payload.ticket : null}
   };
-  const title = details ? details.name : test ? 'Medigurdian · Test alert' : 'Medigurdian · Reminder';
+  const title = details ? 'Time to take your medicine' : test ? 'Medigurdian · Test alert' : 'Medigurdian · Reminder';
+  if (!test && id) {
+    options.requireInteraction = true;
+    options.silent = false;
+    options.vibrate = [650, 250, 650, 250, 850];
+  }
   if (details) options.actions = [{action:'taken',title:'Taken'}];
   if (test && payload.preview) {
     options.body = 'Example medicine · 1 unit · Test only. No dose will be recorded.';
@@ -32,8 +37,14 @@ self.addEventListener('push', event => event.waitUntil((async () => {
   }
   try { await self.registration.showNotification(title, options); }
   catch {
-    delete options.actions;
-    await self.registration.showNotification(title, options);
+    delete options.vibrate;
+    delete options.silent;
+    delete options.requireInteraction;
+    try { await self.registration.showNotification(title, options); }
+    catch {
+      delete options.actions;
+      await self.registration.showNotification(title, options);
+    }
   }
   if (test) await fetch('/api/push-receipt/', {method:'POST',body:test,credentials:'omit'});
 })()));
