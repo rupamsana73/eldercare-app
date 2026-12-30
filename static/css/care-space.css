@@ -22,7 +22,7 @@
 .cc-invite>h2 svg{background:#dcf8ef;color:#056953}
 .cc-count,.cc-tag,.cc-chips span{border-radius:14px;font-size:.83rem;font-weight:650;line-height:1.4;padding:5px 10px;background:#f0efff;color:#423cb1}
 .cc-count,.cc-tag{margin-left:auto}
-.cc-tag{background:#dcf8ef;color:#076852}
+.cc-tag{flex:none;white-space:nowrap;background:#dcf8ef;color:#076852}
 .cc-row{margin-top:18px;padding-top:18px;border-top:1px solid var(--edge)}
 .cc-person>div{min-width:0}
 .cc-person p,.cc-row p{font-size:.89rem;margin-top:4px}
