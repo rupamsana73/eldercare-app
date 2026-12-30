@@ -5,7 +5,7 @@
 
 {% block content %}
 <script>window.addEventListener("pageshow", function(e){ if(e.persisted) location.reload(); });</script>
-{% if is_viewing_shared %}
+{% if is_viewing_shared and not SHARED_OWNERS %}
   <div class="mg-shared-banner">
     
     <span>You are viewing <strong>{{ owner.get_full_name|default:owner.username }}</strong>'s dashboard (read-only access they granted you).</span>
