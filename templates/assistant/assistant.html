@@ -30,7 +30,7 @@
         </div>
       {% endfor %}
     </div>
-    <form method="post" action="{% url 'assistant_ask' %}" id="askForm">
+    <form method="post" action="{% url 'assistant_ask' %}" id="askForm" data-disable-on-submit="false">
       {% csrf_token %}
       <input type="hidden" name="conversation_id" value="{{ conversation.pk }}">
       <label for="question" class="mg-sr-only">Your question</label>
