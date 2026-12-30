@@ -27,7 +27,7 @@ self.addEventListener('push', event => event.waitUntil((async () => {
   if (!test && id) {
     options.requireInteraction = true;
     options.silent = false;
-    options.vibrate = [650, 250, 650, 250, 850];
+    options.vibrate = [750, 300, 750, 300, 900, 500, 750, 300, 900];
   }
   if (details) options.actions = [{action:'taken',title:'Taken'}];
   if (test && payload.preview) {
@@ -45,6 +45,12 @@ self.addEventListener('push', event => event.waitUntil((async () => {
       delete options.actions;
       await self.registration.showNotification(title, options);
     }
+  }
+  if (details && id && !test) {
+    const windows = await self.clients.matchAll({type:'window', includeUncontrolled:true});
+    const visible = windows.filter(win => win.visibilityState === 'visible');
+    const target = visible.find(win => win.focused) || visible[0];
+    if (target) target.postMessage({type:'medicine-voice', id});
   }
   if (test) await fetch('/api/push-receipt/', {method:'POST',body:test,credentials:'omit'});
 })()));
