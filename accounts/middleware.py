@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from django.conf import settings
+from django.utils import timezone
 from django.utils.deprecation import MiddlewareMixin
 
 
@@ -69,6 +70,14 @@ class NoCacheForAuthenticatedMiddleware(MiddlewareMixin):
     def process_response(self, request, response):
         path = request.path
         if getattr(request, "user", None) is not None and request.user.is_authenticated:
+            # Refresh at most once per day on page visits, never from background
+            # push requests. Leave deliberately short or browser-only sessions alone.
+            if (request.method == "GET" and response.status_code == 200
+                    and response.get("Content-Type", "").startswith("text/html")
+                    and request.session.get("_session_expiry") in (None, settings.SESSION_COOKIE_AGE)):
+                today = timezone.now().date().isoformat()
+                if request.session.get("_last_page_visit") != today:
+                    request.session["_last_page_visit"] = today
             if any(path.startswith(prefix) for prefix in self.SENSITIVE_PREFIXES):
                 response["Cache-Control"] = "no-store, no-cache, must-revalidate, private"
                 response["Pragma"] = "no-cache"

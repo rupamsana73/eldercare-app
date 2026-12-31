@@ -205,7 +205,7 @@ ACCOUNT_LOGIN_ON_PASSWORD_RESET = True
 ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_LOGOUT_ON_GET = False
 ACCOUNT_ADAPTER = 'accounts.adapters.MedigurdianAccountAdapter'
-ACCOUNT_SESSION_REMEMBER = None
+ACCOUNT_SESSION_REMEMBER = True
 ACCOUNT_RATE_LIMITS = {
     # Failed login attempts per IP/account
     'login_failed': '5/5m',
@@ -298,7 +298,7 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 # Security
 # ---------------------------------------------------------------------------
 SESSION_ENGINE = 'django.contrib.sessions.backends.db'
-SESSION_COOKIE_AGE = get_env('SESSION_COOKIE_AGE', str(60 * 60 * 8), int)  # 8 hours
+SESSION_COOKIE_AGE = get_env('SESSION_COOKIE_AGE', str(30 * 86400), int)
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_HTTPONLY = False  # required by fetch() based progressive enhancement
