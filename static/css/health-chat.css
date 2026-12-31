@@ -1,40 +1,40 @@
-.hc{max-width:1060px;margin:auto;color:#191e44;--line:#dfe3f7;--ink:#4842cb;--muted:#596582}
+.hc{max-width:1060px;margin:auto;color:var(--care-ink);--line:var(--care-line);--ink:var(--care-lavender);--muted:var(--care-muted)}
 .hc :is(h1,h2,p,form){margin:0}
 .hc button,.hc-star{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;font:inherit;font-weight:700;cursor:pointer;border-radius:14px;padding:10px 18px;min-height:46px;background:white;color:var(--ink)}
-.hc button:hover{box-shadow:0 4px 16px #26209126}
+.hc button:hover{box-shadow:0 4px 16px #35446A26}
 .hc button:disabled{opacity:.6;cursor:wait}
 .hc-top,.hc-send{display:flex;align-items:center;gap:16px}
-.hc-top{background:repeating-radial-gradient(circle at 83% -90%,transparent 0 21px,#ffffff12 22px,transparent 23px),linear-gradient(112deg,#25245f,#5149d2 78%,#7668fa);padding:28px 32px;color:white;border-radius:24px 24px 0 0}
-.hc-star{color:#9af7df;background:#ffffff17;padding:14px;cursor:default;border:1px solid #ffffff38;border-radius:19px}
+.hc-top{background:repeating-radial-gradient(circle at 83% -90%,transparent 0 21px,#ffffff12 22px,transparent 23px),linear-gradient(112deg,var(--care-ink),var(--care-deep) 78%,var(--care-lavender));padding:28px 32px;color:white;border-radius:24px 24px 0 0}
+.hc-star{color:var(--care-lilac);background:#ffffff17;padding:14px;cursor:default;border:1px solid #ffffff38;border-radius:19px}
 .hc-star svg{width:34px;height:34px}
 .hc-top h1{font-size:clamp(1.45rem,3vw,2rem);color:white;letter-spacing:-.035em}
-.hc-top p{color:#e2e4ff;font-size:.92rem;margin-top:4px}
+.hc-top p{color:white;font-size:.92rem;margin-top:4px}
 .hc-top form{margin-left:auto;flex:none}
-.hc-panel{padding:26px 30px 18px;background:white;border:1px solid var(--line);border-top:0;border-radius:0 0 24px 24px;box-shadow:0 12px 35px #24226609}
+.hc-panel{padding:26px 30px 18px;background:white;border:1px solid var(--line);border-top:0;border-radius:0 0 24px 24px;box-shadow:0 12px 35px #35446A09}
 .hc #chatLog{position:relative;max-height:52vh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .hc #hc-intro{padding:4px 4px 14px}
 .hc h2{font-size:1.4rem;letter-spacing:-.025em}
 .hc #hc-intro p,.hc aside,.hc details,.hc-provider,.hc-send span{color:var(--muted);font-size:.9rem}
 .hc-options{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
-.hc-options button{display:grid;align-content:start;justify-content:start;text-align:left;color:inherit;background:#f8f9ff;border:1px solid var(--line);padding:18px;gap:5px;line-height:1.4}
-.hc-options button:hover{border-color:#aaa6f8;background:#f2f1ff}
+.hc-options button{display:grid;align-content:start;justify-content:start;text-align:left;color:inherit;background:var(--care-cloud);border:1px solid var(--line);padding:18px;gap:5px;line-height:1.4}
+.hc-options button:hover{border-color:#B7AFD2;background:var(--care-cloud)}
 .hc-options span{font-weight:400;color:var(--muted);font-size:.9rem}
-.hc-options svg{box-sizing:content-box;padding:9px;border-radius:13px;background:#e8e6ff;color:#5349db;margin-bottom:6px}
+.hc-options svg{box-sizing:content-box;padding:9px;border-radius:13px;background:var(--care-lilac);color:var(--care-lavender);margin-bottom:6px}
 .hc-options button:nth-child(2) svg{background:#d9f7ee;color:#08785d}
 .hc-options button:last-child svg{background:#ffedd9;color:#a35210}
-.hc-msg{background:#f1f3fc;max-width:85%;width:fit-content;padding:12px 18px;border-radius:18px 18px 18px 4px;margin:0 6px 16px 0;overflow-wrap:anywhere}
+.hc-msg{background:var(--care-cloud);max-width:85%;width:fit-content;padding:12px 18px;border-radius:18px 18px 18px 4px;margin:0 6px 16px 0;overflow-wrap:anywhere}
 .hc-msg strong{font-size:.83rem;color:var(--ink)}
 .hc-msg div{white-space:pre-wrap;line-height:1.55}
 .hc-mine{margin-left:auto;background:var(--ink);color:white;border-radius:18px 18px 4px 18px}
-.hc-mine strong{color:#e4e2ff}
-.hc #askForm{border:1.5px solid #cdd2ee;padding:14px;border-radius:20px;margin-top:14px;box-shadow:0 4px 14px #30297909}
-.hc #askForm:focus-within{border-color:var(--ink);box-shadow:0 0 0 4px #5146ee17}
+.hc-mine strong{color:var(--care-lilac)}
+.hc #askForm{border:1.5px solid var(--care-line);padding:14px;border-radius:20px;margin-top:14px;box-shadow:0 4px 14px #35446A09}
+.hc #askForm:focus-within{border-color:var(--ink);box-shadow:0 0 0 4px #7765B517}
 .hc #question{width:100%;min-height:56px;display:block;padding:3px 5px;resize:vertical;font:inherit;color:inherit;background:transparent;border:none;outline:none;box-shadow:none}
 .hc-send{justify-content:space-between;padding-left:5px}
 .hc-send button{background:var(--ink);color:white;min-width:110px}
 .hc .hc-provider{text-align:center;margin-top:12px;font-size:.82rem}
 .hc aside,.hc details{margin-top:18px;padding:0 8px;line-height:1.6}
-.hc aside strong{color:#303557}
+.hc aside strong{color:var(--care-ink)}
 .hc summary{color:var(--ink);cursor:pointer;font-weight:700}
 .hc details h2{margin-top:16px}
 @media(prefers-reduced-motion:no-preference){.hc-wait{animation:hcPulse .8s alternate infinite}@keyframes hcPulse{to{opacity:.5}}}

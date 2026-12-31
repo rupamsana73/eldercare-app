@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#4846c7">
+  <meta name="theme-color" content="#7765B5">
   <meta name="application-name" content="{{ BRAND_NAME }}">
   <meta name="apple-mobile-web-app-title" content="{{ BRAND_NAME }}">
   <link rel="manifest" href="/care.webmanifest">
   <meta name="description" content="Mediguardian — a calm, accessible way to manage medicines, health records and emergency contacts. Your Health, Our Responsibility.">
   <title>{% block title %}{{ page_title|default:"Mediguardian" }}{% endblock %} · {{ BRAND_NAME }}</title>
   <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
-  <link rel="stylesheet" href="{% static 'css/medigurdian.css' %}">
-  <link rel="stylesheet" href="{% static 'css/edition.css' %}?v=1">
-  <link rel="stylesheet" href="{% static 'css/workspace.css' %}?v=2">
-  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
-  <link rel="stylesheet" href="{% static 'css/pulse.css' %}">
-  <link rel="stylesheet" href="{% static 'css/feedback.css' %}?v=1">
-  <link rel="stylesheet" href="{% static 'css/confirm.css' %}?v=1">
-  {% if SHARED_OWNERS %}<link rel="stylesheet" href="{% static 'css/circle-strip.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/medigurdian.css' %}?v=9">
+  <link rel="stylesheet" href="{% static 'css/edition.css' %}?v=9">
+  <link rel="stylesheet" href="{% static 'css/workspace.css' %}?v=9">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}?v=9" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/pulse.css' %}?v=9">
+  <link rel="stylesheet" href="{% static 'css/feedback.css' %}?v=9">
+  <link rel="stylesheet" href="{% static 'css/confirm.css' %}?v=9">
+  {% if SHARED_OWNERS %}<link rel="stylesheet" href="{% static 'css/circle-strip.css' %}?v=9">
   <script defer src="{% static 'js/circle-switch.js' %}"></script>{% endif %}
   {% block extra_head %}{% endblock %}
 </head>
@@ -27,13 +27,13 @@
 #care-launch[hidden]{display:none}
 #care-launch{
   position:fixed;inset:0;z-index:10000;display:grid;place-content:center;
-  justify-items:center;gap:24px;background:radial-gradient(ellipse at center,#fff 20%,#f1f2ff);
-  color:#1a1b45;font:750 clamp(26px,6vw,35px)/1.1 system-ui,sans-serif;
+  justify-items:center;gap:24px;background:radial-gradient(ellipse at center,#fff 20%,#F8F9FD);
+  color:#35446A;font:750 clamp(26px,6vw,35px)/1.1 system-ui,sans-serif;
   letter-spacing:-.045em;animation:care-reveal 2s ease both;
 }
 #care-launch svg{
-  border-radius:29%;background:linear-gradient(145deg,#8077ff,#5149e5 65%,#4039bf);
-  box-shadow:0 14px 34px #4d48cd38,inset 0 2px 2px #ffffff47;
+  border-radius:29%;background:linear-gradient(145deg,#9585CD,#7765B5 65%,#59488F);
+  box-shadow:0 14px 34px #7765B538,inset 0 2px 2px #ffffff47;
   animation:care-pulse 1s ease-in-out 2;
 }
 #care-launch path:last-child{animation:care-trace 1s ease-in-out 2}
@@ -68,8 +68,8 @@
   position:fixed; z-index:1090; top:calc(env(safe-area-inset-top,0px) + 14px);
   left:50%; transform:translate(-50%,-6px); pointer-events:none;
   display:flex; align-items:center; gap:12px; padding:8px 20px 8px 8px;
-  border:1px solid #e2e3fb; border-radius:24px; background:#fff;
-  color:#222451; box-shadow:0 8px 32px #24236a21;
+  border:1px solid #EDE9FA; border-radius:24px; background:#fff;
+  color:#35446A; box-shadow:0 8px 32px #35446A21;
   font:600 15px/1.4 system-ui,sans-serif; white-space:nowrap;
   opacity:0; visibility:hidden; transition:opacity .16s,transform .16s,visibility .16s;
 }
@@ -148,7 +148,7 @@
   <header class="mg-nav">
     <div class="mg-nav-inner">
       <a class="mg-brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'home' %}{% endif %}">
-        <span class="mg-brand-mark" aria-hidden="true"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg></span>
+        <span class="mg-brand-mark" aria-hidden="true"><svg viewBox="0 0 108 108" fill="none" aria-hidden="true" stroke="white" stroke-linejoin="round" stroke-linecap="round"><path stroke-width="6" d="M54 24Q65 30 79 32V50C79 67 68 78 54 85C40 78 29 67 29 50V32Q43 30 54 24Z"/><path stroke="#EDE9FA" stroke-width="6" d="M25 54H42L49 40L58 66L65 51H81"/></svg></span>
         <span class="mg-brand-text">{{ BRAND_NAME }}</span>
       </a>
 

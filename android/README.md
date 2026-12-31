@@ -19,3 +19,5 @@ V7 checks when opened and periodically while foregrounded. Later defers a specif
 For each new version increment versionCode and versionName in AndroidManifest.xml. Build with the original private signing key, then run prepare-release.ps1 -Apk <path> and publish both release files in the same commit. Only this release folder is served. Do not commit a signing key. This update channel is for the existing preview installations and uses their development certificate.
 
 V8 adds smoother navigation, touch feedback and a version badge beside Check for updates. Test with reduced motion on and off.
+
+V9 uses lavender, lilac, cloud white and slate blue across the launcher, Android screens and website.

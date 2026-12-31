@@ -1,8 +1,8 @@
-.ec{--line:#e4e7f1;--muted:#58627c;--pad:clamp(18px,2.2vw,30px);max-width:1180px;margin:auto;color:#181f41;overflow-wrap:anywhere}
+.ec{--line:var(--care-lilac);--muted:var(--care-muted);--pad:clamp(18px,2.2vw,30px);max-width:1180px;margin:auto;color:var(--care-ink);overflow-wrap:anywhere}
 .ec :is(.ec-title,.ec-head,.ec-hero,.ec-summary,.ec-calls,.ec-sos,.ec-actions,.ec-call),.ec .ec-calls a{display:flex;align-items:center;gap:14px}
 .ec :is(.ec-title,.ec-head,.ec-hero){justify-content:space-between}
 .ec .ec-title{margin-bottom:22px;flex-wrap:wrap}
-.ec h1,.ec h2,.ec h3{letter-spacing:-.035em;margin:0;color:#181f41}
+.ec h1,.ec h2,.ec h3{letter-spacing:-.035em;margin:0;color:var(--care-ink)}
 .ec h1{font-size:clamp(1.65rem,3vw,2.5rem)}
 .ec h2{font-size:1.26rem}
 .ec h3{font-size:1.16rem;margin:4px 0}
@@ -16,26 +16,26 @@
 .ec .ec-sos small{color:#fff}
 .ec small,.ec dt,.ec-editor>p,.ec-empty p{font-size:.94rem;color:var(--muted);line-height:1.45}
 .ec-layout,.ec-fields{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);gap:20px;align-items:start;margin:20px 0}
-.ec-box{background:white;padding:var(--pad);border-radius:22px;border:1px solid var(--line);box-shadow:0 5px 18px #18225206;min-width:0}
+.ec-box{background:white;padding:var(--pad);border-radius:22px;border:1px solid var(--line);box-shadow:0 5px 18px #35446A06;min-width:0}
 .ec .ec-head{margin-bottom:18px}
-.ec-chip,.ec-initial{background:#eeedff;color:#4944bb;font-weight:700}
+.ec-chip,.ec-initial{background:var(--care-lilac);color:var(--care-deep);font-weight:700}
 .ec-chip{padding:5px 12px;border-radius:20px;font-size:.9rem;white-space:nowrap}
 .ec-person,.ec-editor{scroll-margin-top:100px}
 .ec-person{padding:16px;border:1px solid var(--line);border-radius:18px;margin-top:12px}
 .ec-person:first-of-type{background:#f1fbf8;border-color:#cdeae1}
 .ec-person:first-of-type .ec-initial{background:#d4f3e9;color:#106954}
 .ec-person:first-of-type small:first-child{color:#116655;font-weight:650}
-.ec-person:target{outline:3px solid #706ae0;outline-offset:2px}
+.ec-person:target{outline:3px solid var(--care-lavender);outline-offset:2px}
 .ec-initial{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:50%;font-size:1.25rem}
 .ec-summary>div{min-width:0}
 .ec .ec-call{margin-left:auto;background:#096d56;color:white;min-height:46px;flex:none}
 .ec-email{display:block;margin-top:8px}
-.ec .ec-actions{border-top:1px solid #24285c14;padding-top:6px;margin:14px 0 -9px;flex-wrap:wrap;gap:4px 16px}
+.ec .ec-actions{border-top:1px solid #35446A14;padding-top:6px;margin:14px 0 -9px;flex-wrap:wrap;gap:4px 16px}
 .ec-actions form:last-child{margin-left:auto!important}
-.ec-actions button{font-size:.94rem;color:#413caa;background:none;border:none;padding:8px 2px;min-height:44px;font-weight:650}
+.ec-actions button{font-size:.94rem;color:var(--care-deep);background:none;border:none;padding:8px 2px;min-height:44px;font-weight:650}
 .ec-actions .ec-remove{color:#ad2747}
 .ec :is(button,a):hover{text-decoration:underline}
-.ec-empty{padding:22px;background:#f6f7fd;border-radius:16px}
+.ec-empty{padding:22px;background:var(--care-cloud);border-radius:16px}
 .ec-empty p{margin:5px 0 0}
 .ec-info dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;border-bottom:1px solid var(--line);padding-bottom:20px}
 .ec-info dl div:last-child{grid-column:1/-1}

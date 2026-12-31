@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Edit {{ medicine.name }}{% endblock %}
 {% load static %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/medicine-editor.css' %}">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/medicine-editor.css' %}?v=9">{% endblock %}
 {% block content %}
 <form class="mf-editor" method="post" action="{% url 'edit_medicine_submit' medicine.pk %}" novalidate>
   {% csrf_token %}

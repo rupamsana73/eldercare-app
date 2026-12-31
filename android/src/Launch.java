@@ -30,18 +30,18 @@ final class Launch extends View {
         float t=(SystemClock.uptimeMillis()-started)/1400f;
         float phase=motion?t%1:0;
         float pulse=(float)Math.pow(Math.sin(Math.PI*phase),6);
-        c.drawColor(0xfff7f8ff);
+        c.drawColor(0xffF8F9FD);
         c.translate(getWidth()/2f,getHeight()/2f-24*density);
         c.scale(density,density);
-        paint.setColor(0xffecebff);c.drawCircle(0,0,62+pulse*5,paint);
+        paint.setColor(0xffEDE9FA);c.drawCircle(0,0,62+pulse*5,paint);
         c.save();c.scale(1+.055f*pulse,1+.055f*pulse);
         c.clipPath(mask);
         logo.draw(c);
         c.restore();
-        paint.setStyle(Paint.Style.FILL);paint.setColor(0xff191e40);
+        paint.setStyle(Paint.Style.FILL);paint.setColor(0xff35446A);
         paint.setTextSize(27);c.drawText("Mediguardian",0,106,paint);
         for(int n=0;n<3;n++){
-            paint.setColor(0xff5146d8);
+            paint.setColor(0xff7765B5);
             paint.setAlpha(motion?(int)(145+105*Math.cos(6.283*(phase-n*.17))):180);
             c.drawCircle((n-1)*14,137,3,paint);
         }

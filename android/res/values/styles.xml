@@ -5,8 +5,8 @@
         <item name="android:navigationBarColor">#FFFFFF</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
-        <item name="android:colorAccent">#5046D8</item>
-        <item name="android:windowSplashScreenBackground">#F7F8FF</item>
+        <item name="android:colorAccent">#7765B5</item>
+        <item name="android:windowSplashScreenBackground">#F8F9FD</item>
         <item name="android:windowSplashScreenAnimatedIcon">@mipmap/guardian</item>
     </style>
 </resources>

@@ -247,8 +247,8 @@ def manifest(request):
     return JsonResponse({
         "id": "/", "name": constants.BRAND_NAME, "short_name": constants.BRAND_NAME,
         "start_url": "/dashboard/", "scope": "/", "display": "standalone",
-        "background_color": "#f5f6fc", "theme_color": "#4846c7",
-        "icons": [{"src": f"/app-icon/{s}.png", "sizes": f"{s}x{s}", "type": "image/png"}
+        "background_color": "#F8F9FD", "theme_color": "#7765B5",
+        "icons": [{"src": f"/app-icon/{s}.png?v=9", "sizes": f"{s}x{s}", "type": "image/png"}
                   for s in (192, 512)],
     }, content_type="application/manifest+json", headers={"Cache-Control": "no-cache"})
 
@@ -257,7 +257,7 @@ def icon(request, size):
     from PIL import Image, ImageDraw
     if size not in (192, 512):
         return HttpResponse(status=404)
-    image = Image.new("RGB", (1024, 1024), "#4846c7")
+    image = Image.new("RGB", (1024, 1024), "#7765B5")
     ImageDraw.Draw(image).line([(135,520),(339,520),(433,241),(597,783),(692,520),(889,520)],
                                fill="white", width=67, joint="curve")
     response = HttpResponse(content_type="image/png")

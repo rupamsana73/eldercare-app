@@ -1,13 +1,13 @@
 #dose-clock .dc-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
-#dose-clock .dc-row{display:flex;align-items:center;border:1px solid #c8ceec;border-radius:16px;background:#f7f8ff;padding:5px;gap:6px}
-#dose-clock .dc-row:focus-within{border-color:#5148db;box-shadow:0 0 0 3px #5148db20}
-#dose-clock input[type=time]{min-width:0;flex:1;width:100%;height:54px;padding:8px 12px;cursor:pointer;color:#201e55;background:white;border:1px solid #e1e4f6;border-radius:11px;font-size:1.2rem;font-weight:700;font-variant-numeric:tabular-nums;box-sizing:border-box;color-scheme:light}
+#dose-clock .dc-row{display:flex;align-items:center;border:1px solid var(--care-line);border-radius:16px;background:var(--care-cloud);padding:5px;gap:6px}
+#dose-clock .dc-row:focus-within{border-color:var(--care-lavender);box-shadow:0 0 0 3px #7765B520}
+#dose-clock input[type=time]{min-width:0;flex:1;width:100%;height:54px;padding:8px 12px;cursor:pointer;color:var(--care-ink);background:white;border:1px solid var(--care-line);border-radius:11px;font-size:1.2rem;font-weight:700;font-variant-numeric:tabular-nums;box-sizing:border-box;color-scheme:light}
 #dose-clock input[aria-invalid=true]{border-color:#b32636}
 #dose-clock input::-webkit-calendar-picker-indicator{cursor:pointer;padding:6px;opacity:.8}
 #dose-clock button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border:0;border-radius:12px;font:inherit;font-weight:650;min-height:46px}
-#dose-clock .dc-remove{background:transparent;color:#515879;width:46px}
+#dose-clock .dc-remove{background:transparent;color:var(--care-muted);width:46px}
 #dose-clock .dc-remove:hover{color:#a41c34;background:#ffe7ee}
-#dose-clock .dc-add{margin-top:12px;background:#eeedff;color:#413abd;gap:6px;padding:6px 16px}
-#dose-clock .dc-add:hover{background:#e0deff}
+#dose-clock .dc-add{margin-top:12px;background:var(--care-lilac);color:var(--care-deep);gap:6px;padding:6px 16px}
+#dose-clock .dc-add:hover{background:var(--care-line)}
 #dose-clock .dc-add:disabled{opacity:.55;cursor:default}
-#dose-clock button:focus-visible{outline:3px solid #5148db;outline-offset:2px}
+#dose-clock button:focus-visible{outline:3px solid var(--care-lavender);outline-offset:2px}

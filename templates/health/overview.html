@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}Health records{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/health-space.css' %}">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/health-space.css' %}?v=9">{% endblock %}
 {% block content %}
 <div class="hr-space">
 <div class="mg-card-header">
@@ -245,8 +245,8 @@
     const datasets = [{
       label: info.label + (info.unit ? " (" + info.unit + ")" : ""),
       data: data.values,
-      borderColor: "#5047d9",
-      backgroundColor: "#5047d9",
+      borderColor: "#7765B5",
+      backgroundColor: "#7765B5",
       fill: false,
       tension: 0,
       pointRadius: data.labels.length === 1 ? 6 : 3, pointHoverRadius: 6,
@@ -279,8 +279,8 @@
           tooltip: { callbacks: { label: (ctx) => ctx.dataset.label + ": " + ctx.formattedValue } },
         },
         scales: {
-          x: { grid: { display: false }, ticks: { color: "#566a63", maxTicksLimit: 10 } },
-          y: { beginAtZero: false, grid: { color: "#e3ebe7" }, ticks: { color: "#566a63" } },
+          x: { grid: { display: false }, ticks: { color: "#596583", maxTicksLimit: 10 } },
+          y: { beginAtZero: false, grid: { color: "#e3ebe7" }, ticks: { color: "#596583" } },
         },
       },
     });

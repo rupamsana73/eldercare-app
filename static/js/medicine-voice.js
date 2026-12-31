@@ -125,7 +125,7 @@
       const retry = document.createElement('button');
       retry.type = 'button';
       retry.textContent = 'Play voice';
-      retry.style.cssText = 'font-size:15px;color:#4846c7;font-weight:600';
+      retry.style.cssText = 'font-size:15px;color:#7765B5;font-weight:600';
       retry.onclick = async () => {
         try { await playVoice(); retry.remove(); }
         catch { retry.textContent = 'Check sound'; }

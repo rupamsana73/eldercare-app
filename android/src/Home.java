@@ -95,9 +95,9 @@ public class Home extends Activity {
             +"var head=location.pathname==='/notifications/' && document.querySelector('.mg-card-header');"
             +"if(!bar&&!head)return;a=document.createElement('a');a.id='android-settings';"
             +"a.href='/android/phone-settings/';a.textContent='"+label+"';"
-            +"a.style.cssText='display:block;padding:14px 12px;background:#5046d8;color:white;font-weight:600;border-radius:15px;text-decoration:none;text-align:center;margin:14px 0;box-shadow:0 4px 12px #5046d823';"
+            +"a.style.cssText='display:block;padding:14px 12px;background:#7765B5;color:white;font-weight:600;border-radius:15px;text-decoration:none;text-align:center;margin:14px 0;box-shadow:0 4px 12px #7765B523';"
             +"(bar||head).after(a);var link=document.createElement('a');link.href='/android/check-update/';"
-            +"link.textContent='Check for updates';link.style.cssText='display:block;text-align:center;padding:12px;color:#4338b7;font-weight:600';"
+            +"link.textContent='Check for updates';link.style.cssText='display:block;text-align:center;padding:12px;color:#59488F;font-weight:600';"
             +"link.id='guardian-updates';var badge=document.createElement('span');badge.textContent='V"+installed+"';"
             +"badge.setAttribute('aria-label','Installed version "+installed+"');link.appendChild(badge);a.after(link)})()",null);
     }
@@ -134,7 +134,7 @@ public class Home extends Activity {
             Bundle extras=new Bundle();
             extras.putBinder("android.support.customtabs.extra.SESSION",null);
             tab.putExtras(extras);
-            tab.putExtra("android.support.customtabs.extra.TOOLBAR_COLOR",0xff5046d8);
+            tab.putExtra("android.support.customtabs.extra.TOOLBAR_COLOR",0xff7765B5);
             external(tab);
         } catch(Exception e){toast("Please try signing in again.");}
     }
@@ -177,7 +177,7 @@ public class Home extends Activity {
             while((line=reader.readLine())!=null)design.append(line).append((char)10);
         }catch(java.io.IOException ignored){design.setLength(0);}
         web=new WebView(this);
-        web.setBackgroundColor(0xfff4f5fc);
+        web.setBackgroundColor(0xffF8F9FD);
         current=new java.lang.ref.WeakReference<>(this);
         root.addView(web,-1,-1);
         launch=new Launch(this);
@@ -187,7 +187,7 @@ public class Home extends Activity {
         Button retry=new Button(this, null, android.R.attr.borderlessButtonStyle);
         retry.setText("Taking longer than usual · Retry");
         retry.setAllCaps(false);
-        retry.setTextColor(0xff4439ba);
+        retry.setTextColor(0xff59488F);
         retry.setVisibility(View.GONE);
         FrameLayout.LayoutParams placement=new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
         placement.bottomMargin=(int)(24*getResources().getDisplayMetrics().density);

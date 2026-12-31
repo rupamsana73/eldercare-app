@@ -14,7 +14,7 @@
 {% endif %}
 
 {% if "Android" in request.META.HTTP_USER_AGENT and "wv)" in request.META.HTTP_USER_AGENT and "MediguardianUpdater/" not in request.META.HTTP_USER_AGENT %}
-<aside id="legacy-update" hidden style="padding:16px;margin:0 0 18px;background:white;border:1px solid #deddf8;border-radius:18px">
+<aside id="legacy-update" hidden style="padding:16px;margin:0 0 18px;background:white;border:1px solid #DED9F0;border-radius:18px">
   <strong>Mediguardian update available</strong>
   <p class="mg-small" style="margin:6px 0 12px">Get in-app updates. After downloading, open the APK and choose Update.</p>
   <a class="mg-btn mg-btn--primary mg-btn--sm" href="/android/releases/Mediguardian.apk" download="Mediguardian.apk">Update</a>
@@ -34,7 +34,7 @@
 <div class="mg-card-header daily-intro">
   <div style="display:flex;align-items:center;gap:clamp(10px,2vw,18px)">
     {% if not is_viewing_shared %}
-    <a href="{% url 'profile' %}" aria-label="View profile" style="display:grid;place-items:center;flex:none;width:clamp(44px,11vw,68px);aspect-ratio:1;border-radius:50%;background:#e5e6ff;color:#413ab7;font-weight:700;font-size:1.35rem;box-shadow:0 0 0 3px white,0 3px 12px #35308224;text-decoration:none">
+    <a href="{% url 'profile' %}" aria-label="View profile" style="display:grid;place-items:center;flex:none;width:clamp(44px,11vw,68px);aspect-ratio:1;border-radius:50%;background:#EDE9FA;color:#59488F;font-weight:700;font-size:1.35rem;box-shadow:0 0 0 3px white,0 3px 12px #35446A24;text-decoration:none">
       {% if user.avatar_photo %}
       <img src="{% url 'my_avatar' %}?v={{ user.avatar_photo.updated|date:'Uu' }}" alt="" style="width:clamp(44px,11vw,68px);height:clamp(44px,11vw,68px);object-fit:cover;border-radius:50%">
       {% else %}{{ user.first_name|default:user.username|slice:":1"|upper }}{% endif %}
@@ -68,7 +68,7 @@
 </section>
 {% if not is_viewing_shared %}
 <div id="install-alerts" data-owner="{{ user.pk }}" hidden>
-  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:white;padding:16px;border-radius:18px;margin:16px 0;border:1px solid #dedff5">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:white;padding:16px;border-radius:18px;margin:16px 0;border:1px solid #DED9F0">
     <div style="flex:1 1 205px"><strong>Medicine reminders</strong>
       <small style="display:block;color:var(--mg-muted)">Get alerts on this device. Medicine, dose and Taken can appear on your lock screen. <a href="#device-alerts">Options</a></small>
     </div>
@@ -83,18 +83,18 @@
   <template id="notice-template"><form method="post" data-taken="{% url 'notification_taken' 987654 %}" action="{% url 'notification_read' 987654 %}">{% csrf_token %}<button type="submit"><strong></strong><span></span><small></small></button></form></template>
 <section id="device-alerts"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 0 1 14 0q0 5 2 7H3q2-2 2-7Zm5 10q2 3 4 0"/></svg><div><strong>Device reminders</strong><output aria-live="polite">Checking this browser…</output>
  <label id="detail-pref" hidden style="margin-top:.55rem;cursor:pointer;font-size:.9rem">
-   <input type="checkbox" checked style="vertical-align:middle;accent-color:#4a46cf"> Show medicine, dose &amp; Taken
+   <input type="checkbox" checked style="vertical-align:middle;accent-color:#7765B5"> Show medicine, dose &amp; Taken
    <small style="display:block;color:var(--mg-muted)">Visible on the lock screen. Anyone with access could mark a dose taken. Use only on a personal device.</small>
  </label></div>
  <div class="device-buttons"><button type="button" hidden></button></div>
- <details style="grid-column:1/-1;width:100%;min-width:0;border-top:1px solid #e1e5f3;padding-top:12px">
+ <details style="grid-column:1/-1;width:100%;min-width:0;border-top:1px solid #DED9F0;padding-top:12px">
    <summary style="font-weight:650;cursor:pointer">Voice reminder</summary>
-   <label style="display:block;margin:12px 0"><input id="voice-pref" type="checkbox" checked style="accent-color:#4a46cf"> Play voice when the app is visible</label>
+   <label style="display:block;margin:12px 0"><input id="voice-pref" type="checkbox" checked style="accent-color:#7765B5"> Play voice when the app is visible</label>
    <small>Voice requires medicine details and the app on screen. Turn up media volume before the preview.</small>
    <small id="voice-cache" style="display:block;color:var(--mg-muted)" role="status"></small>
    <button id="voice-try" class="mg-btn mg-btn--outline" style="width:100%;margin:12px 0" type="button">Play voice + vibration</button>
    <small style="display:block;margin-bottom:8px" id="voice-result" role="status"></small>
-   <section style="margin-top:12px;padding:14px;border-radius:16px;background:#f3f4ff;color:#282952">
+   <section style="margin-top:12px;padding:14px;border-radius:16px;background:#F8F9FD;color:#35446A">
      <strong>When the app is closed</strong>
      <p style="font-size:.9rem;margin:6px 0">Android controls sound and vibration. Set up once on this phone.</p>
      <ol style="padding-left:18px;font-size:.9rem;line-height:1.55">
@@ -109,7 +109,7 @@
  </details>
 </section>
 </dialog>
-<link rel="stylesheet" href="{% static 'css/notices.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'css/notices.css' %}?v=9">
 <script src="{% static 'js/notices.js' %}?v=3" defer></script>
 <script src="{% static 'js/device.js' %}?v=5" defer></script>
 {% endif %}
@@ -325,7 +325,7 @@
   const drugs = JSON.parse(document.getElementById("drug-data").textContent);
 
   const grid = { color: "#e3ebe7" };
-  const tick = { color: "#566a63", font: { size: 13 } };
+  const tick = { color: "#596583", font: { size: 13 } };
   const base = {
     responsive: true,
     maintainAspectRatio: false,
@@ -342,7 +342,7 @@
         datasets: [{
           label: "Adherence %",
           data: weekly.map((d) => d.adherence),
-          backgroundColor: weekly.map((d) => (d.total === 0 ? "#cfdcd6" : "#5254da")),
+          backgroundColor: weekly.map((d) => (d.total === 0 ? "#cfdcd6" : "#7765B5")),
           borderRadius: 8,
           maxBarThickness: 44,
         }],
@@ -361,7 +361,7 @@
           {
             label: "Taken",
             data: monthly.map((d) => d.taken),
-            borderColor: "#5254da",
+            borderColor: "#7765B5",
             backgroundColor: "rgba(83,85,213,.14)",
             fill: true,
             tension: 0.35,
@@ -370,7 +370,7 @@
           {
             label: "Missed",
             data: monthly.map((d) => d.missed),
-            borderColor: "#A3232B",
+            borderColor: "#a3232b",
             backgroundColor: "rgba(163,35,43,.08)",
             fill: true,
             tension: 0.35,
@@ -390,7 +390,7 @@
         labels: drugs.map((d) => d.label),
         datasets: [{
           data: drugs.map((d) => d.count),
-          backgroundColor: ["#142959", "#5254da", "#80BFA7", "#4F9B84", "#A8D3C3", "#226150", "#5F7C73"],
+          backgroundColor: ["#35446A", "#7765B5", "#B7AFD2", "#51877C", "#9585CD", "#59488F", "#596583"],
           borderWidth: 2,
           borderColor: "#fff",
         }],

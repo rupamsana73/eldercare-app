@@ -87,7 +87,7 @@ public class Alarm extends BroadcastReceiver {
         boolean test = minute == TEST;
         PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, Home.class).setAction("dashboard"), PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder builder = new Notification.Builder(c, CHANNEL)
-                .setSmallIcon(c.getResources().getIdentifier("notification_mark","drawable",c.getPackageName())).setColor(0xff5042db)
+                .setSmallIcon(c.getResources().getIdentifier("notification_mark","drawable",c.getPackageName())).setColor(0xff7765B5)
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setContentTitle(test ? "Mediguardian • Test only" : "Medicine reminder")
                 .setContentText(test ? "Sound and vibration test. No dose is due from this test." : "Check your schedule before taking your medicine.")

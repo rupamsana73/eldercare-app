@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Mediguardian">
-  <rect width="64" height="64" rx="16" fill="#153D35"/>
-  <path d="M20 46V18h7l5 12 5-12h7v28h-6V29l-4.5 11h-3L26 29v17z" fill="#80BFA7"/>
-  <circle cx="47" cy="20" r="5" fill="#80BFA7"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-label="Mediguardian">
+  <rect width="108" height="108" rx="30" fill="#7765B5"/>
+  <g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="white" d="M54 24Q65 30 79 32V50C79 67 68 78 54 85C40 78 29 67 29 50V32Q43 30 54 24Z"/>
+    <path stroke="#EDE9FA" d="M25 54H42L49 40L58 66L65 51H81"/>
+  </g>
 </svg>
