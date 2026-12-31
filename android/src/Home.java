@@ -161,6 +161,12 @@ public class Home extends Activity {
         FrameLayout root=new FrameLayout(this);
         root.setFitsSystemWindows(true);
         root.setBackgroundColor(Color.WHITE);
+        StringBuilder design=new StringBuilder();
+        try(java.io.BufferedReader reader=new java.io.BufferedReader(new java.io.InputStreamReader(
+            getResources().openRawResource(getResources().getIdentifier("guardian_ui","raw",getPackageName())),"UTF-8"))){
+            String line;
+            while((line=reader.readLine())!=null)design.append(line).append((char)10);
+        }catch(java.io.IOException ignored){design.setLength(0);}
         web=new WebView(this);
         current=new java.lang.ref.WeakReference<>(this);
         root.addView(web,-1,-1);
@@ -216,6 +222,9 @@ public class Home extends Activity {
 
                 if(local(Uri.parse(url))&&Uri.parse(url).getPath().endsWith("/logout/"))reset=true;
             }
+            @Override public void onPageCommitVisible(WebView w,String url){
+                if(local(Uri.parse(url)))w.evaluateJavascript(design.toString(),null);
+            }
             @Override public void onPageFinished(WebView w,String url){
                 Uri u=Uri.parse(url);
                 if(!local(u))return;
@@ -228,6 +237,7 @@ public class Home extends Activity {
                 CookieManager.getInstance().flush();
                 if(!url.equals(w.getUrl()))return;
                 retry.setVisibility(View.GONE);
+                w.evaluateJavascript(design.toString(),null);
                 int page=navigation;
                 w.evaluateJavascript("(function(){if(!document.head)return false;var s=document.createElement('style');"
                     +"s.textContent='#care-launch,#install-alerts,#device-alerts{display:none!important}';document.head.appendChild(s);"

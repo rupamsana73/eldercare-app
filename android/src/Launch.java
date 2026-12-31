@@ -9,7 +9,8 @@ import android.animation.ValueAnimator;
 final class Launch extends View {
     final long started=SystemClock.uptimeMillis();
     final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
-    final Path beat=new Path();
+    final android.graphics.drawable.Drawable logo;
+    final Path mask=new Path();
     final float density;
     final boolean motion=ValueAnimator.areAnimatorsEnabled();
     Launch(Context c){
@@ -21,8 +22,9 @@ final class Launch extends View {
         paint.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
         paint.setStrokeCap(Paint.Cap.ROUND);
         paint.setStrokeJoin(Paint.Join.ROUND);
-        beat.moveTo(-29,0);beat.lineTo(-15,0);beat.lineTo(-6,-21);
-        beat.lineTo(6,21);beat.lineTo(15,0);beat.lineTo(29,0);
+        logo=c.getDrawable(c.getResources().getIdentifier("logo","drawable",c.getPackageName()));
+        logo.setBounds(-45,-45,45,45);
+        mask.addRoundRect(-45,-45,45,45,25,25,Path.Direction.CW);
     }
     @Override protected void onDraw(Canvas c){
         float t=(SystemClock.uptimeMillis()-started)/1400f;
@@ -33,9 +35,9 @@ final class Launch extends View {
         c.scale(density,density);
         paint.setColor(0xffecebff);c.drawCircle(0,0,62+pulse*5,paint);
         c.save();c.scale(1+.055f*pulse,1+.055f*pulse);
-        paint.setColor(0xff4e45db);c.drawRoundRect(-43,-43,43,43,23,23,paint);
-        paint.setColor(Color.WHITE);paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(6);c.drawPath(beat,paint);c.restore();
+        c.clipPath(mask);
+        logo.draw(c);
+        c.restore();
         paint.setStyle(Paint.Style.FILL);paint.setColor(0xff191e40);
         paint.setTextSize(27);c.drawText("Mediguardian",0,106,paint);
         for(int n=0;n<3;n++){

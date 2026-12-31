@@ -74,7 +74,7 @@ public class Dose extends BroadcastReceiver {
         Notification.Action.Builder taken=new Notification.Action.Builder(android.R.drawable.checkbox_on_background,"Taken",operation(c,key,"taken"));
         if(Build.VERSION.SDK_INT>=31)taken.setAuthenticationRequired(true);
         Notification.Builder n=new Notification.Builder(c,Alarm.CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setVisibility(Notification.VISIBILITY_PRIVATE)
+            .setSmallIcon(c.getResources().getIdentifier("notification_mark","drawable",c.getPackageName())).setColor(0xff5042db).setVisibility(Notification.VISIBILITY_PRIVATE)
             .setCategory(Notification.CATEGORY_REMINDER).setTimeoutAfter(left)
             .setContentTitle(item.optString("name")).setContentText(text)
             .setStyle(new Notification.BigTextStyle().bigText(text)).setContentIntent(open)

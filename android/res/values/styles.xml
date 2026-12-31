@@ -7,6 +7,6 @@
         <item name="android:windowLightNavigationBar">true</item>
         <item name="android:colorAccent">#5046D8</item>
         <item name="android:windowSplashScreenBackground">#F7F8FF</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/logo</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/guardian</item>
     </style>
 </resources>

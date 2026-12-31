@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.mediguardian.reminders" android:versionCode="5" android:versionName="0.5">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.mediguardian.reminders" android:versionCode="6" android:versionName="0.6">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
@@ -7,7 +7,7 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
-    <application android:usesCleartextTraffic="false" android:label="Mediguardian" android:allowBackup="false" android:icon="@drawable/logo" android:theme="@style/CareTheme">
+    <application android:usesCleartextTraffic="false" android:label="Mediguardian" android:allowBackup="false" android:icon="@mipmap/guardian" android:roundIcon="@mipmap/guardian" android:theme="@style/CareTheme">
         <service android:name=".Sync" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE"/>
         <activity android:name=".Home" android:windowSoftInputMode="adjustResize" android:launchMode="singleTask" android:exported="true">
             <intent-filter>
