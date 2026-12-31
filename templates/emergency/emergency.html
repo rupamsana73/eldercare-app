@@ -136,7 +136,7 @@
 
   if (sosButton) {
     sosButton.addEventListener("click", async () => {
-      if (sosButton.disabled || !(await window.mgConfirm("This alerts your linked care members in Medigurdian. It does not call emergency services.", "sos"))) return;
+      if (sosButton.disabled || !(await window.mgConfirm("This alerts your linked care members in Mediguardian. It does not call emergency services.", "sos"))) return;
       sosButton.disabled = true;
       sosButton.setAttribute("aria-busy", "true");
       try {

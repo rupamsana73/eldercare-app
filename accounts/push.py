@@ -245,12 +245,12 @@ def check_while_awake():
 
 def manifest(request):
     return JsonResponse({
-        "id": "/", "name": "Medigurdian", "short_name": "Medigurdian",
+        "id": "/", "name": constants.BRAND_NAME, "short_name": constants.BRAND_NAME,
         "start_url": "/dashboard/", "scope": "/", "display": "standalone",
         "background_color": "#f5f6fc", "theme_color": "#4846c7",
         "icons": [{"src": f"/app-icon/{s}.png", "sizes": f"{s}x{s}", "type": "image/png"}
                   for s in (192, 512)],
-    }, content_type="application/manifest+json")
+    }, content_type="application/manifest+json", headers={"Cache-Control": "no-cache"})
 
 
 def icon(request, size):

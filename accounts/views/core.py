@@ -134,7 +134,7 @@ def onboarding(request):
 @login_required
 @require_GET
 def export_data(request):
-    """Download a JSON copy of the user's own Medigurdian data."""
+    """Download a JSON copy of the user's own Mediguardian data."""
     from accounts.models import (
         EmergencyContact,
         HealthRecord,
@@ -211,7 +211,7 @@ def export_data(request):
 
     audit.log(request, "data_export", detail="Downloaded personal data export")
     response = JsonResponse(payload, json_dumps_params={"indent": 2})
-    response["Content-Disposition"] = 'attachment; filename="medigurdian-data.json"'
+    response["Content-Disposition"] = 'attachment; filename="mediguardian-data.json"'
     return response
 
 

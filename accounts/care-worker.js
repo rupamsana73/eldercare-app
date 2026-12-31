@@ -42,7 +42,7 @@ self.addEventListener('push', event => event.waitUntil((async () => {
     icon: '/app-icon/192.png', timestamp: Date.now(),
     data: {id, ticket:details ? payload.ticket : null}
   };
-  const title = details ? 'Time to take your medicine' : test ? 'Medigurdian · Test alert' : 'Medigurdian · Reminder';
+  const title = details ? 'Time to take your medicine' : test ? 'Mediguardian · Test alert' : 'Mediguardian · Reminder';
   if (!test && id) {
     options.requireInteraction = true;
     options.silent = false;

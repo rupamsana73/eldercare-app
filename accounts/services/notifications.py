@@ -59,7 +59,7 @@ def send_email(user, title, message, url=""):
         body = f"{message}\n\n{base}{url}"
     try:
         send_mail(
-            subject=f"Medigurdian — {title}",
+            subject=f"Mediguardian — {title}",
             message=body,
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[user.email],

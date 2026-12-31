@@ -1,4 +1,4 @@
-"""Shared constants for Medigurdian.
+"""Shared constants for Mediguardian.
 
 Centralising choices and permission keys avoids drift between models, forms,
 templates and tests.
@@ -10,7 +10,7 @@ from django.db import models
 # ---------------------------------------------------------------------------
 # Branding
 # ---------------------------------------------------------------------------
-BRAND_NAME = "Medigurdian"
+BRAND_NAME = "Mediguardian"
 BRAND_TAGLINE = "Your Health, Our Responsibility."
 
 

@@ -83,7 +83,7 @@
     {% if query or status_filter %}
     <h2>No matching medicines</h2><a href="{% url 'manage_medicine' %}{% if is_viewing_shared %}?owner={{ owner.pk }}{% endif %}">Clear filters</a>
     {% else %}<h2>No medicines yet</h2>
-    <p class="mg-muted">Add your first medicine and Medigurdian builds a schedule with reminders for each dose.</p>
+    <p class="mg-muted">Add your first medicine and Mediguardian builds a schedule with reminders for each dose.</p>
     {% if can_manage %}
       <a class="mg-btn mg-btn--primary" href="{% url 'add_medicine' %}">Add my first medicine</a>
     {% endif %}

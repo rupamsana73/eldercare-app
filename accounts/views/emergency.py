@@ -151,7 +151,7 @@ def make_primary(request, contact_id):
 def sos_start(request):
     """Record that the user opened the SOS flow.
 
-    Medigurdian does **not** contact emergency services itself. This endpoint
+    Mediguardian does **not** contact emergency services itself. This endpoint
     creates an audit entry and an in-app notification for care members so the
     UI can state exactly what happened.
     """
@@ -166,7 +166,7 @@ def sos_start(request):
             member,
             title=f"SOS opened by {request.user.get_full_name() or request.user.username}",
             message=(
-                "They opened the emergency screen in Medigurdian. No call has been "
+                "They opened the emergency screen in Mediguardian. No call has been "
                 "placed automatically — please try to reach them."
             ),
             notification_type=constants.NotificationType.SYSTEM.value,
@@ -177,7 +177,7 @@ def sos_start(request):
             "success": True,
             "notified": len(recipients),
             "message": (
-                "Your care circle has been alerted in Medigurdian. "
+                "Your care circle has been alerted in Mediguardian. "
                 "No call was placed automatically — tap a contact to call them now."
                 if recipients
                 else "No care members are linked yet, so nobody was alerted. "

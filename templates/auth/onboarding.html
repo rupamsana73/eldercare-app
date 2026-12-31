@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}How will you use Medigurdian?{% endblock %}
+{% block title %}How will you use Mediguardian?{% endblock %}
 {% block main_class %}mg-main--narrow{% endblock %}
 {% block content %}
 <div class="mg-card">
-  <h1>How will you use Medigurdian?</h1>
+  <h1>How will you use Mediguardian?</h1>
   <p class="mg-muted">Choose the option that fits you. You can change it later in your profile.</p>
   <form method="post" action="{% url 'onboarding' %}">
     {% csrf_token %}

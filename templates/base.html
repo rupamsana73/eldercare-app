@@ -4,9 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#4846c7">
+  <meta name="application-name" content="{{ BRAND_NAME }}">
+  <meta name="apple-mobile-web-app-title" content="{{ BRAND_NAME }}">
   <link rel="manifest" href="/care.webmanifest">
-  <meta name="description" content="Medigurdian — a calm, accessible way to manage medicines, health records and emergency contacts. Your Health, Our Responsibility.">
-  <title>{% block title %}{{ page_title|default:"Medigurdian" }}{% endblock %} · {{ BRAND_NAME }}</title>
+  <meta name="description" content="Mediguardian — a calm, accessible way to manage medicines, health records and emergency contacts. Your Health, Our Responsibility.">
+  <title>{% block title %}{{ page_title|default:"Mediguardian" }}{% endblock %} · {{ BRAND_NAME }}</title>
   <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/medigurdian.css' %}">
   <link rel="stylesheet" href="{% static 'css/edition.css' %}?v=1">
@@ -47,7 +49,7 @@
     <path opacity=".28" d="M2 12h5l3-8 4 16 3-8h5"/>
     <path d="M2 12h5l3-8 4 16 3-8h5" pathLength="1" stroke-dasharray="1 1"/>
   </svg>
-  Medigurdian
+  Mediguardian
 </div>
 <script>
 (() => {
@@ -172,7 +174,7 @@
             Alerts<span class="mg-nav-badge" data-unread-badge {% if not UNREAD_NOTIFICATION_COUNT %}hidden{% endif %}>{{ UNREAD_NOTIFICATION_COUNT|default:0 }}</span>
           </a>
           <a class="mg-nav-link" href="{% url 'profile' %}" {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %}><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0"/></svg>Profile</a>
-          <form method="post" action="{% url 'logout' %}" data-confirm-kind="logout" data-confirm="Sign out of Medigurdian on this device?" class="d-inline m-0">
+          <form method="post" action="{% url 'logout' %}" data-confirm-kind="logout" data-confirm="Sign out of Mediguardian on this device?" class="d-inline m-0">
             {% csrf_token %}
             <button type="submit" class="mg-nav-link" style="border:0;cursor:pointer"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg>Sign out</button>
           </form>
@@ -240,7 +242,7 @@
     <div class="mg-footer-inner">
       <div>
         <strong>{{ BRAND_NAME }}</strong>
-        <div class="mg-small">Medigurdian supports your care — it does not replace a doctor.</div>
+        <div class="mg-small">Mediguardian supports your care — it does not replace a doctor.</div>
       </div>
       <div class="mg-small">
         <a href="{% url 'privacy' %}">Privacy policy</a> ·
@@ -269,7 +271,7 @@
   </div>
 </dialog>
 <script src="{% static 'js/app.js' %}?v=6" defer></script>
-<script src="{% static 'js/medicine-voice.js' %}?v=4" {% if user.is_authenticated %}data-voice="{% static 'audio/medicine.wav' %}"{% endif %} defer></script>
+<script src="{% static 'js/medicine-voice.js' %}?v=5" {% if user.is_authenticated %}data-voice="{% static 'audio/medicine.wav' %}"{% endif %} defer></script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

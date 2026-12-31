@@ -26,13 +26,13 @@
     setup.disabled = true;
     try {
       const reg = await ready;
-      await reg.showNotification('Medigurdian · Sound settings', {
+      await reg.showNotification('Mediguardian · Sound settings', {
         body:'Setup only. Long-press here, then open Settings to choose Sound and Vibration.',
         icon:'/app-icon/192.png', tag:'medigurdian-sound-setup', silent:true
       });
       result.textContent = 'Swipe down and hold the silent setup notification. No dose was created.';
     } catch {
-      result.textContent = 'Could not show setup. Long-press your next Medigurdian notification instead.';
+      result.textContent = 'Could not show setup. Long-press your next Mediguardian notification instead.';
     } finally { setup.disabled = false; }
   };
   function vibrate() {

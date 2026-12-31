@@ -1,4 +1,4 @@
-"""Root URL configuration for Medigurdian."""
+"""Root URL configuration for Mediguardian."""
 
 from django.conf import settings
 from django.conf.urls.static import static
@@ -7,8 +7,8 @@ from django.urls import include, path
 
 from accounts import views as account_views
 
-admin.site.site_header = "Medigurdian administration"
-admin.site.site_title = "Medigurdian"
+admin.site.site_header = "Mediguardian administration"
+admin.site.site_title = "Mediguardian"
 admin.site.index_title = "Platform administration"
 
 urlpatterns = [

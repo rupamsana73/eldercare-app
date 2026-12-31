@@ -103,7 +103,7 @@ def _send_invitation_email(invitation):
     url = f"{base}{reverse('care_accept', args=[invitation.token])}"
     owner_name = invitation.owner.get_full_name() or invitation.owner.username
     body = (
-        f"{owner_name} invited you to join their Medigurdian care circle "
+        f"{owner_name} invited you to join their Mediguardian care circle "
         f"as a {invitation.get_role_display().lower()}.\n\n"
         f"{('Message: ' + invitation.message + chr(10) + chr(10)) if invitation.message else ''}"
         f"Review your invitation here (expires {invitation.expires_at:%d %b %Y}):\n{url}\n\n"
@@ -114,9 +114,9 @@ def _send_invitation_email(invitation):
     try:
         if key and sender:
             payload = {
-                "sender": {"name": "Medigurdian", "email": sender},
+                "sender": {"name": "Mediguardian", "email": sender},
                 "to": [{"email": invitation.email}],
-                "subject": "Your Medigurdian Care Circle invitation",
+                "subject": "Your Mediguardian Care Circle invitation",
                 "textContent": body,
             }
             connection = HTTPSConnection("api.brevo.com", timeout=8)
@@ -136,7 +136,7 @@ def _send_invitation_email(invitation):
             return "unconfigured"
         from django.core.mail import send_mail
         result = send_mail(
-            subject="Your Medigurdian Care Circle invitation",
+            subject="Your Mediguardian Care Circle invitation",
             message=body,
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[invitation.email],
@@ -224,7 +224,7 @@ def revoke(link, *, actor=None):
         title="Care access revoked",
         message=(
             f"{link.owner.get_full_name() or link.owner.username} removed your access "
-            "to their Medigurdian information."
+            "to their Mediguardian information."
         ),
         notification_type=constants.NotificationType.CARE_ACCEPTED.value,
     )

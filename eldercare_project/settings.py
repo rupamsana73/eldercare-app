@@ -1,5 +1,5 @@
 """
-Django settings for the Medigurdian elderly care platform.
+Django settings for the Mediguardian elderly care platform.
 
 Project layout: ``eldercare_project`` (project package) + ``accounts`` (main app).
 All deployment-specific values are read from environment variables so the same
@@ -16,7 +16,7 @@ DATABASE_URL            postgres://... (falls back to local SQLite)
 GOOGLE_CLIENT_ID        Google OAuth 2.0 client id
 GOOGLE_CLIENT_SECRET    Google OAuth 2.0 client secret
 SITE_DOMAIN             Hostname used for django.contrib.sites (e.g. medigurdian.onrender.com)
-SITE_NAME               Display name (default: Medigurdian)
+SITE_NAME               Display name (default: Mediguardian)
 GOOGLE_AUTH_ENABLED     "True" to expose the "Continue with Google" button
 EMAIL_*                 SMTP configuration (console backend when unset)
 SECURE_SSL_REDIRECT     "True" in production (default: not DEBUG)
@@ -191,7 +191,7 @@ LOGOUT_REDIRECT_URL = '/'
 
 SITE_ID = 1
 SITE_DOMAIN = get_env('SITE_DOMAIN', 'localhost:8000')
-SITE_NAME = get_env('SITE_NAME', 'Medigurdian')
+SITE_NAME = get_env('SITE_NAME', 'Mediguardian')
 SITE_PROTOCOL = get_env('SITE_PROTOCOL', 'http' if DEBUG else 'https')
 
 # django-allauth
@@ -290,7 +290,7 @@ EMAIL_USE_TLS = get_env('EMAIL_USE_TLS', 'False', bool)
 EMAIL_USE_SSL = get_env('EMAIL_USE_SSL', 'False', bool)
 EMAIL_HOST_USER = get_env('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = get_env('EMAIL_HOST_PASSWORD', '')
-DEFAULT_FROM_EMAIL = get_env('DEFAULT_FROM_EMAIL', 'Medigurdian <no-reply@medigurdian.local>')
+DEFAULT_FROM_EMAIL = get_env('DEFAULT_FROM_EMAIL', 'Mediguardian <no-reply@medigurdian.local>')
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
 

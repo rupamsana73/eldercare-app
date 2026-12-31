@@ -538,9 +538,9 @@
       "are you ai",
       "are you a bot"
     ],
-    "bn": "আমি Medigurdian-এর নিজস্ব সহকারী। লেখা নিয়ম আর তোমার সময়সূচি থেকে উত্তর দিই।",
-    "bl": "Ami Medigurdian er nijer assistant. Lekha niyom ar tomar schedule theke uttor di.",
-    "en": "I’m Medigurdian’s built-in assistant. I use written rules and your own schedule to answer."
+    "bn": "আমি Mediguardian-এর নিজস্ব সহকারী। লেখা নিয়ম আর তোমার সময়সূচি থেকে উত্তর দিই।",
+    "bl": "Ami Mediguardian er nijer assistant. Lekha niyom ar tomar schedule theke uttor di.",
+    "en": "I’m Mediguardian’s built-in assistant. I use written rules and your own schedule to answer."
   },
   "morning_hi": {
     "match": [
@@ -975,7 +975,7 @@
     ],
     "bn": "ভালো আছি! তুমি কেমন আছো? এই অ্যাপে তোমাকে কীভাবে সাহায্য করতে পারি?",
     "bl": "Bhalo achi! Tumi kemon acho? Ei app e tomake ki bhabe help korte pari?",
-    "en": "I’m doing well! How are you? What can I help you with in Medigurdian?"
+    "en": "I’m doing well! How are you? What can I help you with in Mediguardian?"
   },
   "thanks": {
     "match": [
@@ -1027,9 +1027,9 @@
       "tomar naam",
       "tor nam"
     ],
-    "bn": "আমি Medigurdian-এর সহকারী। তোমার সময়সূচি দেখাতে আর অ্যাপ ব্যবহার করতে সাহায্য করি।",
-    "bl": "Ami Medigurdian er assistant. Tomar schedule dekhate ar app use korte help kori.",
-    "en": "I’m your Medigurdian assistant. I can show your schedule and help you use the app."
+    "bn": "আমি Mediguardian-এর সহকারী। তোমার সময়সূচি দেখাতে আর অ্যাপ ব্যবহার করতে সাহায্য করি।",
+    "bl": "Ami Mediguardian er assistant. Tomar schedule dekhate ar app use korte help kori.",
+    "en": "I’m your Mediguardian assistant. I can show your schedule and help you use the app."
   },
   "hello": {
     "match": [
