@@ -4,6 +4,28 @@
 {% block title %}Create your account{% endblock %}
 {% block main_class %}entry{% endblock %}
 
+{% block extra_head %}
+<style>
+.guest .entry-grid .mg-card{border:1px solid #dfe2f4;box-shadow:0 18px 52px #26215f10,0 3px 10px #26215f06}
+.guest .entry-grid .google-entry{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:24px;min-height:52px;border:1px solid #bdc4db;border-radius:14px;background:white;color:#1e223a;font-size:1rem;font-weight:600;box-shadow:0 2px 5px #2529650a}
+.guest .entry-grid .google-entry:hover{border-color:#6366d8;background:#f6f7ff}
+.guest .entry-grid .google-entry:focus-visible{outline:3px solid #635bdf;outline-offset:3px}
+.entry-grid .entry-or{font-size:.82rem;margin:1.4rem 0}
+.entry-grid .mg-card .mg-btn--primary{min-height:50px;border-radius:14px;box-shadow:0 5px 16px #4743c82b}
+.entry-grid .sign-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:600}
+
+.entry-grid .signup-card h1{font-size:clamp(1.65rem,6vw,2.3rem);letter-spacing:-.035em}
+.signup-card .mg-field{min-width:0}
+.signup-card .mg-help ul{padding-left:1.2em;margin:.4rem 0}
+.signup-card .mg-help{font-size:.86rem;line-height:1.5}
+.signup-card .google-entry svg{flex:none}
+.signup-card .mg-field:has(input[type=password]) .mg-help{color:var(--mg-muted)}
+.signup-card .mg-field input:focus-visible{outline:3px solid #615bdd38;border-color:#5149d5}
+.signup-card .signup-switch{text-align:center;margin:1.25rem 0}
+.signup-card .signup-switch a{font-weight:700}
+.signup-card .fine{text-align:center}
+</style>
+{% endblock %}
 {% block content %}
 <div class="entry-grid">
 <aside><p class="kicker">Mediguardian</p>
@@ -11,15 +33,16 @@
 <p>Add your first medicine, set a time and invite someone you trust when you’re ready.</p>
 <p class="fine">Sharing is optional. You choose who can see your records.</p>
 </aside>
-<div class="mg-card">
+<div class="mg-card signup-card">
   <h1>Create an account</h1>
-  <p class="mg-muted">Choose Google or enter your details below.</p>
+  <p class="mg-muted">{% if GOOGLE_AUTH_ENABLED %}Use Google or sign up with your email.{% else %}Sign up with your email.{% endif %}</p>
 
   {% if GOOGLE_AUTH_ENABLED %}
     <a class="mg-btn mg-btn--outline mg-btn--block google-entry" href="{% provider_login_url 'google' process='signup' %}">
+      {% include 'account/_google_icon.html' %}
       Sign up with Google
     </a>
-    <div class="entry-or">or</div>
+    <div class="entry-or">or use email</div>
   {% endif %}
 
   <form method="post" action="{% url 'account_signup' %}" class="mg-stack" novalidate>
@@ -28,7 +51,7 @@
     <button type="submit" class="mg-btn mg-btn--primary mg-btn--block">Create account</button>
   </form>
 
-  <p class="mg-small mg-muted" style="margin-top:1.2rem">
+  <p class="mg-small mg-muted signup-switch">
     Already registered? <a href="{% url 'account_login' %}">Sign in</a>.
   </p>
   <p class="fine"><a href="{% url 'privacy' %}">Privacy policy</a> · <a href="{% url 'terms' %}">Terms of service</a></p>

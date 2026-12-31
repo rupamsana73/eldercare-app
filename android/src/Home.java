@@ -1,0 +1,287 @@
+package app.mediguardian.reminders;
+
+import android.app.*;
+import android.content.*;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.*;
+import android.provider.Settings;
+import android.view.*;
+import android.webkit.*;
+import android.widget.*;
+import java.security.*;
+import java.util.Locale;
+
+public class Home extends Activity {
+    WebView web;
+    Launch launch;
+    boolean fading, enabling;
+    int navigation;
+    boolean notificationsAllowed(){
+        NotificationManager nm=getSystemService(NotificationManager.class);
+        NotificationChannel ch=nm.getNotificationChannel(Alarm.CHANNEL);
+        return nm.areNotificationsEnabled() && ch!=null && ch.getImportance()!=NotificationManager.IMPORTANCE_NONE;
+    }
+    void activate(){
+        if(!notificationsAllowed())return;
+        enabling=false;
+        getSharedPreferences("setup",0).edit().putBoolean("paused",false).apply();
+        if(!Sync.active(this))Sync.enable(this,()->{
+            if(isDestroyed())return;
+            reminderLink();
+            if(!Sync.active(this))toast("Sign in to sync reminders.");
+            else if(Sync.state(this).getLong("checked",0)==0)toast("Waiting for a connection to sync reminders.");
+        });
+        reminderLink();
+    }
+    void notificationAction(){
+        NotificationManager nm=getSystemService(NotificationManager.class);
+        SharedPreferences prefs=getSharedPreferences("setup",0);
+        if(!notificationsAllowed()){
+            enabling=true;
+            if(Build.VERSION.SDK_INT>=33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0
+                && (!prefs.getBoolean("permissionAsked",false)||shouldShowRequestPermissionRationale("android.permission.POST_NOTIFICATIONS"))){
+                prefs.edit().putBoolean("permissionAsked",true).apply();
+                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},43);
+                return;
+            }
+            if(!nm.areNotificationsEnabled()){
+                external(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()));
+                return;
+            }
+        } else if(!Sync.active(this)){
+            activate();return;
+        } else if(!Alarm.exact(this)){
+            external(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName())));
+            return;
+        }
+        external(new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()).putExtra(Settings.EXTRA_CHANNEL_ID,Alarm.CHANNEL));
+    }
+    void reveal(int page){
+        if(page!=navigation || isDestroyed())return;
+        if(launch==null)return;
+        if(fading)return;
+        long delay=launch.motion ? Math.max(0,1800+launch.started-SystemClock.uptimeMillis()) : 0;
+        launch.postDelayed(()->{
+            if(page!=navigation||launch==null||fading||isDestroyed())return;
+            fading=true;
+            launch.animate().alpha(0).setDuration(launch.motion?200:0).withEndAction(()->{
+                ((ViewGroup)launch.getParent()).removeView(launch);
+                launch=null;
+
+            }).start();
+        },delay);
+    }
+    void reminderLink(){
+        if(isDestroyed()||web.getUrl()==null||!local(Uri.parse(web.getUrl())))return;
+        String label=!notificationsAllowed()||!Sync.active(this)?"Turn on notifications":
+            !Alarm.exact(this)?"Allow precise reminders":"Notifications on · Settings";
+        web.evaluateJavascript("(function(){var a=document.getElementById('android-settings');"
+            +"if(a){a.textContent='"+label+"';return;}"
+            +"var bar=document.querySelector('#notice-center .notice-bar');"
+            +"var head=location.pathname==='/notifications/' && document.querySelector('.mg-card-header');"
+            +"if(!bar&&!head)return;a=document.createElement('a');a.id='android-settings';"
+            +"a.href='/android/phone-settings/';a.textContent='"+label+"';"
+            +"a.style.cssText='display:block;padding:14px 12px;background:#5046d8;color:white;font-weight:600;border-radius:15px;text-decoration:none;text-align:center;margin:14px 0;box-shadow:0 4px 12px #5046d823';"
+            +"(bar||head).after(a)})()",null);
+    }
+    ValueCallback<Uri[]> upload;
+    GeolocationPermissions.Callback location;
+    String origin;
+    boolean reset;
+    String pendingForm;
+    String dashboard=Sync.SITE+"/dashboard/";
+    boolean local(Uri u){
+        return "https".equals(u.getScheme()) && "eldercare-medigurdian.vercel.app".equals(u.getEncodedAuthority());
+    }
+    void toast(String s){ Toast.makeText(this,s,Toast.LENGTH_LONG).show(); }
+    void external(Intent i){
+        try { startActivity(i); } catch(ActivityNotFoundException e){toast("No compatible app found.");}
+    }
+    String hex(byte[] bytes){
+        StringBuilder s=new StringBuilder();
+        for(byte b:bytes)s.append(String.format(Locale.US,"%02x",b&255));
+        return s.toString();
+    }
+    void signIn(){
+        try {
+            byte[] random=new byte[32];new SecureRandom().nextBytes(random);
+            String verifier=hex(random);
+            String digest=hex(MessageDigest.getInstance("SHA-256").digest(verifier.getBytes("UTF-8")));
+            getSharedPreferences("handoff",0).edit().putString("proof",verifier)
+                .putLong("start",System.currentTimeMillis()).apply();
+            CookieManager.getInstance().flush();
+            external(new Intent(Intent.ACTION_VIEW,Uri.parse(Sync.SITE+"/android/sign-in/"+digest+"/")));
+        } catch(Exception e){toast("Please try signing in again.");}
+    }
+    boolean finishLogin(Intent intent){
+        Uri u=intent.getData();
+        if(u==null || !u.toString().matches("mediguardian://signin/[a-z0-9]{32}"))return false;
+        SharedPreferences p=getSharedPreferences("handoff",0);
+        String proof=p.getString("proof","");
+        long age=System.currentTimeMillis()-p.getLong("start",0);
+        p.edit().clear().apply();
+        if(proof.isEmpty()||age<0||age>900000){
+            toast("Please start Google sign-in again from this app.");return false;
+        }
+        // Submit from the actual HTTPS sign-in page so Django gets its normal
+        // first-party CSRF field and Origin. Both inserted values are alphanumeric.
+        pendingForm="(function(){if(location.origin!=='"+Sync.SITE+"' || location.pathname!=='/accounts/login/')return;"
+            +"var t=document.querySelector('input[name=csrfmiddlewaretoken]');if(!t)return;"
+            +"var f=document.createElement('form');f.method='POST';f.action='/android/exchange/';"
+            +"function add(k,v){var i=document.createElement('input');i.type='hidden';i.name=k;i.value=v;f.appendChild(i)}"
+            +"add('csrfmiddlewaretoken',t.value);add('verifier','"+proof+"');add('code','"+u.getLastPathSegment()+"');"
+            +"document.body.appendChild(f);f.submit()})()";
+        web.loadUrl(Sync.SITE+"/accounts/login/?android_return=1");
+        return true;
+    }
+    @Override protected void onNewIntent(Intent i){
+        super.onNewIntent(i);
+        if(!finishLogin(i)&&"dashboard".equals(i.getAction()))web.loadUrl(dashboard);
+    }
+    @Override public void onCreate(Bundle b){
+        super.onCreate(b);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        Alarm.channel(this);
+        FrameLayout root=new FrameLayout(this);
+        root.setFitsSystemWindows(true);
+        root.setBackgroundColor(Color.WHITE);
+        web=new WebView(this);
+        root.addView(web,-1,-1);
+        launch=new Launch(this);
+        root.addView(launch,-1,-1);
+        setContentView(root);
+        // Keep the app usable even if the network stalls before the first frame.
+        Button retry=new Button(this, null, android.R.attr.borderlessButtonStyle);
+        retry.setText("Taking longer than usual · Retry");
+        retry.setAllCaps(false);
+        retry.setTextColor(0xff4439ba);
+        retry.setVisibility(View.GONE);
+        FrameLayout.LayoutParams placement=new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
+        placement.bottomMargin=(int)(24*getResources().getDisplayMetrics().density);
+        root.addView(retry,placement);
+        Runnable offerRetry=()->{if(launch!=null&&!fading&&!isFinishing())retry.setVisibility(View.VISIBLE);};
+        retry.setOnClickListener(v->{retry.setVisibility(View.GONE);web.loadUrl(dashboard);});
+        launch.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener(){
+            public void onViewAttachedToWindow(View v){}
+            public void onViewDetachedFromWindow(View v){retry.removeCallbacks(offerRetry);retry.setVisibility(View.GONE);}
+        });
+        WebSettings s=web.getSettings();
+        s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(false);s.setAllowContentAccess(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
+        web.setWebViewClient(new WebViewClient(){
+            @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest req){
+                Uri uri=req.getUrl();
+                if(!req.isForMainFrame())return !local(uri);
+                if(local(uri)){
+                    if("/android/phone-settings/".equals(uri.getPath())){
+                        if(req.hasGesture())notificationAction();
+                        return true;
+                    }
+
+                    if(uri.getPath().startsWith("/accounts/google/login")){signIn();return true;}
+                    return false;
+                }
+                String scheme=uri.getScheme();
+                if("tel".equals(scheme))external(new Intent(Intent.ACTION_DIAL,uri));
+                else if("https".equals(scheme)||"mailto".equals(scheme)||"geo".equals(scheme)||"sms".equals(scheme))
+                    external(new Intent(Intent.ACTION_VIEW,uri));
+                return true;
+            }
+            @Override public void onPageStarted(WebView w,String url,android.graphics.Bitmap icon){
+                navigation++;
+                if(launch!=null){
+                    retry.removeCallbacks(offerRetry);
+                    retry.postDelayed(offerRetry,12000);
+                }
+
+                if(local(Uri.parse(url))&&Uri.parse(url).getPath().endsWith("/logout/"))reset=true;
+            }
+            @Override public void onPageFinished(WebView w,String url){
+                Uri u=Uri.parse(url);
+                if(!local(u))return;
+                if(pendingForm!=null && "/accounts/login/".equals(u.getPath()) && "1".equals(u.getQueryParameter("android_return"))){
+                    String script=pendingForm;pendingForm=null;reset=true;
+                    w.evaluateJavascript(script,null);return;
+                }
+                if(reset||"/accounts/login/".equals(u.getPath())){w.clearHistory();reset=false;}
+                CookieManager.getInstance().flush();
+                if(!url.equals(w.getUrl()))return;
+                retry.setVisibility(View.GONE);
+                int page=navigation;
+                w.evaluateJavascript("(function(){if(!document.head)return false;var s=document.createElement('style');"
+                    +"s.textContent='#care-launch,#install-alerts,#device-alerts{display:none!important}';document.head.appendChild(s);"
+                    +"return !!document.querySelector('.pulse-summary')})()",ready->{
+                    if(page!=navigation)return;
+                    if("/dashboard/".equals(u.getPath()) && "true".equals(ready) && notificationsAllowed()
+                            && !Sync.active(Home.this) && !getSharedPreferences("setup",0).getBoolean("paused",false))activate();
+                    reminderLink();
+                    w.postVisualStateCallback(page,new WebView.VisualStateCallback(){
+                        @Override public void onComplete(long id){reveal(page);}
+                    });
+                });
+                Sync.update(Home.this,null);
+            }
+            @Override public void onReceivedError(WebView w,WebResourceRequest req,WebResourceError e){
+                if(req.isForMainFrame()&&!isFinishing())new AlertDialog.Builder(Home.this)
+                    .setTitle("Couldn’t connect").setMessage("Check your connection and try again.")
+                    .setPositiveButton("Retry",(d,k)->w.loadUrl(dashboard))
+                    .setNegativeButton("Close",null).show();
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient(){
+            @Override public boolean onShowFileChooser(WebView w,ValueCallback<Uri[]> cb,FileChooserParams params){
+                if(upload!=null)upload.onReceiveValue(null);
+                upload=cb;
+                Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"image/*","application/pdf"});
+                try{startActivityForResult(pick,41);}catch(ActivityNotFoundException e){upload=null;return false;}
+                return true;
+            }
+            @Override public void onGeolocationPermissionsShowPrompt(String site,GeolocationPermissions.Callback cb){
+                if(!local(Uri.parse(site))){cb.invoke(site,false,false);return;}
+                location=cb;origin=site;
+                requestPermissions(new String[]{"android.permission.ACCESS_COARSE_LOCATION"},42);
+            }
+        });
+        web.setDownloadListener((url,agent,disposition,mime,size)->{
+            Uri u=Uri.parse(url);
+            if(!local(u))return;
+            new AlertDialog.Builder(this).setTitle("Save to Downloads?")
+                .setMessage("Files in Downloads may contain private health information.")
+                .setPositiveButton("Save",(d,k)->{
+                    DownloadManager.Request r=new DownloadManager.Request(u);
+                    String cookie=CookieManager.getInstance().getCookie(url);
+                    if(cookie!=null)r.addRequestHeader("Cookie",cookie);
+                    r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                    if(Build.VERSION.SDK_INT>=29)r.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,
+                        URLUtil.guessFileName(url,disposition,mime));
+                    try{getSystemService(DownloadManager.class).enqueue(r);}catch(RuntimeException e){toast("Unable to save file.");}
+                }).setNegativeButton("Cancel",null).show();
+        });
+        if(!finishLogin(getIntent()))web.loadUrl(dashboard);
+    }
+    @Override public void onActivityResult(int req,int result,Intent data){
+        super.onActivityResult(req,result,data);
+        if(req==41&&upload!=null){
+            Uri file=result==RESULT_OK&&data!=null?data.getData():null;
+            upload.onReceiveValue(file!=null&&"content".equals(file.getScheme())?new Uri[]{file}:null);upload=null;
+        }
+    }
+    @Override public void onRequestPermissionsResult(int r,String[] p,int[] results){
+        super.onRequestPermissionsResult(r,p,results);
+        if(r==43){enabling=false;if(notificationsAllowed())activate();else reminderLink();}
+        if(r==42&&location!=null){location.invoke(origin,results.length>0&&results[0]==0,false);location=null;}
+    }
+    @Override public void onBackPressed(){if(web.canGoBack())web.goBack();else super.onBackPressed();}
+    @Override public void onPause(){super.onPause();CookieManager.getInstance().flush();Sync.update(this,null);}
+    @Override public void onResume(){super.onResume();
+        if(enabling && notificationsAllowed())activate();
+        else Sync.update(this,null);
+        if(launch==null)reminderLink();}
+    @Override public void onDestroy(){web.destroy();super.onDestroy();}
+}
