@@ -3,3 +3,5 @@ buildAndroid/
 *.idsig
 *.jks
 *.keystore
+
+!release/Mediguardian.apk

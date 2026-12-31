@@ -13,6 +13,24 @@
   </div>
 {% endif %}
 
+{% if "Android" in request.META.HTTP_USER_AGENT and "wv)" in request.META.HTTP_USER_AGENT and "MediguardianUpdater/" not in request.META.HTTP_USER_AGENT %}
+<aside id="legacy-update" hidden style="padding:16px;margin:0 0 18px;background:white;border:1px solid #deddf8;border-radius:18px">
+  <strong>Mediguardian update available</strong>
+  <p class="mg-small" style="margin:6px 0 12px">Get in-app updates. After downloading, open the APK and choose Update.</p>
+  <a class="mg-btn mg-btn--primary mg-btn--sm" href="/android/releases/Mediguardian.apk" download="Mediguardian.apk">Update</a>
+  <button type="button" class="mg-btn mg-btn--ghost mg-btn--sm">Later</button>
+</aside>
+<script>
+(() => {
+  const box = document.getElementById('legacy-update');
+  box.querySelector('button').onclick = () => {
+    box.hidden = true;
+    sessionStorage.setItem('update-later', '1');
+  };
+  if (!sessionStorage.getItem('update-later')) box.hidden = false;
+})();
+</script>
+{% endif %}
 <div class="mg-card-header daily-intro">
   <div style="display:flex;align-items:center;gap:clamp(10px,2vw,18px)">
     {% if not is_viewing_shared %}

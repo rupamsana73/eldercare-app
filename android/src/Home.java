@@ -14,6 +14,7 @@ import java.util.Locale;
 
 public class Home extends Activity {
     WebView web;
+    final Updates updates=new Updates(this);
     static java.lang.ref.WeakReference<Home> current=new java.lang.ref.WeakReference<>(null);
     static void refreshDashboard(){
         Home h=current.get();
@@ -75,6 +76,7 @@ public class Home extends Activity {
             launch.animate().alpha(0).setDuration(launch.motion?200:0).withEndAction(()->{
                 ((ViewGroup)launch.getParent()).removeView(launch);
                 launch=null;
+                updates.check(false);
 
             }).start();
         },delay);
@@ -90,7 +92,9 @@ public class Home extends Activity {
             +"if(!bar&&!head)return;a=document.createElement('a');a.id='android-settings';"
             +"a.href='/android/phone-settings/';a.textContent='"+label+"';"
             +"a.style.cssText='display:block;padding:14px 12px;background:#5046d8;color:white;font-weight:600;border-radius:15px;text-decoration:none;text-align:center;margin:14px 0;box-shadow:0 4px 12px #5046d823';"
-            +"(bar||head).after(a)})()",null);
+            +"(bar||head).after(a);var link=document.createElement('a');link.href='/android/check-update/';"
+            +"link.textContent='Check for updates';link.style.cssText='display:block;text-align:center;padding:12px;color:#4338b7;font-weight:600';"
+            +"a.after(link)})()",null);
     }
     ValueCallback<Uri[]> upload;
     GeolocationPermissions.Callback location;
@@ -189,6 +193,7 @@ public class Home extends Activity {
             public void onViewDetachedFromWindow(View v){retry.removeCallbacks(offerRetry);retry.setVisibility(View.GONE);}
         });
         WebSettings s=web.getSettings();
+        s.setUserAgentString(s.getUserAgentString()+" MediguardianUpdater/1");
         s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);s.setAllowContentAccess(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
@@ -199,6 +204,10 @@ public class Home extends Activity {
                 Uri uri=req.getUrl();
                 if(!req.isForMainFrame())return !local(uri);
                 if(local(uri)){
+                    if("/android/check-update/".equals(uri.getPath())){
+                        if(req.hasGesture())updates.check(true);
+                        return true;
+                    }
                     if("/android/phone-settings/".equals(uri.getPath())){
                         if(req.hasGesture())notificationAction();
                         return true;
@@ -304,10 +313,10 @@ public class Home extends Activity {
         if(r==42&&location!=null){location.invoke(origin,results.length>0&&results[0]==0,false);location=null;}
     }
     @Override public void onBackPressed(){if(web.canGoBack())web.goBack();else super.onBackPressed();}
-    @Override public void onPause(){super.onPause();CookieManager.getInstance().flush();Sync.update(this,null);}
-    @Override public void onResume(){super.onResume();
+    @Override public void onPause(){updates.pause();super.onPause();CookieManager.getInstance().flush();Sync.update(this,null);}
+    @Override public void onResume(){super.onResume();updates.resume();
         if(enabling && notificationsAllowed())activate();
         else Sync.update(this,null);
         if(launch==null)reminderLink();}
-    @Override public void onDestroy(){web.destroy();super.onDestroy();}
+    @Override public void onDestroy(){updates.close();web.destroy();super.onDestroy();}
 }

@@ -10,13 +10,15 @@ from django.views.generic import TemplateView
 
 from . import views
 
-from . import android, push
+from . import android, push, releases
 
 from .views.notifications import notification_taken
 
 from .views.profile import profile_photo
 
 urlpatterns = [
+    path("android/releases/latest.json", releases.latest),
+    path("android/releases/Mediguardian.apk", releases.download),
     path("android/sign-in/<str:challenge>/", android.browser),
     path("android/exchange/", android.exchange),
     path("android/taken/", android.taken),
