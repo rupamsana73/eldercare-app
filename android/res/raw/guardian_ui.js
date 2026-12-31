@@ -11,6 +11,42 @@
   .mg-shell .mg-btn--primary,.mg-shell .mg-btn--secondary{background:linear-gradient(120deg,#594bee,#3f34bf);border-radius:14px;box-shadow:0 6px 15px -7px #382dbe85}
   .mg-shell :is(button,a):active{filter:brightness(.94)}
   .mg-shell :is(input,select,textarea):focus-visible{outline:3px solid #6051ee38;border-color:#6256d9}
+  #guardian-updates{display:flex!important;gap:10px;justify-content:center;align-items:center;min-height:48px;border-radius:14px;text-decoration:none;font-size:.92rem}
+  #guardian-updates span{background:#e9e8ff;color:#3d339c;padding:3px 9px;border-radius:20px;font-size:.8rem}
+  #notice-center .notice-bar{flex-wrap:wrap}
+  #notice-center{scrollbar-width:thin}
+  .member .mg-dose-actions button[aria-busy=true]{pointer-events:none;opacity:.75}
+  .member .mg-dose-actions button:disabled{cursor:wait}
+  .mg-shell :is(.dock a,button,.mg-btn,.mg-nav-link,#android-settings,#guardian-updates){touch-action:manipulation}
+  @media(prefers-reduced-motion:no-preference){
+    @keyframes guardianEnter{from{opacity:.25;translate:0 8px}to{opacity:1;translate:0 0}}
+    @keyframes guardianSheet{from{opacity:0;translate:0 14px;scale:.985}to{opacity:1;translate:0 0;scale:1}}
+    @keyframes guardianShade{from{opacity:0}to{opacity:1}}
+    @keyframes guardianStatus{0%{scale:.96}55%{scale:1.035}100%{scale:1}}
+    .mg-shell :is(.dock a,.mg-btn,.mg-menu-toggle,.notify-trigger,.mg-nav-link,#android-settings,#guardian-updates){
+      transition:scale 145ms ease-out,background-color 175ms ease,color 175ms ease,box-shadow 180ms ease,filter 120ms ease
+    }
+    .mg-shell :is(.dock a,.mg-btn,.mg-menu-toggle,.notify-trigger,.mg-nav-link,#android-settings,#guardian-updates):active{scale:.96;transition-duration:70ms}
+    .mg-shell .mg-nav-links.is-open{animation:guardianEnter 180ms ease-out}
+    .mg-shell dialog[open]{animation:guardianSheet 220ms cubic-bezier(.2,.8,.2,1)}
+    .mg-shell dialog[open]::backdrop{animation:guardianShade 175ms ease-out}
+    .mg-shell .mg-feedback{animation:guardianSheet 210ms ease-out}
+    #care-placeholder:not([hidden]){animation:guardianShade 150ms ease-out}
+    .mg-shell .mg-dose-actions [data-dose-status].guardian-changed{animation:guardianStatus 290ms ease-out}
+    @supports (view-transition-name:root){
+      .mg-shell .dock{view-transition-name:guardian-dock}
+      .mg-shell .mg-nav{view-transition-name:guardian-header}
+      ::view-transition-group(guardian-dock),::view-transition-group(guardian-header){animation-duration:140ms}
+      ::view-transition-old(root){animation-duration:120ms}
+      ::view-transition-new(root){animation:guardianEnter 220ms cubic-bezier(.2,.75,.3,1)}
+    }
+    @supports not (view-transition-name:root){
+      #main-content{animation:guardianEnter 210ms ease-out}
+    }
+  }
+  @media(prefers-reduced-motion:reduce){
+    .mg-shell :is(.mg-btn,.dock a,.mg-menu-toggle,.notify-trigger,dialog,.mg-nav-links,#care-placeholder){animation:none!important;transition:none!important}
+  }
   @media(max-width:760px){
     .mg-shell .mg-nav-inner{padding-block:9px;min-height:62px}
     .mg-shell .mg-menu-toggle{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;background:#f4f4fc;border:0;border-radius:14px}
@@ -56,6 +92,20 @@
   }
   `;
   document.head.appendChild(style);
+  const timeline=document.querySelector('.overview-grid .mg-timeline');
+  if(timeline){
+    const changes=new MutationObserver(records=>{
+      for(const record of records){
+        const node=record.target.nodeType===1?record.target:record.target.parentElement;
+        const status=node?.closest('[data-dose-status]');
+        if(status)status.classList.add('guardian-changed');
+      }
+    });
+    changes.observe(timeline,{subtree:true,characterData:true,childList:true});
+    timeline.addEventListener('animationend',e=>{
+      if(e.animationName==='guardianStatus')e.target.classList.remove('guardian-changed');
+    });
+  }
   const mark=document.querySelector('.mg-brand-mark');
   if(mark) mark.innerHTML='<svg aria-hidden="true" viewBox="0 0 108 108" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M54 24 Q65 30 79 32 V50 C79 67 68 78 54 85 C40 78 29 67 29 50 V32 Q43 30 54 24Z" stroke="white" stroke-width="6"/><path d="M25 54 H42 L49 40 L58 66 L65 51 H81" stroke="#84ffe1" stroke-width="6"/></svg>';
 })();

@@ -69,11 +69,12 @@ public class Home extends Activity {
         if(page!=navigation || isDestroyed())return;
         if(launch==null)return;
         if(fading)return;
-        long delay=launch.motion ? Math.max(0,1800+launch.started-SystemClock.uptimeMillis()) : 0;
+        long delay=launch.motion ? Math.max(0,1700+launch.started-SystemClock.uptimeMillis()) : 0;
         launch.postDelayed(()->{
             if(page!=navigation||launch==null||fading||isDestroyed())return;
             fading=true;
-            launch.animate().alpha(0).setDuration(launch.motion?200:0).withEndAction(()->{
+            launch.animate().alpha(0).scaleX(launch.motion?1.035f:1f).scaleY(launch.motion?1.035f:1f)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator()).setDuration(launch.motion?300:0).withEndAction(()->{
                 ((ViewGroup)launch.getParent()).removeView(launch);
                 launch=null;
                 updates.check(false);
@@ -85,6 +86,9 @@ public class Home extends Activity {
         if(isDestroyed()||web.getUrl()==null||!local(Uri.parse(web.getUrl())))return;
         String label=!notificationsAllowed()||!Sync.active(this)?"Turn on notifications":
             !Alarm.exact(this)?"Allow precise reminders":"Notifications on · Settings";
+        int installed;
+        try {installed=getPackageManager().getPackageInfo(getPackageName(),0).versionCode;}
+        catch(android.content.pm.PackageManager.NameNotFoundException unavailable){return;}
         web.evaluateJavascript("(function(){var a=document.getElementById('android-settings');"
             +"if(a){a.textContent='"+label+"';return;}"
             +"var bar=document.querySelector('#notice-center .notice-bar');"
@@ -94,7 +98,8 @@ public class Home extends Activity {
             +"a.style.cssText='display:block;padding:14px 12px;background:#5046d8;color:white;font-weight:600;border-radius:15px;text-decoration:none;text-align:center;margin:14px 0;box-shadow:0 4px 12px #5046d823';"
             +"(bar||head).after(a);var link=document.createElement('a');link.href='/android/check-update/';"
             +"link.textContent='Check for updates';link.style.cssText='display:block;text-align:center;padding:12px;color:#4338b7;font-weight:600';"
-            +"a.after(link)})()",null);
+            +"link.id='guardian-updates';var badge=document.createElement('span');badge.textContent='V"+installed+"';"
+            +"badge.setAttribute('aria-label','Installed version "+installed+"');link.appendChild(badge);a.after(link)})()",null);
     }
     ValueCallback<Uri[]> upload;
     GeolocationPermissions.Callback location;
@@ -172,6 +177,7 @@ public class Home extends Activity {
             while((line=reader.readLine())!=null)design.append(line).append((char)10);
         }catch(java.io.IOException ignored){design.setLength(0);}
         web=new WebView(this);
+        web.setBackgroundColor(0xfff4f5fc);
         current=new java.lang.ref.WeakReference<>(this);
         root.addView(web,-1,-1);
         launch=new Launch(this);
@@ -205,7 +211,10 @@ public class Home extends Activity {
                 if(!req.isForMainFrame())return !local(uri);
                 if(local(uri)){
                     if("/android/check-update/".equals(uri.getPath())){
-                        if(req.hasGesture())updates.check(true);
+                        if(req.hasGesture()){
+                            w.evaluateJavascript("document.getElementById('notice-center')?.close()",null);
+                            updates.check(true);
+                        }
                         return true;
                     }
                     if("/android/phone-settings/".equals(uri.getPath())){

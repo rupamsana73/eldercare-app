@@ -4,7 +4,7 @@ $jdk="$env:JAVA_HOME/bin"
 $bt="$env:ANDROID_HOME/build-tools/35.0.0"
 $jar="$env:ANDROID_HOME/platforms/android-35/android.jar"
 $out=(New-Item -ItemType Directory -Force buildAndroid).FullName
-$apk="$pwd/Mediguardian-Android-v7.apk"
+$apk="$pwd/Mediguardian-Android-v8.apk"
 & "$bt/aapt2.exe" compile --dir res -o "$out/res.zip"
 & "$bt/aapt2.exe" link -I $jar --manifest AndroidManifest.xml -o "$out/base.apk" "$out/res.zip"
 $classes=(New-Item -ItemType Directory -Force "$out/classes-$([guid]::NewGuid())").FullName
