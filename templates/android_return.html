@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Continue to Mediguardian</title>
+<style>body{background:#f4f5fe;color:#191d42;font:18px/1.5 system-ui;padding:6vw}main{max-width:420px;margin:8vh auto;background:white;border-radius:24px;padding:28px;overflow-wrap:anywhere}a{display:block;padding:14px;border-radius:14px;background:#5046d8;color:white;text-decoration:none;text-align:center;font-weight:600}small{color:#565c74}</style>
+<main><strong>Mediguardian · Android</strong><h1>Finish sign-in</h1>
+<p>Continue as <b>{{ user.email|default:user.username }}</b> on this phone?</p>
+<p>Continue only if you just requested sign-in from the Mediguardian app on this device.</p>
+<a href="mediguardian://signin/{{ code }}">Return to Mediguardian</a>
+<p><small>This link expires in two minutes. Never share it. Your browser stays signed in separately.</small></p>
+</main></html>

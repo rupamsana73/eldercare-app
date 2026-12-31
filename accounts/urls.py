@@ -10,13 +10,16 @@ from django.views.generic import TemplateView
 
 from . import views
 
-from . import push
+from . import android, push
 
 from .views.notifications import notification_taken
 
 from .views.profile import profile_photo
 
 urlpatterns = [
+    path("android/sign-in/<str:challenge>/", android.browser),
+    path("android/exchange/", android.exchange),
+    path("android/schedule/", android.schedule),
     path("profile/avatar.jpg", profile_photo, name="my_avatar"),
     path("notifications/<int:notification_id>/taken/", notification_taken, name="notification_taken"),
     path("api/push-preview/", push.push_preview),
