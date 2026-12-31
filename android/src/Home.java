@@ -14,6 +14,12 @@ import java.util.Locale;
 
 public class Home extends Activity {
     WebView web;
+    static java.lang.ref.WeakReference<Home> current=new java.lang.ref.WeakReference<>(null);
+    static void refreshDashboard(){
+        Home h=current.get();
+        if(h!=null&&!h.isDestroyed()&&h.web.getUrl()!=null&&h.web.getUrl().startsWith(h.dashboard))
+            h.web.loadUrl(h.dashboard);
+    }
     Launch launch;
     boolean fading, enabling;
     int navigation;
@@ -112,7 +118,15 @@ public class Home extends Activity {
             getSharedPreferences("handoff",0).edit().putString("proof",verifier)
                 .putLong("start",System.currentTimeMillis()).apply();
             CookieManager.getInstance().flush();
-            external(new Intent(Intent.ACTION_VIEW,Uri.parse(Sync.SITE+"/android/sign-in/"+digest+"/")));
+            Uri login=Uri.parse(Sync.SITE+"/accounts/google/login/").buildUpon()
+                .appendQueryParameter("auth_params","prompt=select_account")
+                .appendQueryParameter("next","/android/sign-in/"+digest+"/?auto=1").build();
+            Intent tab=new Intent(Intent.ACTION_VIEW,login);
+            Bundle extras=new Bundle();
+            extras.putBinder("android.support.customtabs.extra.SESSION",null);
+            tab.putExtras(extras);
+            tab.putExtra("android.support.customtabs.extra.TOOLBAR_COLOR",0xff5046d8);
+            external(tab);
         } catch(Exception e){toast("Please try signing in again.");}
     }
     boolean finishLogin(Intent intent){
@@ -148,6 +162,7 @@ public class Home extends Activity {
         root.setFitsSystemWindows(true);
         root.setBackgroundColor(Color.WHITE);
         web=new WebView(this);
+        current=new java.lang.ref.WeakReference<>(this);
         root.addView(web,-1,-1);
         launch=new Launch(this);
         root.addView(launch,-1,-1);
@@ -208,6 +223,7 @@ public class Home extends Activity {
                     String script=pendingForm;pendingForm=null;reset=true;
                     w.evaluateJavascript(script,null);return;
                 }
+                if("/accounts/login/".equals(u.getPath()) || (reset && "/".equals(u.getPath())))Sync.clear(Home.this);
                 if(reset||"/accounts/login/".equals(u.getPath())){w.clearHistory();reset=false;}
                 CookieManager.getInstance().flush();
                 if(!url.equals(w.getUrl()))return;

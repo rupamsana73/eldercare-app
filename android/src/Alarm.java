@@ -58,6 +58,7 @@ public class Alarm extends BroadcastReceiver {
 
     static void restore(Context c) {
         Sync.arm(c);
+        Dose.restore(c);
         for (String k : prefs(c).getAll().keySet()) schedule(c, Integer.parseInt(k));
     }
 
@@ -73,10 +74,11 @@ public class Alarm extends BroadcastReceiver {
         if (!"medicine".equals(i.getAction())) { restore(c); return; }
         int minute = i.getIntExtra("minute", -1);
         if (minute == Sync.DUE) {
-            long age=System.currentTimeMillis()-Sync.state(c).getLong("armed",0);
+            long at=Sync.state(c).getLong("armed",0);
+            long age=System.currentTimeMillis()-at;
             if (!Sync.active(c) || age<0) return;
             Sync.arm(c);
-            if (age>1800000L) return;
+            if (age>1800000L || Dose.due(c,at)) return;
         } else if (minute != TEST) {
             if (!prefs(c).contains(String.valueOf(minute))) return;
             schedule(c, minute);

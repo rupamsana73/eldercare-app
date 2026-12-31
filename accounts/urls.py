@@ -19,6 +19,7 @@ from .views.profile import profile_photo
 urlpatterns = [
     path("android/sign-in/<str:challenge>/", android.browser),
     path("android/exchange/", android.exchange),
+    path("android/taken/", android.taken),
     path("android/schedule/", android.schedule),
     path("profile/avatar.jpg", profile_photo, name="my_avatar"),
     path("notifications/<int:notification_id>/taken/", notification_taken, name="notification_taken"),

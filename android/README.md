@@ -1,4 +1,4 @@
-# Mediguardian for Android, build 4
+# Mediguardian for Android, build 5
 
 This development build runs the existing Mediguardian interface inside an origin-restricted WebView and uses Android alarms, notifications and background jobs. A network connection is needed for the dashboard and sign-in. The browser and app have separate sessions. Browser sign-in uses a short-lived, single-use ticket bound to a verifier on the originating phone. Never share the return link.
 
@@ -6,7 +6,7 @@ This development build runs the existing Mediguardian interface inside an origin
 Use JDK 17, Android SDK platform 35 and build-tools 35.0.0 on Windows. Set JAVA_HOME and ANDROID_HOME. Run build.ps1 from the extracted directory. It creates a new development key if none is available. A new key cannot update an existing installation. The supplied APK uses the original preview key. Keep that key private and use production signing before distribution.
 
 ## Setup and checks
-1. Update the preview or an earlier build. Sign in with your password or choose Google, then Return to Mediguardian. Confirm the account on the dashboard.
+1. Update the preview or an earlier build. Sign in with your password or choose a Google account. If the browser blocks automatic return, tap Return to Mediguardian. Confirm the account on the dashboard.
 2. Open the dashboard bell or Alerts. Tap Turn on notifications. If prompted, allow notifications. Already permitted devices sync automatically. Use the same button for precise timing or Android sound settings.
-3. Confirm a demo reminder arrives with the app closed. Never act on a test notification. Separate legacy alarms can be stopped from their notifications.
-4. Check denied permissions, sign-out and reboot. Sync stores up to 14 days of personal reminder times and refreshes on navigation and periodically when online. Offline changes may be delayed. Check the current dashboard before taking a dose.
+3. Confirm two simultaneous demo reminders arrive with the app closed. Snooze one for ten minutes and confirm only the other is updated by Taken. Taken requires connectivity and an unlocked device. Never act on a test notification. Separate legacy alarms can be stopped from their notifications.
+4. Check denied permissions, sign-out and reboot. Sync stores up to 14 days of personal reminder times, medicine labels and dose keys in app-private storage and refreshes on navigation and periodically when online. Offline changes may be delayed. Check the current dashboard before taking a dose.

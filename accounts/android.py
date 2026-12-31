@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from django.contrib.auth import get_user_model, login
 from django.contrib.sessions.backends.db import SessionStore
 from django.contrib.sessions.models import Session
+from django.core import signing
 from django.db import transaction
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
@@ -15,8 +16,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from . import constants
-from .models import Medicine, MedicineDoseLog
-from .services.doses import scheduled_times_for
+from .models import DOSE_GRACE_HOURS, Medicine, MedicineDoseLog
+from .services.doses import scheduled_times_for, mark_dose
 
 
 @never_cache
@@ -65,21 +66,72 @@ def schedule(request):
         return JsonResponse({}, status=401)
     now = timezone.now()
     today = timezone.localdate(now)
+    detailed = request.GET.get('actions') == '1'
+    earliest = now - timedelta(hours=DOSE_GRACE_HOURS)
+    first = timezone.localdate(earliest) if detailed else today
+    items = {}
     end = today + timedelta(days=13)
     handled = set(MedicineDoseLog.objects.filter(
-        user=request.user, date__range=(today, end)
+        user=request.user, date__range=(first, end)
     ).exclude(status=constants.DoseStatus.PENDING.value).values_list(
         'medicine_id', 'date', 'scheduled_time'))
     times = set()
     for med in Medicine.objects.filter(user=request.user,
             status=constants.MedicineStatus.ACTIVE.value, is_reminder_enabled=True):
         slots = scheduled_times_for(med)
-        for offset in range(14):
-            day = today + timedelta(days=offset)
+        for offset in range((end-first).days + 1):
+            day = first + timedelta(days=offset)
             if not med.occurs_on(day):
                 continue
             for slot in slots:
                 when = timezone.make_aware(datetime.combine(day, slot))
-                if when > now and (med.pk, day, slot) not in handled:
-                    times.add(int(when.timestamp() * 1000))
-    return JsonResponse({'times': sorted(times)})
+                if when <= earliest or (med.pk, day, slot) in handled:
+                    continue
+                stamp = int(when.timestamp() * 1000)
+                if when > now:
+                    times.add(stamp)
+                if detailed:
+                    key = dose_key(med, stamp)
+                    items[key] = dict(at=stamp, name=med.name, dose=med.dosage_display)
+    payload = {'times': sorted(times)}
+    if detailed:
+        payload['items'] = items
+    return JsonResponse(payload)
+
+
+def dose_key(med, stamp):
+    label = hashlib.sha256((med.name + '|' + med.dosage_display).encode()).hexdigest()
+    return signing.Signer(salt='android-dose-v1').sign_object([med.user_id, med.pk, stamp, label])
+
+
+@never_cache
+@require_POST
+@transaction.atomic
+def taken(request):
+    if not request.user.is_authenticated:
+        return HttpResponse(status=401)
+    key = request.POST.get('key', '')
+    try:
+        owner, pk, stamp, _ = signing.Signer(salt='android-dose-v1').unsign_object(key)
+    except (signing.BadSignature, ValueError, TypeError):
+        return HttpResponse(status=400)
+    if owner != request.user.pk:
+        return HttpResponse(status=403)
+    when = datetime.fromtimestamp(stamp / 1000, tz=timezone.get_current_timezone())
+    day, slot = when.date(), when.time()
+    med = Medicine.objects.select_for_update().filter(pk=pk, user=request.user,
+        status=constants.MedicineStatus.ACTIVE.value, is_reminder_enabled=True).first()
+    now = timezone.now()
+    if (not med or dose_key(med, stamp) != key or not med.occurs_on(day)
+            or slot not in scheduled_times_for(med)
+            or not now - timedelta(hours=DOSE_GRACE_HOURS) < when <= now):
+        return HttpResponse(status=409)
+    log, _ = MedicineDoseLog.objects.select_for_update().get_or_create(
+        user=request.user, medicine=med, date=day, scheduled_time=slot,
+        defaults={'status': constants.DoseStatus.PENDING.value})
+    if log.status == constants.DoseStatus.TAKEN.value:
+        return HttpResponse(status=204)
+    if log.status != constants.DoseStatus.PENDING.value:
+        return HttpResponse(status=409)
+    mark_dose(log, constants.DoseStatus.TAKEN.value, actor=request.user)
+    return HttpResponse(status=204)

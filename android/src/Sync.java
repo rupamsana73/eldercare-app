@@ -25,6 +25,7 @@ public class Sync extends JobService {
         update(c,done);
     }
     static void clear(Context c) {
+        Dose.reconcile(c,new JSONObject());
         state(c).edit().clear().apply();
         c.getSystemService(JobScheduler.class).cancel(JOB);
         c.getSystemService(AlarmManager.class).cancel(Alarm.intent(c,DUE));
@@ -41,7 +42,7 @@ public class Sync extends JobService {
         long t=next(c);
         AlarmManager m=c.getSystemService(AlarmManager.class);
         PendingIntent pi=Alarm.intent(c,DUE);
-        if(t==0 || !active(c)){m.cancel(pi);return;}
+        if(t==0 || !active(c)){m.cancel(pi);state(c).edit().remove("armed").apply();return;}
         state(c).edit().putLong("armed",t).apply();
         if(Alarm.exact(c)) try {m.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,t,pi);return;}
         catch(SecurityException ignored){}
@@ -57,7 +58,7 @@ public class Sync extends JobService {
         queue.execute(()->{
             HttpsURLConnection conn=null;
             try {
-                conn=(HttpsURLConnection)new URL(SITE+"/android/schedule/").openConnection();
+                conn=(HttpsURLConnection)new URL(SITE+"/android/schedule/?actions=1").openConnection();
                 conn.setInstanceFollowRedirects(false);
                 conn.setRequestProperty("Cookie",cookies);
                 conn.setConnectTimeout(15000);conn.setReadTimeout(30000);
@@ -68,12 +69,18 @@ public class Sync extends JobService {
                     String s;
                     while((s=br.readLine())!=null) data.append(s);
                 }
-                String times=status==200?new JSONObject(data.toString()).getJSONArray("times").toString():null;
+                JSONObject payload=status==200?new JSONObject(data.toString()):null;
+                String times=payload==null?null:payload.getJSONArray("times").toString();
+                JSONObject items=payload==null?null:payload.getJSONObject("items");
                 new Handler(Looper.getMainLooper()).post(()->{
                     if(!active(c)||!cookies.equals(CookieManager.getInstance().getCookie(SITE+"/android/schedule/")))return;
                     if(status==401){clear(c);return;}
                     if(times!=null){
-                        state(c).edit().putString("times",times).putLong("checked",System.currentTimeMillis()).apply();
+                        Dose.reconcile(c,items);
+                        state(c).edit().putString("items",items.toString()).putString("times",times).putLong("checked",System.currentTimeMillis()).apply();
+                        long previous=state(c).getLong("armed",0);
+                        long age=System.currentTimeMillis()-previous;
+                        if(age>=0 && age<1800000L)Dose.due(c,previous);
                         arm(c);
                     }
                 });

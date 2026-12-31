@@ -52,3 +52,36 @@ class AndroidTests(TestCase):
         MedicineDoseLog.objects.update_or_create(user=self.user, medicine=med, date=day,
             scheduled_time=time(11), defaults={'status': DoseStatus.TAKEN.value})
         self.assertEqual(self.client.get(url, secure=True).json()['times'], [])
+
+    def test_individual_actions(self):
+        from unittest.mock import patch
+        now = timezone.localtime().replace(hour=10, minute=5, second=0, microsecond=0)
+        for name in ('First', 'Second'):
+            med = Medicine.objects.create(user=self.user, name=name, start_date=now.date(),
+                end_date=now.date(), food_timing='After Food', is_reminder_enabled=True)
+            MedicineTime.objects.create(medicine=med, time=time(10))
+        get = lambda: self.client.get('/android/schedule/?actions=1', secure=True).json()['items']
+        post = lambda key: self.client.post('/android/taken/', {'key': key}, secure=True)
+        with patch('django.utils.timezone.now', return_value=now):
+            items = get()
+            self.assertEqual(len(items), 2)
+            a, b = list(items)
+            other = Client()
+            other.force_login(get_user_model().objects.create_user(username='guest2'))
+            self.assertEqual(other.post('/android/taken/', {'key': a}, secure=True).status_code,403)
+            self.assertEqual(post(a+'x').status_code,400)
+            self.assertEqual(post(a).status_code,204)
+            self.assertEqual(post(a).status_code,204)
+            self.assertEqual(list(get()), [b])
+            self.assertEqual(MedicineDoseLog.objects.filter(status=DoseStatus.TAKEN.value).count(),1)
+            Medicine.objects.filter(name=items[b]['name']).update(is_reminder_enabled=False)
+            self.assertEqual(post(b).status_code,409)
+        with patch('django.utils.timezone.now', return_value=now-timedelta(minutes=10)):
+            self.assertEqual(post(a).status_code,409)
+        with patch('django.utils.timezone.now', return_value=now+timedelta(hours=5)):
+            self.assertEqual(post(a).status_code,409)
+
+    def test_automatic_return(self):
+        page = self.client.get('/android/sign-in/'+'a'*64+'/?auto=1',secure=True)
+        self.assertContains(page, 'location.replace')
+        self.assertContains(page, 'mediguardian://signin/')
