@@ -1,0 +1,76 @@
+/* Device preferences. Navigation and the native WebView use the same root flags. */
+.display-open,.display-profile{display:flex;align-items:center;gap:.6rem;cursor:pointer;border:0;background:transparent;text-align:start;font:inherit;color:inherit}
+.mg-nav .display-open{min-height:44px;line-height:1.35;white-space:normal}
+.mg-nav .display-open svg{flex:none}
+.display-profile{width:100%;justify-content:space-between;padding:16px 20px;margin-bottom:16px;border:1px solid var(--care-line);background:var(--mg-surface);color:var(--care-deep);border-radius:20px;font-weight:650}
+.display-profile span:last-child{padding:6px 12px;background:var(--care-lilac);border-radius:12px;white-space:nowrap}
+#mg-display{width:min(480px,calc(100% - 24px));max-height:90dvh;overflow:auto;overscroll-behavior:contain;margin:auto;background:var(--mg-surface);color:var(--mg-text);border:1px solid var(--care-line);border-radius:26px;padding:clamp(18px,4vw,28px);box-shadow:0 28px 100px #11142d3b}
+#mg-display::backdrop{background:#12122b85;backdrop-filter:blur(7px)}
+#mg-display .display-title,.display-senior{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#mg-display h2{font-size:1.25rem;margin:0}
+#display-close{height:44px;width:44px;flex:none;line-height:1;background:var(--care-lilac);border:0;border-radius:50%;color:var(--care-deep);font-size:28px}
+#mg-display fieldset{margin:1rem 0;padding:0;border:none;min-width:0}
+#mg-display legend{float:none;font-size:.96rem;font-weight:650;margin-bottom:10px}
+#mg-display .display-choices{display:flex;gap:8px;flex-wrap:wrap}
+#mg-display .display-choices>*{flex:1 1 76px;margin:0;position:relative;min-width:0}
+#mg-display input[type=radio]{position:absolute;opacity:0;width:1px;height:1px}
+#mg-display .display-choices label span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border:1px solid var(--care-line);border-radius:15px;min-height:54px;padding:10px 3px;cursor:pointer;font-size:.89rem;font-weight:650}
+#mg-display .display-choices input:checked+span{background:var(--care-lilac);color:var(--care-deep);border-color:var(--care-deep);box-shadow:inset 0 0 0 1px var(--care-deep)}
+#mg-display input:focus-visible+span{outline:3px solid var(--care-deep);outline-offset:3px}
+.themes i{width:46px;height:31px;display:block;background:linear-gradient(115deg,#fff 50%,#212338 51%);border:1px solid #aaa3c6;border-radius:7px}
+.themes i:after{content:"";display:block;margin:7px;width:13px;height:4px;border-radius:4px;background:#a695e7;box-shadow:0 8px #9289bd,18px 8px #9289bd}
+.themes [value=dark]+span i{background:#212338}.themes [value=light]+span i{background:#fff}
+.display-senior{border-block:1px solid var(--care-line);padding:16px 0;cursor:pointer}
+#mg-display .display-senior input{appearance:none;width:54px;height:32px;border:0;border-radius:20px;flex:none;margin:0;padding:4px;background:#777e96;cursor:pointer}
+#mg-display .display-senior input:checked{background:#7055b5}
+.display-senior input:before{content:"";display:block;background:white;border-radius:50%;width:24px;height:24px}
+.display-senior input:checked:before{transform:translateX(22px)}
+#mg-display small,#mg-display p{display:block;color:var(--care-muted);font-size:.86rem;font-weight:400;line-height:1.5;margin:.45rem 0}
+#mg-display p{margin:12px 0 18px}
+#mg-display .mg-btn{min-height:50px}
+html:not(:lang(en)) .mg-shell :is(h1,h2,h3,.nav-section,.dayline,.mg-btn,button,.mg-dose-name,.mg-pill,.mg-nav-link){letter-spacing:normal;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+html:not(:lang(en)) .mg-shell .dock a{font-size:clamp(10px,3.1vw,15px);letter-spacing:normal;min-width:0;text-align:center}
+html:not(:lang(en)) .mg-shell .dock{grid-template-columns:repeat(5,minmax(0,1fr))}
+html:not(:lang(en)) .mg-nav-links .display-open{font-size:.91rem}
+html[data-tone=dark]{color-scheme:dark;--care-cloud:#111424;--care-ink:#eff1ff;--care-muted:#bdc5df;--care-deep:#d2c4ff;--care-line:#3c425e;--care-lilac:#353052;--care-lavender:#9781d9;--mg-primary:#f0f1ff;--mg-primary-600:#d9ceff;--mg-accent:#373055;--mg-accent-soft:#302c4b;--mg-secondary:#a690ef;--mg-secondary-dark:#dbccff;--mg-bg:#111424;--mg-surface:#1c2035;--mg-text:#edf0ff;--mg-muted:#bdc5df;--mg-border:#3c425e;--mg-shadow:0 10px 32px #08091840;--bs-body-color:#eff1ff;--bs-body-bg:#111424;--bs-border-color:#3c425e;--bs-secondary-color:#bdc5df;background:#111424}
+html[data-tone=dark] :is(body,.mg-shell,.mg-main,.mg-footer,main,.frontpage,#care-launch,#care-placeholder){background:#111424!important;color:#eff1ff!important}
+html[data-tone=dark] body :is(.mg-nav,.mg-nav-inner,.mg-nav-links,.dock,.mg-card,.mg-menu-toggle,.mg-feedback,.mf-panel,.mf-bar,.rx-item,.rx-tools,.rx-more,.rx-pop,.rc-card,.rc-tabs,.rc-dose,.hr-panel,.hr-tile,.hr-nav,.ec-box,.cc-card,.cc-row,.cc-tabs,.hc-panel,.hc-send,.hc-msg,.hc-options,.pr-box,.circle-strip,.cs-menu,.cs-results,.notify-trigger,.mg-alert,.planner,.agenda,.entry-grid>*,.google-entry,.opening,.document,details,dialog,.modal-content,.notice-bar,#device-alerts,#install-alerts,#legacy-update,#care-loading,.mg-bones,.mg-checking){background:#1c2035!important;border-color:#3c425e!important;color:#eff1ff!important;box-shadow:0 6px 26px #070b1724!important}
+html[data-tone=dark] body :is(h1,h2,h3,h4,h5,legend,strong,.mg-brand,.mg-brand-text,.mg-nav-link,.mg-dose-name,.hr-value,.rc-meta,.daily-intro,.mg-time,.text-dark,.mg-field label,.mg-dose-meta,.mg-muted,.mg-small,.mg-help,.display-profile,th,td,.dayline,small,p,dt,dd){color:#e8eaff!important}
+html[data-tone=dark] body :is(.mg-dose-meta,.mg-muted,.mg-help,.dayline,small,.nav-section,.mg-footer p,.hr-caption,.rx-dose,.ec-caption,.pr-box dt,.text-muted){color:#bbc4df!important}
+html[data-tone=dark] body .mg-shell :is(input:not([type=checkbox],[type=radio]),textarea,select,option,.mg-timeline>li,.mg-dose,.mg-dose-row,.mg-timeline>li>article,.mf-days label,.rx-search,.hr-line,.hr-table tbody tr,.cc-permissions,.cc-empty,.ec-empty,.mg-chart-empty,.rc-counts,.rx-times span,.mg-checking,.cs-current,.notice-item,.hc-mine,.pr-row,td,th){background:#14192c!important;color:#e8eaff!important;border-color:#414966!important}
+html[data-tone=dark] body :is(input,textarea)::placeholder{color:#aab3cd;opacity:1}
+html[data-tone=dark] body :is(a:not(.mg-btn),.textlink,.mf-back,.hc-options button,.rx-links a,.mg-btn--ghost,.shortcuts a,.cc-tabs button,.mg-menu-toggle){color:#d3c8ff!important}
+html[data-tone=dark] body :is(.mg-btn--outline,.mg-btn--ghost,.mg-btn--secondary,.hr-nav button,.rx-filter button,.rc-tabs button,.rc-soft,.rx-more summary,.cc-tabs a,.pr a:not(.mg-btn),.mg-pill,.ec-chip,.mf-days span,.mg-nav-link[aria-current],.cs-results a,.shortcuts a,.dock a[aria-current],.rx-links a,.hc-options button,.mg-dose-actions button:not(.mg-btn--primary),.mg-shell [style*="background:#EDE9FA"]){background:#332f50!important;color:#e1d9ff!important;border-color:#615b87!important}
+html[data-tone=dark] body :is(.mg-btn--primary,.mg-nav-link:hover,.rc-taken,.hr-nav [aria-selected=true],.cc-tabs [aria-selected=true],.rx-filter [aria-pressed=true],.rc-tabs [aria-pressed=true],#android-settings,.hc-send button){background:#7054b2!important;border-color:#9279ce!important;color:#fff!important}
+html[data-tone=dark] body :is(.pulse-summary,.pr-hero,.rc-overview,.mg-card--accent,.ec-hero){background:linear-gradient(125deg,#322c5e,#584899)!important;color:white!important}
+html[data-tone=dark] body :is(.orbit,.orbit b,.progress-copy,.trend,.pr-hero h2,.pr-hero p,.pulse-summary small,.mg-btn--danger,.mg-btn--primary span){color:#fff!important}
+html[data-tone=dark] body :is(.mg-pill--success,.rx-item[data-state=active] .rx-status,.rc-dose[data-status=taken] [data-dose-status]){background:#173f3c!important;color:#96ebcc!important}
+html[data-tone=dark] body :is(.mg-pill--danger,.mg-error,.errorlist,.cc-danger,.emergency-link,.rx-item[data-state=completed] .rx-status){background:#472834!important;color:#ffc2ce!important}
+html[data-tone=dark] body :is(.mg-chart, .hr-space canvas){background:#eceafa;border-radius:16px;padding:6px}
+html[data-tone=dark] body :is(.mg-shell,.mg-shell *){border-color:var(--care-line)}
+html[data-tone=dark] body .mg-shell :focus-visible{outline:3px solid #c2afff;outline-offset:3px}
+html[data-senior=on]{font-size:22px!important;scroll-behavior:auto}
+html[data-senior=on] .mg-shell :is(.mg-small,.mg-help,.mg-muted,.mg-dose-meta,.mg-pill,.mg-field label,.mg-dose-name,.rx-status,.rc-meta,small,label,td,th,.rx-times span){font-size:max(18px,.88rem)!important;line-height:1.55!important}
+html[data-senior=on] .mg-shell :is(button,.mg-btn,input:not([type=checkbox],[type=radio]),select,.mg-nav-link,.shortcuts a,.rx-links a,textarea){min-height:56px!important;font-size:max(18px,.93rem)!important;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+html[data-senior=on] .mg-shell :is(button,.mg-btn,.mg-nav-link){height:auto!important}
+html[data-senior=on] .mg-shell :is(.mg-dose-actions,.daily-tools,.mg-card-header,.rx-links,.mg-btn-row,.daily-intro,.pr-top,.mf-heading,.cc-heading,.rc-head){flex-wrap:wrap;gap:12px}
+html[data-senior=on] .mg-shell .overview-grid{display:grid;grid-template-columns:minmax(0,1fr)!important}
+html[data-senior=on] .mg-shell [data-page=dashboard] :is(.trend,.dayline,[aria-labelledby=weekly-heading],[aria-labelledby=activity-heading],[aria-labelledby=drug-heading],[aria-labelledby=recent-heading]){display:none!important}
+html[data-senior=on] .mg-shell .mg-timeline>li{gap:14px!important;padding:18px!important}
+html[data-senior=on] .mg-shell .mg-dose-actions{width:100%;justify-content:start}
+html[data-senior=on] .mg-shell .mg-dose-actions button{flex:1 1 auto}
+html[data-senior=on] .mg-shell .mg-time{font-size:1.1rem!important}
+html[data-senior=on] .mg-shell .mg-nav-links{overflow-y:auto}
+html[data-senior=on] .mg-shell .dock a{font-size:clamp(12px,3.6vw,17px)!important;line-height:1.3!important;overflow-wrap:anywhere;white-space:normal}
+html[data-senior=on] .mg-shell *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+@media(max-width:760px){
+ html[data-senior=on] .mg-shell :is(.mg-grid,.mf-layout,.cc-grid,.hr-inputs,.rc-columns,.rx-grid,.pr-grid,.ec-layout){grid-template-columns:minmax(0,1fr)!important}
+ html[data-senior=on] .mg-shell .mg-timeline>li{display:flex!important;align-items:start;flex-direction:column}
+ html[data-senior=on] .mg-shell .mg-nav-inner{padding-inline:12px!important;gap:6px}
+ html[data-senior=on] .mg-shell .mg-brand-text{font-size:clamp(18px,5vw,23px)!important}
+ html[data-senior=on] .mg-shell .mg-main{padding-inline:14px!important;padding-bottom:125px!important}
+ html[data-senior=on] .mg-shell h1{font-size:1.5rem!important;overflow-wrap:anywhere}
+ html[data-senior=on] .mg-shell .pulse-summary{grid-template-columns:1fr!important;display:grid;justify-items:center;text-align:center;gap:10px}
+ html[data-senior=on] .mg-shell .dock{min-height:86px!important}
+ html[data-senior=on] .mg-shell .mg-menu-toggle{padding:6px 10px!important}
+}

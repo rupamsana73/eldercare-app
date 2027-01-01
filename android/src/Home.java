@@ -168,9 +168,10 @@ public class Home extends Activity {
         super.onCreate(b);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         Alarm.channel(this);
+        DisplayPrefs.sync(this);
         FrameLayout root=new FrameLayout(this);
         root.setFitsSystemWindows(true);
-        root.setBackgroundColor(Color.WHITE);
+        root.setBackgroundColor(DisplayPrefs.dark(this)?0xff111424:Color.WHITE);
         StringBuilder design=new StringBuilder();
         try(java.io.BufferedReader reader=new java.io.BufferedReader(new java.io.InputStreamReader(
             getResources().openRawResource(getResources().getIdentifier("guardian_ui","raw",getPackageName())),"UTF-8"))){
@@ -178,7 +179,7 @@ public class Home extends Activity {
             while((line=reader.readLine())!=null)design.append(line).append((char)10);
         }catch(java.io.IOException ignored){design.setLength(0);}
         web=new WebView(this);
-        web.setBackgroundColor(0xffF8F9FD);
+        web.setBackgroundColor(DisplayPrefs.dark(this)?0xff111424:0xffF8F9FD);
         current=new java.lang.ref.WeakReference<>(this);
         root.addView(web,-1,-1);
         launch=new Launch(this);
@@ -247,6 +248,8 @@ public class Home extends Activity {
             @Override public void onPageFinished(WebView w,String url){
                 Uri u=Uri.parse(url);
                 if(!local(u))return;
+                DisplayPrefs.sync(Home.this);
+                root.setBackgroundColor(DisplayPrefs.dark(Home.this)?0xff111424:Color.WHITE);
                 if(pendingForm!=null && "/accounts/login/".equals(u.getPath()) && "1".equals(u.getQueryParameter("android_return"))){
                     String script=pendingForm;pendingForm=null;reset=true;
                     w.evaluateJavascript(script,null);return;
@@ -323,7 +326,7 @@ public class Home extends Activity {
         if(r==42&&location!=null){location.invoke(origin,results.length>0&&results[0]==0,false);location=null;}
     }
     @Override public void onBackPressed(){if(web.canGoBack())web.goBack();else super.onBackPressed();}
-    @Override public void onPause(){updates.pause();super.onPause();CookieManager.getInstance().flush();Sync.update(this,null);}
+    @Override public void onPause(){DisplayPrefs.sync(this);updates.pause();super.onPause();CookieManager.getInstance().flush();Sync.update(this,null);}
     @Override public void onResume(){super.onResume();updates.resume();
         if(enabling && notificationsAllowed())activate();
         else Sync.update(this,null);

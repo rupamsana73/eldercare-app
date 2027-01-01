@@ -1,0 +1,2698 @@
+{
+ "Confirm email": [
+  "ইমেল নিশ্চিত করুন",
+  "ईमेल पुष्टि"
+ ],
+ "Confirm your email": [
+  "আপনার ইমেল নিশ্চিত করুন",
+  "अपना ईमेल पक्का करें"
+ ],
+ "Please confirm that": [
+  "নিশ্চিত করুন যে",
+  "पुष्टि करें कि"
+ ],
+ "belongs to you.": [
+  "আপনার।",
+  "आपका है।"
+ ],
+ "Confirm my email": [
+  "ইমেল নিশ্চিত করুন",
+  "ईमेल पक्का करें"
+ ],
+ "This confirmation link has expired. Sign in and request a new one.": [
+  "লিংকের মেয়াদ শেষ। লগ ইন করে নতুন লিংক নিন।",
+  "लिंक की अवधि खत्म हो गई। लॉग इन करके नया लिंक लें।"
+ ],
+ "Sign in": [
+  "লগ ইন",
+  "लॉग इन"
+ ],
+ "Your daily care,": [
+  "প্রতিদিনের যত্ন,",
+  "रोज़ की देखभाल,"
+ ],
+ "in one place.": [
+  "এক জায়গায়।",
+  "एक ही जगह।"
+ ],
+ "Check your next reminder, review past doses or see what’s changed since yesterday.": [
+  "পরের রিমাইন্ডার আর আগের ডোজগুলো দেখুন।",
+  "अगला रिमाइंडर और पिछली खुराकें देखें।"
+ ],
+ "You stay signed in for up to 30 days after your last visit. Sign out on shared devices.": [
+  "শেষবার ব্যবহারের পর ৩০ দিন পর্যন্ত লগ ইন থাকবেন। অন্যের ডিভাইসে লগ আউট করুন।",
+  "पिछली बार इस्तेमाल करने के बाद 30 दिन तक लॉग इन रहेंगे। साझा डिवाइस पर लॉग आउट करें।"
+ ],
+ "Welcome back": [
+  "আবার স্বাগতম",
+  "फिर से स्वागत है"
+ ],
+ "Sign in to your Mediguardian account.": [
+  "আপনার Mediguardian অ্যাকাউন্টে লগ ইন করুন।",
+  "अपने Mediguardian खाते में लॉग इन करें।"
+ ],
+ "Continue with Google": [
+  "Google দিয়ে চালিয়ে যান",
+  "Google से आगे बढ़ें"
+ ],
+ "or use your password": [
+  "অথবা পাসওয়ার্ড ব্যবহার করুন",
+  "या पासवर्ड इस्तेमाल करें"
+ ],
+ "Forgot your password?": [
+  "পাসওয়ার্ড ভুলে গেছেন?",
+  "पासवर्ड भूल गए?"
+ ],
+ "Create an account": [
+  "অ্যাকাউন্ট খুলুন",
+  "खाता बनाएँ"
+ ],
+ "Privacy policy": [
+  "গোপনীয়তা নীতি",
+  "गोपनीयता नीति"
+ ],
+ "Terms of service": [
+  "ব্যবহারের শর্ত",
+  "सेवा की शर्तें"
+ ],
+ "Sign out": [
+  "লগ আউট",
+  "लॉग आउट"
+ ],
+ "Sign out?": [
+  "লগ আউট করবেন?",
+  "लॉग आउट करें?"
+ ],
+ "You will need to sign in again to see your medicines and reminders.": [
+  "ওষুধ আর রিমাইন্ডার দেখতে আবার লগ ইন করতে হবে।",
+  "दवाएँ और रिमाइंडर देखने के लिए दोबारा लॉग इन करना होगा।"
+ ],
+ "Yes, sign me out": [
+  "হ্যাঁ, লগ আউট করুন",
+  "हाँ, लॉग आउट करें"
+ ],
+ "Stay signed in": [
+  "লগ ইন থাকুন",
+  "लॉग इन रहें"
+ ],
+ "Reset password": [
+  "পাসওয়ার্ড রিসেট",
+  "पासवर्ड रीसेट"
+ ],
+ "Reset your password": [
+  "পাসওয়ার্ড রিসেট করুন",
+  "पासवर्ड रीसेट करें"
+ ],
+ "Enter the email address on your account and we will send you a secure link.": [
+  "অ্যাকাউন্টের ইমেল দিলে আমরা সুরক্ষিত লিংক পাঠাব।",
+  "खाते का ईमेल दें, हम सुरक्षित लिंक भेजेंगे।"
+ ],
+ "Send reset link": [
+  "রিসেট লিংক পাঠান",
+  "रीसेट लिंक भेजें"
+ ],
+ "Back to sign in": [
+  "লগ ইনে ফিরুন",
+  "लॉग इन पर लौटें"
+ ],
+ "Check your email": [
+  "ইমেল দেখুন",
+  "ईमेल देखें"
+ ],
+ "If an account exists for that address, a password reset link is on its way. The link expires soon for your safety.": [
+  "এই ঠিকানায় অ্যাকাউন্ট থাকলে রিসেট লিংক পাঠানো হবে। লিংকের মেয়াদ সীমিত।",
+  "इस पते पर खाता है तो रीसेट लिंक भेजा जाएगा। लिंक कुछ समय के लिए मान्य है।"
+ ],
+ "Didn't get it? Check your spam folder, or": [
+  "না পেলে স্প্যাম দেখুন অথবা",
+  "नहीं मिला? स्पैम देखें या"
+ ],
+ "try again": [
+  "আবার চেষ্টা করুন",
+  "फिर कोशिश करें"
+ ],
+ "Choose a new password": [
+  "নতুন পাসওয়ার্ড দিন",
+  "नया पासवर्ड चुनें"
+ ],
+ "This reset link has expired or was already used.": [
+  "লিংকের মেয়াদ শেষ বা আগেই ব্যবহৃত হয়েছে।",
+  "लिंक की अवधि खत्म हो गई या यह पहले इस्तेमाल हो चुका है।"
+ ],
+ "Request a new link": [
+  "নতুন লিংক নিন",
+  "नया लिंक लें"
+ ],
+ "Save new password": [
+  "পাসওয়ার্ড সেভ করুন",
+  "पासवर्ड सहेजें"
+ ],
+ "Password changed": [
+  "পাসওয়ার্ড বদলেছে",
+  "पासवर्ड बदल गया"
+ ],
+ "You can now sign in with your new password.": [
+  "এবার নতুন পাসওয়ার্ড দিয়ে লগ ইন করুন।",
+  "अब नए पासवर्ड से लॉग इन करें।"
+ ],
+ "Create your account": [
+  "অ্যাকাউন্ট তৈরি করুন",
+  "अपना खाता बनाएँ"
+ ],
+ "One account for": [
+  "একটি অ্যাকাউন্টে",
+  "एक ही खाते में"
+ ],
+ "daily care.": [
+  "প্রতিদিনের যত্ন।",
+  "रोज़ की देखभाल।"
+ ],
+ "Add your first medicine, set a time and invite someone you trust when you’re ready.": [
+  "ওষুধ ও সময় যোগ করুন। চাইলে কাছের কাউকে আমন্ত্রণ জানান।",
+  "दवा और समय जोड़ें। चाहें तो किसी भरोसेमंद व्यक्ति को आमंत्रित करें।"
+ ],
+ "Sharing is optional. You choose who can see your records.": [
+  "শেয়ার করা ঐচ্ছিক। কারা দেখতে পারবেন তা আপনিই ঠিক করুন।",
+  "साझा करना वैकल्पिक है। आप तय करें कि कौन देख सकता है।"
+ ],
+ "Use Google or sign up with your email.": [
+  "Google বা ইমেল দিয়ে শুরু করুন।",
+  "Google या ईमेल से शुरू करें।"
+ ],
+ "Sign up with your email.": [
+  "ইমেল দিয়ে শুরু করুন।",
+  "ईमेल से शुरू करें।"
+ ],
+ "Sign up with Google": [
+  "Google দিয়ে নিবন্ধন করুন",
+  "Google से पंजीकरण करें"
+ ],
+ "or use email": [
+  "অথবা ইমেল ব্যবহার করুন",
+  "या ईमेल इस्तेमाल करें"
+ ],
+ "Create account": [
+  "অ্যাকাউন্ট তৈরি করুন",
+  "खाता बनाएँ"
+ ],
+ "Already registered?": [
+  "আগেই অ্যাকাউন্ট খুলেছেন?",
+  "पहले से खाता है?"
+ ],
+ "Verify your email": [
+  "ইমেল যাচাই করুন",
+  "ईमेल सत्यापित करें"
+ ],
+ "Confirm your email address": [
+  "ইমেল ঠিকানা নিশ্চিত করুন",
+  "ईमेल पता पक्का करें"
+ ],
+ "We sent you a link. Opening it confirms your address so password resets reach you.": [
+  "ইমেলে পাঠানো লিংক খুলে ঠিকানা নিশ্চিত করুন।",
+  "ईमेल में भेजा लिंक खोलकर अपना पता पक्का करें।"
+ ],
+ "Continue to my dashboard": [
+  "ড্যাশবোর্ডে যান",
+  "डैशबोर्ड पर जाएँ"
+ ],
+ "Health assistant": [
+  "স্বাস্থ্য সহায়ক",
+  "स्वास्थ्य सहायक"
+ ],
+ "Your schedule and app guide": [
+  "সময়সূচি ও অ্যাপের নির্দেশিকা",
+  "समय सारणी और ऐप की जानकारी"
+ ],
+ "New chat": [
+  "নতুন চ্যাট",
+  "नई चैट"
+ ],
+ "You": [
+  "আপনি",
+  "आप"
+ ],
+ "Assistant": [
+  "সহায়ক",
+  "सहायक"
+ ],
+ "How can I help today?": [
+  "আজ কীভাবে সাহায্য করব?",
+  "आज मैं क्या मदद करूँ?"
+ ],
+ "Choose a question to edit or write your own.": [
+  "একটি প্রশ্ন বেছে নিন বা নিজে লিখুন।",
+  "सवाल चुनें या अपना लिखें।"
+ ],
+ "Today’s schedule": [
+  "আজকের সময়সূচি",
+  "आज की समय सारणी"
+ ],
+ "Next dose": [
+  "পরের ডোজ",
+  "अगली खुराक"
+ ],
+ "Porer osud kokhon?": [
+  "পরের ওষুধ কখন?",
+  "अगली दवा कब है?"
+ ],
+ "Care circle": [
+  "কেয়ার সার্কেল",
+  "केयर सर्कल"
+ ],
+ "How can I share my schedule?": [
+  "সময়সূচি কীভাবে শেয়ার করব?",
+  "समय सारणी कैसे साझा करूँ?"
+ ],
+ "Your question": [
+  "আপনার প্রশ্ন",
+  "आपका सवाल"
+ ],
+ "Send": [
+  "পাঠান",
+  "भेजें"
+ ],
+ "Mediguardian · বাংলা, Banglish & English · Chats are saved": [
+  "Mediguardian · বাংলা, বাংলিশ ও ইংরেজি · চ্যাট সেভ হয়",
+  "Mediguardian · बांग्ला, बांग्लिश और अंग्रेज़ी · चैट सहेजी जाती है"
+ ],
+ "This assistant is not a doctor.": [
+  "এই সহায়ক চিকিৎসক নয়।",
+  "यह सहायक डॉक्टर नहीं है।"
+ ],
+ "In an emergency, call 112 (India) or your local emergency number.": [
+  "জরুরি প্রয়োজনে ১১২ (ভারত) বা স্থানীয় জরুরি নম্বরে ফোন করুন।",
+  "आपातकाल में 112 (भारत) या स्थानीय आपात नंबर पर कॉल करें।"
+ ],
+ "What the assistant can and can’t do": [
+  "সহায়কের কাজ ও সীমা",
+  "सहायक की क्षमताएँ और सीमाएँ"
+ ],
+ "What I can help with": [
+  "যেসব কাজে সাহায্য করতে পারি",
+  "मैं किसमें मदद कर सकता हूँ"
+ ],
+ "Explaining wording on a medicine label (“before food”, “twice daily”).": [
+  "ওষুধের লেবেলের শব্দ বোঝানো।",
+  "दवा के लेबल के शब्द समझाना।"
+ ],
+ "How to record a blood pressure or glucose reading in Mediguardian.": [
+  "রক্তচাপ বা সুগার কীভাবে লিখবেন।",
+  "रक्तचाप या शुगर कैसे दर्ज करें।"
+ ],
+ "How reminders, care-circle sharing and the emergency page work.": [
+  "রিমাইন্ডার, কেয়ার সার্কেল ও জরুরি পাতা ব্যবহার।",
+  "रिमाइंडर, केयर सर्कल और आपात पेज का इस्तेमाल।"
+ ],
+ "What I will never do": [
+  "যা কখনও করব না",
+  "मैं क्या नहीं करूँगा"
+ ],
+ "Prescribe a medicine or tell you to change a dose.": [
+  "ওষুধ দেওয়া বা ডোজ বদলাতে বলা।",
+  "दवा लिखना या खुराक बदलने को कहना।"
+ ],
+ "Diagnose a condition or interpret your symptoms as a diagnosis.": [
+  "রোগ নির্ণয় করা।",
+  "रोग का निदान करना।"
+ ],
+ "Claim that a doctor, pharmacy or emergency service has been contacted.": [
+  "চিকিৎসক, ফার্মেসি বা জরুরি পরিষেবায় যোগাযোগ হয়েছে বলে দাবি করা।",
+  "डॉक्टर, फ़ार्मेसी या आपात सेवा से संपर्क होने का दावा करना।"
+ ],
+ "Conversation": [
+  "কথোপকথন",
+  "बातचीत"
+ ],
+ "Messages": [
+  "বার্তা",
+  "संदेश"
+ ],
+ "তোমার প্রশ্ন লিখো · Ask a question…": [
+  "প্রশ্ন লিখুন…",
+  "बांग्ला, बांग्लिश या अंग्रेज़ी में पूछें…"
+ ],
+ "How will you use Mediguardian?": [
+  "Mediguardian কীভাবে ব্যবহার করবেন?",
+  "Mediguardian कैसे इस्तेमाल करेंगे?"
+ ],
+ "Choose the option that fits you. You can change it later in your profile.": [
+  "পরে প্রোফাইল থেকে বদলাতে পারবেন।",
+  "बाद में प्रोफ़ाइल से बदल सकते हैं।"
+ ],
+ "Choose your role": [
+  "আপনার ভূমিকা",
+  "अपनी भूमिका चुनें"
+ ],
+ "I take medicines and want reminders for myself.": [
+  "নিজের ওষুধের রিমাইন্ডার চাই।",
+  "अपनी दवाओं के रिमाइंडर चाहिए।"
+ ],
+ "I look after a relative and want to see their schedule.": [
+  "আত্মীয়ের সময়সূচি দেখতে চাই।",
+  "रिश्तेदार की समय सारणी देखना चाहता हूँ।"
+ ],
+ "I provide care professionally and need shared access.": [
+  "পেশাগতভাবে যত্ন নিই।",
+  "पेशेवर देखभाल करता हूँ।"
+ ],
+ "I manage the platform (staff accounts only).": [
+  "আমি প্ল্যাটফর্ম চালাই (শুধু কর্মী)।",
+  "मैं प्लेटफ़ॉर्म चलाता हूँ (केवल स्टाफ़)।"
+ ],
+ "Continue": [
+  "এগিয়ে যান",
+  "आगे बढ़ें"
+ ],
+ "Choose later": [
+  "পরে বাছব",
+  "बाद में चुनें"
+ ],
+ "Loading…": [
+  "লোড হচ্ছে…",
+  "लोड हो रहा है…"
+ ],
+ "Skip to main content": [
+  "মূল অংশে যান",
+  "मुख्य भाग पर जाएँ"
+ ],
+ "Menu": [
+  "মেনু",
+  "मेनू"
+ ],
+ "Daily care": [
+  "দৈনন্দিন যত্ন",
+  "दैनिक देखभाल"
+ ],
+ "Dashboard": [
+  "ড্যাশবোর্ড",
+  "डैशबोर्ड"
+ ],
+ "Medicines": [
+  "ওষুধ",
+  "दवाएँ"
+ ],
+ "Reminders": [
+  "রিমাইন্ডার",
+  "रिमाइंडर"
+ ],
+ "Health": [
+  "স্বাস্থ্য",
+  "स्वास्थ्य"
+ ],
+ "Support": [
+  "সহায়তা",
+  "सहायता"
+ ],
+ "Emergency": [
+  "জরুরি",
+  "आपातकाल"
+ ],
+ "Account": [
+  "অ্যাকাউন্ট",
+  "खाता"
+ ],
+ "Alerts": [
+  "বার্তা",
+  "सूचनाएँ"
+ ],
+ "Profile": [
+  "প্রোফাইল",
+  "प्रोफ़ाइल"
+ ],
+ "Features": [
+  "সুবিধা",
+  "सुविधाएँ"
+ ],
+ "Questions": [
+  "প্রশ্ন",
+  "सवाल"
+ ],
+ "Read-only view": [
+  "শুধু দেখা যাবে",
+  "केवल देखें"
+ ],
+ "Shared with you": [
+  "আপনার সঙ্গে শেয়ার করা",
+  "आपके साथ साझा"
+ ],
+ "Switch profile": [
+  "প্রোফাইল বদলান",
+  "प्रोफ़ाइल बदलें"
+ ],
+ "My profile": [
+  "আমার প্রোফাইল",
+  "मेरी प्रोफ़ाइल"
+ ],
+ "No matching profiles": [
+  "প্রোফাইল মেলেনি",
+  "कोई प्रोफ़ाइल नहीं मिली"
+ ],
+ "Today": [
+  "আজ",
+  "आज"
+ ],
+ "Add": [
+  "যোগ",
+  "जोड़ें"
+ ],
+ "Mediguardian supports your care — it does not replace a doctor.": [
+  "Mediguardian যত্নে সহায়তা করে। এটি চিকিৎসকের বিকল্প নয়।",
+  "Mediguardian देखभाल में सहायक है। यह डॉक्टर की जगह नहीं लेता।"
+ ],
+ "Contact": [
+  "যোগাযোগ",
+  "संपर्क"
+ ],
+ "Download my data": [
+  "আমার ডেটা ডাউনলোড",
+  "मेरा डेटा डाउनलोड करें"
+ ],
+ "Cancel": [
+  "বাতিল",
+  "रद्द करें"
+ ],
+ "Confirm": [
+  "নিশ্চিত করুন",
+  "पुष्टि करें"
+ ],
+ "Main": [
+  "মূল মেনু",
+  "मुख्य मेनू"
+ ],
+ "Sign out of Mediguardian on this device?": [
+  "এই ডিভাইস থেকে লগ আউট করবেন?",
+  "इस डिवाइस से लॉग आउट करें?"
+ ],
+ "Shared care profiles": [
+  "শেয়ার করা প্রোফাইল",
+  "साझा प्रोफ़ाइल"
+ ],
+ "Search by name": [
+  "নাম দিয়ে খুঁজুন",
+  "नाम से खोजें"
+ ],
+ "Search shared profiles": [
+  "প্রোফাইল খুঁজুন",
+  "प्रोफ़ाइल खोजें"
+ ],
+ "Shortcuts": [
+  "শর্টকাট",
+  "शॉर्टकट"
+ ],
+ "Close dialog": [
+  "বন্ধ করুন",
+  "बंद करें"
+ ],
+ "Care invitation": [
+  "যত্নের আমন্ত্রণ",
+  "देखभाल का निमंत्रण"
+ ],
+ "Join": [
+  "যোগ দিন",
+  "जुड़ें"
+ ],
+ "'s care circle": [
+  "এর কেয়ার সার্কেলে",
+  "के केयर सर्कल से"
+ ],
+ "invited you as a": [
+  "আপনাকে আমন্ত্রণ জানিয়েছেন",
+  "ने आपको आमंत्रित किया"
+ ],
+ "You will be able to see": [
+  "যা দেখতে পারবেন",
+  "आप देख पाएँगे"
+ ],
+ "Accept and view": [
+  "গ্রহণ করে দেখুন",
+  "स्वीकार करके देखें"
+ ],
+ "Not now": [
+  "এখন নয়",
+  "अभी नहीं"
+ ],
+ "This invitation was sent to": [
+  "আমন্ত্রণ পাঠানো হয়েছে",
+  "निमंत्रण भेजा गया"
+ ],
+ ". You are signed in as": [
+  "। আপনি লগ ইন করেছেন",
+  "। आपने लॉग इन किया है"
+ ],
+ ". Sign in with the invited address to accept.": [
+  "। আমন্ত্রণ পাওয়া ইমেল দিয়ে লগ ইন করুন।",
+  "। आमंत्रित ईमेल से लॉग इन करें।"
+ ],
+ "Switch account": [
+  "অ্যাকাউন্ট বদলান",
+  "खाता बदलें"
+ ],
+ "If you were not expecting this invitation you can safely ignore it. Access is only created when you accept.": [
+  "অপ্রত্যাশিত হলে এড়িয়ে যান। গ্রহণের পরেই অ্যাক্সেস পাবেন।",
+  "अनचाहा निमंत्रण अनदेखा करें। स्वीकार करने पर ही पहुँच मिलेगी।"
+ ],
+ "Members with “Receive missed-dose alerts” get a check-in alert if a dose is still unconfirmed after 30 minutes. A missing confirmation does not mean the dose was missed.": [
+  "৩০ মিনিট পরও ডোজ নিশ্চিত না হলে অনুমতিপ্রাপ্ত সদস্যরা বার্তা পাবেন। এর অর্থ এই নয় যে ওষুধ নেওয়া হয়নি।",
+  "30 मिनट तक खुराक की पुष्टि न हो तो अनुमति वाले सदस्यों को सूचना मिलेगी। इसका अर्थ यह नहीं है कि दवा छूट गई।"
+ ],
+ "Choose who can see your care information.": [
+  "কে আপনার তথ্য দেখবেন ঠিক করুন।",
+  "चुनें कि आपकी जानकारी कौन देख सकता है।"
+ ],
+ "Invite someone": [
+  "আমন্ত্রণ জানান",
+  "आमंत्रित करें"
+ ],
+ "My circle": [
+  "আমার সার্কেল",
+  "मेरा सर्कल"
+ ],
+ "People I care for": [
+  "যাঁদের যত্ন নিই",
+  "जिनकी मैं देखभाल करता हूँ"
+ ],
+ "Who has access": [
+  "যাঁরা দেখতে পারেন",
+  "किसे पहुँच है"
+ ],
+ "· Joined": [
+  "· যোগ দিয়েছেন",
+  "· शामिल हुए"
+ ],
+ "Active": [
+  "চলছে",
+  "सक्रिय"
+ ],
+ "No permissions selected": [
+  "কোনও অনুমতি নেই",
+  "कोई अनुमति नहीं"
+ ],
+ "Manage access": [
+  "অনুমতি বদলান",
+  "अनुमतियाँ बदलें"
+ ],
+ "Save permissions": [
+  "অনুমতি সেভ করুন",
+  "अनुमतियाँ सहेजें"
+ ],
+ "Revoke access": [
+  "অনুমতি সরান",
+  "पहुँच हटाएँ"
+ ],
+ "Only you have access": [
+  "শুধু আপনি দেখতে পারেন",
+  "केवल आप देख सकते हैं"
+ ],
+ "Invite someone you trust and choose what they can view.": [
+  "বিশ্বস্ত কাউকে আমন্ত্রণ জানিয়ে কী দেখাবেন বেছে নিন।",
+  "भरोसेमंद व्यक्ति को आमंत्रित करें और पहुँच चुनें।"
+ ],
+ "Pending invitations": [
+  "অপেক্ষায় থাকা আমন্ত্রণ",
+  "लंबित निमंत्रण"
+ ],
+ "· Expires": [
+  "· মেয়াদ",
+  "· समाप्ति"
+ ],
+ "Copy link": [
+  "লিংক কপি",
+  "लिंक कॉपी करें"
+ ],
+ "Cancel invite": [
+  "আমন্ত্রণ বাতিল",
+  "निमंत्रण रद्द करें"
+ ],
+ "Only share a private link with its intended recipient. They must sign in with the invited email.": [
+  "শুধু আমন্ত্রিত ব্যক্তিকে লিংক দিন। আমন্ত্রণ পাওয়া ইমেল দিয়ে লগ ইন করতে হবে।",
+  "लिंक केवल आमंत्रित व्यक्ति को दें। उसी ईमेल से लॉग इन ज़रूरी है।"
+ ],
+ "Members can view only what you share. They cannot edit your records. You can change or revoke access at any time.": [
+  "সদস্যরা শুধু শেয়ার করা তথ্য দেখবেন, বদলাতে পারবেন না। যেকোনও সময় অনুমতি বদলাতে বা সরাতে পারেন।",
+  "सदस्य केवल साझा जानकारी देख सकते हैं, बदल नहीं सकते। अनुमति कभी भी बदल या हटा सकते हैं।"
+ ],
+ "Their email address": [
+  "সদস্যের ইমেল",
+  "सदस्य का ईमेल"
+ ],
+ "Role": [
+  "ভূমিকা",
+  "भूमिका"
+ ],
+ "Relationship (optional)": [
+  "সম্পর্ক (ঐচ্ছিক)",
+  "रिश्ता (वैकल्पिक)"
+ ],
+ "What to share": [
+  "কী শেয়ার করবেন",
+  "क्या साझा करें"
+ ],
+ "Personal message (optional)": [
+  "ব্যক্তিগত বার্তা (ঐচ্ছিক)",
+  "निजी संदेश (वैकल्पिक)"
+ ],
+ "Send invitation": [
+  "আমন্ত্রণ পাঠান",
+  "निमंत्रण भेजें"
+ ],
+ "Expires in 7 days. Access starts only after they accept.": [
+  "মেয়াদ ৭ দিন। গ্রহণের পরেই অ্যাক্সেস পাবেন।",
+  "7 दिन तक मान्य। स्वीकार करने पर ही पहुँच मिलेगी।"
+ ],
+ "Care circle views": [
+  "কেয়ার সার্কেল",
+  "केयर सर्कल"
+ ],
+ "This person will immediately lose access to your shared information.": [
+  "ইনি আর আপনার তথ্য দেখতে পারবেন না।",
+  "इस व्यक्ति की पहुँच तुरंत हट जाएगी।"
+ ],
+ "Private invitation link": [
+  "ব্যক্তিগত আমন্ত্রণ লিংক",
+  "निजी निमंत्रण लिंक"
+ ],
+ "The recipient will no longer be able to accept this invitation.": [
+  "এই আমন্ত্রণ আর গ্রহণ করা যাবে না।",
+  "अब यह निमंत्रण स्वीकार नहीं किया जा सकेगा।"
+ ],
+ "Open the information each person has shared with you.": [
+  "আপনার সঙ্গে শেয়ার করা তথ্য দেখুন।",
+  "आपके साथ साझा जानकारी देखें।"
+ ],
+ "View dashboard": [
+  "ড্যাশবোর্ড দেখুন",
+  "डैशबोर्ड देखें"
+ ],
+ "Emergency contacts": [
+  "জরুরি যোগাযোগ",
+  "आपात संपर्क"
+ ],
+ "No shared profiles yet": [
+  "শেয়ার করা প্রোফাইল নেই",
+  "कोई साझा प्रोफ़ाइल नहीं"
+ ],
+ "Ask someone to invite you from their Care circle. Open their email link and sign in with the invited address.": [
+  "কেয়ার সার্কেল থেকে আমন্ত্রণ নিয়ে সেই ইমেল দিয়ে লগ ইন করুন।",
+  "केयर सर्कल से निमंत्रण लें और उसी ईमेल से लॉग इन करें।"
+ ],
+ "You are viewing": [
+  "আপনি দেখছেন",
+  "आप देख रहे हैं"
+ ],
+ "'s dashboard (read-only access they granted you).": [
+  "এর ড্যাশবোর্ড (শুধু দেখা যাবে)।",
+  "का डैशबोर्ड (केवल देखने के लिए)।"
+ ],
+ "Mediguardian update available": [
+  "Mediguardian আপডেট এসেছে",
+  "Mediguardian अपडेट उपलब्ध है"
+ ],
+ "Get in-app updates. After downloading, open the APK and choose Update.": [
+  "ডাউনলোড করে APK খুলুন ও Update চাপুন।",
+  "डाउनलोड के बाद APK खोलें और Update चुनें।"
+ ],
+ "Update": [
+  "আপডেট",
+  "अपडेट"
+ ],
+ "Later": [
+  "পরে",
+  "बाद में"
+ ],
+ "· Read only": [
+  "· শুধু দেখা যাবে",
+  "· केवल देखें"
+ ],
+ "'s day": [
+  "এর দিন",
+  "का दिन"
+ ],
+ "Hello,": [
+  "নমস্কার,",
+  "नमस्ते,"
+ ],
+ "All reminders": [
+  "সব রিমাইন্ডার",
+  "सभी रिमाइंडर"
+ ],
+ "Notifications": [
+  "নোটিফিকেশন",
+  "सूचनाएँ"
+ ],
+ "DAILY PROGRESS": [
+  "আজকের অগ্রগতি",
+  "आज की प्रगति"
+ ],
+ "of": [
+  "টি, মোট",
+  "लीं, कुल"
+ ],
+ "dose": [
+  "ডোজ",
+  "खुराकें"
+ ],
+ "taken": [
+  "নেওয়া হয়েছে",
+  "ली गईं"
+ ],
+ "Your day is clear": [
+  "আজ কোনও ডোজ নেই",
+  "आज कोई खुराक नहीं"
+ ],
+ "pending ·": [
+  "বাকি ·",
+  "बाकी ·"
+ ],
+ "missed ·": [
+  "বাদ পড়েছে ·",
+  "छूटी ·"
+ ],
+ "skipped": [
+  "এড়ানো হয়েছে",
+  "छोड़ी गईं"
+ ],
+ "No doses scheduled for today": [
+  "আজ কোনও ডোজ নেই",
+  "आज कोई खुराक तय नहीं"
+ ],
+ "30-day average": [
+  "৩০ দিনের গড়",
+  "30 दिन का औसत"
+ ],
+ "Medicine reminders": [
+  "ওষুধের রিমাইন্ডার",
+  "दवा के रिमाइंडर"
+ ],
+ "Get alerts on this device. Medicine, dose and Taken can appear on your lock screen.": [
+  "লক স্ক্রিনে ওষুধের নাম, ডোজ ও নেওয়ার বোতাম দেখা যেতে পারে।",
+  "लॉक स्क्रीन पर दवा, खुराक और लेने का बटन दिख सकता है।"
+ ],
+ "Options": [
+  "বিকল্প",
+  "विकल्प"
+ ],
+ "Enable alerts": [
+  "অ্যালার্ট চালু করুন",
+  "सूचनाएँ चालू करें"
+ ],
+ "Unread": [
+  "অপঠিত",
+  "अपठित"
+ ],
+ "View all alerts": [
+  "সব বার্তা দেখুন",
+  "सभी सूचनाएँ देखें"
+ ],
+ "Device reminders": [
+  "ডিভাইস রিমাইন্ডার",
+  "डिवाइस रिमाइंडर"
+ ],
+ "Checking this browser…": [
+  "ব্রাউজার পরীক্ষা হচ্ছে…",
+  "ब्राउज़र की जाँच हो रही है…"
+ ],
+ "Show medicine, dose & Taken": [
+  "ওষুধ, ডোজ ও নেওয়ার বোতাম দেখান",
+  "दवा, खुराक और लेने का बटन दिखाएँ"
+ ],
+ "Visible on the lock screen. Anyone with access could mark a dose taken. Use only on a personal device.": [
+  "লক স্ক্রিনে দেখা যাবে। অন্যরাও ডোজ নেওয়া হয়েছে বলে চিহ্নিত করতে পারেন। শুধু ব্যক্তিগত ডিভাইসে ব্যবহার করুন।",
+  "लॉक स्क्रीन पर दिखाई देगा। कोई और भी खुराक ली गई चिह्नित कर सकता है। केवल निजी डिवाइस पर उपयोग करें।"
+ ],
+ "Voice reminder": [
+  "ভয়েস রিমাইন্ডার",
+  "आवाज़ वाला रिमाइंडर"
+ ],
+ "Play voice when the app is visible": [
+  "অ্যাপ খোলা থাকলে শোনান",
+  "ऐप खुला हो तो आवाज़ सुनाएँ"
+ ],
+ "Voice requires medicine details and the app on screen. Turn up media volume before the preview.": [
+  "ভয়েসের জন্য ওষুধের বিবরণ ও অ্যাপ খোলা থাকা প্রয়োজন। মিডিয়া ভলিউম বাড়ান।",
+  "आवाज़ के लिए दवा का विवरण और खुला ऐप ज़रूरी है। मीडिया वॉल्यूम बढ़ाएँ।"
+ ],
+ "Play voice + vibration": [
+  "ভয়েস ও কম্পন পরীক্ষা",
+  "आवाज़ और कंपन जाँचें"
+ ],
+ "When the app is closed": [
+  "অ্যাপ বন্ধ থাকলে",
+  "ऐप बंद होने पर"
+ ],
+ "Android controls sound and vibration. Set up once on this phone.": [
+  "Android শব্দ ও কম্পন নিয়ন্ত্রণ করে। একবার সেট করুন।",
+  "Android आवाज़ और कंपन नियंत्रित करता है। एक बार सेट करें।"
+ ],
+ "Download the voice tone": [
+  "ভয়েস টোন ডাউনলোড",
+  "वॉइस टोन डाउनलोड करें"
+ ],
+ "or use your saved copy.": [
+  "অথবা সেভ করা কপি ব্যবহার করুন।",
+  "या सहेजी हुई फ़ाइल चुनें।"
+ ],
+ "Tap the button below. Long-press the setup notification and open Settings.": [
+  "নীচের বোতাম চাপুন। নোটিফিকেশন চেপে ধরে সেটিংস খুলুন।",
+  "नीचे बटन दबाएँ। सूचना को दबाकर सेटिंग्स खोलें।"
+ ],
+ "For Mediguardian only, select": [
+  "শুধু Mediguardian-এর জন্য বাছুন",
+  "केवल Mediguardian के लिए चुनें"
+ ],
+ "Alerting → Sound": [
+  "Alerting → Sound",
+  "Alerting → Sound"
+ ],
+ "and choose the downloaded file. Turn on": [
+  "তারপর ফাইলটি বেছে চালু করুন",
+  "फिर फ़ाइल चुनकर चालू करें"
+ ],
+ "Vibration": [
+  "কম্পন",
+  "कंपन"
+ ],
+ "Show setup notification": [
+  "সেটআপ নোটিফিকেশন দেখান",
+  "सेटअप सूचना दिखाएँ"
+ ],
+ "If only a shared Chrome category is available, keep its default sound. The tone can play for every alert in that category and others can hear it. Android may shorten the 5-second vibration.": [
+  "Chrome-এর সাধারণ বিভাগ হলে আগের সাউন্ড রাখুন। অন্য বার্তাতেও টোন বাজতে পারে। Android কম্পনের সময় কমাতে পারে।",
+  "साझा Chrome श्रेणी में मूल ध्वनि रखें। अन्य सूचनाओं में भी टोन बज सकती है। Android कंपन छोटा कर सकता है।"
+ ],
+ "Add medicine": [
+  "ওষুধ যোগ করুন",
+  "दवा जोड़ें"
+ ],
+ "· taken at": [
+  "· নেওয়ার সময়",
+  "· लेने का समय"
+ ],
+ "Taken": [
+  "নিয়েছি",
+  "ले ली"
+ ],
+ "Skip": [
+  "এড়িয়ে যান",
+  "छोड़ें"
+ ],
+ "Undo": [
+  "ফিরিয়ে নিন",
+  "वापस लें"
+ ],
+ "No doses scheduled today.": [
+  "আজ কোনও ডোজ নেই।",
+  "आज कोई खुराक नहीं।"
+ ],
+ "Plan your first dose": [
+  "প্রথম ডোজের সময় ঠিক করুন",
+  "पहली खुराक तय करें"
+ ],
+ "Review your medicines to see their next scheduled times.": [
+  "পরের সময় দেখতে ওষুধের তালিকা দেখুন।",
+  "अगले समय के लिए दवाएँ देखें।"
+ ],
+ "Add a medicine and choose its reminder time. Your daily reminders will appear here.": [
+  "ওষুধ ও সময় যোগ করুন। রিমাইন্ডার এখানে দেখাবে।",
+  "दवा और समय जोड़ें। रिमाइंडर यहाँ दिखेंगे।"
+ ],
+ "View medicines": [
+  "ওষুধ দেখুন",
+  "दवाएँ देखें"
+ ],
+ "Set up my schedule": [
+  "সময়সূচি তৈরি করুন",
+  "समय सारणी बनाएँ"
+ ],
+ "Nothing has been scheduled for today.": [
+  "আজ কিছু নির্ধারিত নেই।",
+  "आज कुछ तय नहीं है।"
+ ],
+ "Quick actions": [
+  "দ্রুত কাজ",
+  "त्वरित कार्य"
+ ],
+ "Doctor appointments": [
+  "ডাক্তারের অ্যাপয়েন্টমেন্ট",
+  "डॉक्टर की अपॉइंटमेंट"
+ ],
+ "Monthly health report": [
+  "মাসিক স্বাস্থ্য রিপোর্ট",
+  "मासिक स्वास्थ्य रिपोर्ट"
+ ],
+ "Add a medicine": [
+  "ওষুধ যোগ করুন",
+  "दवा जोड़ें"
+ ],
+ "Add a reading": [
+  "রিডিং যোগ করুন",
+  "रीडिंग जोड़ें"
+ ],
+ "Ask the assistant": [
+  "সহায়ককে জিজ্ঞেস করুন",
+  "सहायक से पूछें"
+ ],
+ "Weekly adherence": [
+  "সাপ্তাহিক নিয়মিততা",
+  "साप्ताहिक नियमितता"
+ ],
+ "last 7 days": [
+  "গত ৭ দিন",
+  "पिछले 7 दिन"
+ ],
+ "No dose history yet. Your chart appears after your first scheduled day.": [
+  "ডোজের ইতিহাস নেই। প্রথম দিনের পর চার্ট দেখাবে।",
+  "इतिहास नहीं है। पहले दिन के बाद चार्ट दिखेगा।"
+ ],
+ "Monthly activity": [
+  "মাসিক হিসাব",
+  "मासिक गतिविधि"
+ ],
+ "last 30 days": [
+  "গত ৩০ দিন",
+  "पिछले 30 दिन"
+ ],
+ "Activity appears once doses have been tracked.": [
+  "ডোজ রেকর্ড হলে এখানে দেখাবে।",
+  "खुराक दर्ज होने पर यहाँ दिखेगी।"
+ ],
+ "Medicine mix": [
+  "ওষুধের ধরন",
+  "दवाओं के प्रकार"
+ ],
+ "active": [
+  "চলছে",
+  "सक्रिय"
+ ],
+ "Add medicines to see your mix by type.": [
+  "ধরন দেখতে ওষুধ যোগ করুন।",
+  "प्रकार देखने के लिए दवाएँ जोड़ें।"
+ ],
+ "Coming up": [
+  "এর পরে",
+  "आगे"
+ ],
+ "Reminder centre": [
+  "রিমাইন্ডার কেন্দ্র",
+  "रिमाइंडर केंद्र"
+ ],
+ "in": [
+  "পরে",
+  "बाद"
+ ],
+ "Nothing else is scheduled today.": [
+  "আজ আর কোনও ডোজ নেই।",
+  "आज और कोई खुराक नहीं।"
+ ],
+ "dose(s) were missed": [
+  "ডোজ বাদ পড়েছে",
+  "खुराकें छूटीं"
+ ],
+ "— mark them or talk to your doctor.": [
+  "— চিহ্নিত করুন বা চিকিৎসকের সঙ্গে কথা বলুন।",
+  "— दर्ज करें या डॉक्टर से बात करें।"
+ ],
+ "Streak": [
+  "টানা",
+  "लगातार"
+ ],
+ "day": [
+  "দিন",
+  "दिन"
+ ],
+ "in a row with every dose taken.": [
+  "সব ডোজ নিয়েছেন।",
+  "सभी खुराकें ली गईं।"
+ ],
+ "No consecutive days recorded yet.": [
+  "এখনও টানা দিনের রেকর্ড নেই।",
+  "अभी कोई रिकॉर्ड नहीं।"
+ ],
+ "Recent activity": [
+  "সাম্প্রতিক কাজ",
+  "हाल की गतिविधि"
+ ],
+ "Nothing recorded yet. Marks and readings appear here.": [
+  "ডোজ ও রিডিং এখানে দেখাবে।",
+  "खुराक और रीडिंग यहाँ दिखेंगी।"
+ ],
+ "Manage": [
+  "পরিচালনা",
+  "प्रबंधित करें"
+ ],
+ "Primary": [
+  "প্রধান",
+  "प्राथमिक"
+ ],
+ "Call": [
+  "ফোন করুন",
+  "कॉल करें"
+ ],
+ "No emergency contacts yet.": [
+  "জরুরি যোগাযোগ নেই।",
+  "आपात संपर्क नहीं हैं।"
+ ],
+ "Add a contact": [
+  "যোগাযোগ যোগ করুন",
+  "संपर्क जोड़ें"
+ ],
+ "Latest health readings": [
+  "সর্বশেষ রিডিং",
+  "ताज़ा रीडिंग"
+ ],
+ "No readings recorded yet.": [
+  "রিডিং নেই।",
+  "कोई रीडिंग नहीं।"
+ ],
+ "Add one": [
+  "যোগ করুন",
+  "जोड़ें"
+ ],
+ "Mediguardian records what you enter and reminds you at your chosen times. It does not diagnose, prescribe, or contact emergency services.": [
+  "Mediguardian তথ্য রাখে ও মনে করায়। এটি রোগ নির্ণয় করে না, চিকিৎসকের বিকল্প নয়।",
+  "Mediguardian रिकॉर्ड रखता और याद दिलाता है। यह निदान नहीं करता और डॉक्टर का विकल्प नहीं है।"
+ ],
+ "View profile": [
+  "প্রোফাইল দেখুন",
+  "प्रोफ़ाइल देखें"
+ ],
+ "Today's summary": [
+  "আজকের সারাংশ",
+  "आज का सारांश"
+ ],
+ "Close notifications": [
+  "নোটিফিকেশন বন্ধ করুন",
+  "सूचनाएँ बंद करें"
+ ],
+ "Mark this dose as skipped? Only skip a dose on your doctor's advice.": [
+  "এড়ানো বলে চিহ্নিত করবেন? কেবল চিকিৎসকের পরামর্শে ডোজ এড়ান।",
+  "खुराक छोड़ी चिह्नित करें? केवल डॉक्टर की सलाह पर छोड़ें।"
+ ],
+ "Change this dose back to pending?": [
+  "ডোজ আবার বাকি রাখবেন?",
+  "खुराक फिर से लंबित करें?"
+ ],
+ "Bar chart of daily adherence over the last seven days": [
+  "গত সাত দিনের ডোজের চার্ট",
+  "सात दिन की खुराक का चार्ट"
+ ],
+ "Line chart of taken and missed doses over thirty days": [
+  "ত্রিশ দিনের ডোজের চার্ট",
+  "तीस दिन की खुराक का चार्ट"
+ ],
+ "Doughnut chart of active medicines by classification": [
+  "ওষুধের ধরনের চার্ট",
+  "दवा प्रकार का चार्ट"
+ ],
+ "Emergency help": [
+  "জরুরি সাহায্য",
+  "आपात सहायता"
+ ],
+ "＋ Add contact": [
+  "＋ যোগাযোগ যোগ",
+  "＋ संपर्क जोड़ें"
+ ],
+ "Emergency services · India": [
+  "জরুরি পরিষেবা · ভারত",
+  "आपात सेवा · भारत"
+ ],
+ "Emergency 112": [
+  "জরুরি 112",
+  "आपातकाल 112"
+ ],
+ "Ambulance 108": [
+  "অ্যাম্বুলেন্স 108",
+  "एम्बुलेंस 108"
+ ],
+ "Start SOS": [
+  "SOS পাঠান",
+  "SOS भेजें"
+ ],
+ "Alerts your linked care members only. It won't place a call or contact emergency services.": [
+  "শুধু যুক্ত সদস্যদের জানাবে। ফোন করবে না বা জরুরি পরিষেবায় যোগাযোগ করবে না।",
+  "केवल जुड़े सदस्यों को सूचना जाएगी। कॉल या आपात सेवाओं से संपर्क नहीं होगा।"
+ ],
+ "Priority contacts": [
+  "অগ্রাধিকার তালিকা",
+  "प्राथमिकता वाले संपर्क"
+ ],
+ "of 10": [
+  "সর্বোচ্চ ১০",
+  "अधिकतम 10"
+ ],
+ "First to call": [
+  "প্রথমে ফোন করুন",
+  "पहले कॉल करें"
+ ],
+ "Edit": [
+  "সম্পাদনা",
+  "बदलें"
+ ],
+ "Make first": [
+  "প্রথমে রাখুন",
+  "पहले रखें"
+ ],
+ "Remove": [
+  "সরান",
+  "हटाएँ"
+ ],
+ "No contacts yet": [
+  "যোগাযোগ নেই",
+  "संपर्क नहीं हैं"
+ ],
+ "Add a trusted person below. Your first contact will appear here with a call button.": [
+  "বিশ্বস্ত কাউকে যোগ করুন। প্রথম নম্বরটি কল বোতামসহ দেখাবে।",
+  "भरोसेमंद व्यक्ति जोड़ें। पहला नंबर कॉल बटन के साथ दिखेगा।"
+ ],
+ "No priority contacts are listed.": [
+  "অগ্রাধিকার তালিকা খালি।",
+  "प्राथमिकता सूची खाली है।"
+ ],
+ "Medical details": [
+  "চিকিৎসার তথ্য",
+  "चिकित्सा विवरण"
+ ],
+ "Name": [
+  "নাম",
+  "नाम"
+ ],
+ "Phone": [
+  "ফোন",
+  "फ़ोन"
+ ],
+ "Blood group": [
+  "রক্তের গ্রুপ",
+  "रक्त समूह"
+ ],
+ "Emergency note": [
+  "জরুরি নোট",
+  "आपात नोट"
+ ],
+ "Emergency instructions": [
+  "জরুরি নির্দেশনা",
+  "आपात निर्देश"
+ ],
+ "Stay calm and sit down if you feel faint.": [
+  "শান্ত থাকুন। মাথা ঘুরলে বসুন।",
+  "शांत रहें। चक्कर आए तो बैठ जाएँ।"
+ ],
+ "If your first contact does not answer, call the next one.": [
+  "প্রথমজন না ধরলে পরের জনকে ফোন করুন।",
+  "पहला व्यक्ति न उठाए तो अगले को कॉल करें।"
+ ],
+ "For chest pain, breathing difficulty or a fall with injury, call 112 immediately.": [
+  "বুকে ব্যথা, শ্বাসকষ্ট বা পড়ে আঘাত পেলে এখনই 112-তে ফোন করুন।",
+  "सीने में दर्द, साँस की तकलीफ़ या गिरने से चोट पर तुरंत 112 पर कॉल करें।"
+ ],
+ "Keep your medicine list and relevant medical records ready for the ambulance team.": [
+  "অ্যাম্বুলেন্সের জন্য ওষুধের তালিকা ও প্রাসঙ্গিক নথি রাখুন।",
+  "एम्बुलेंस टीम के लिए दवा सूची और संबंधित रिकॉर्ड तैयार रखें।"
+ ],
+ "Edit contact": [
+  "যোগাযোগ সম্পাদনা",
+  "संपर्क बदलें"
+ ],
+ "Add contact": [
+  "যোগাযোগ যোগ",
+  "संपर्क जोड़ें"
+ ],
+ "Only you and authorised care members can see your emergency information.": [
+  "শুধু আপনি ও অনুমতিপ্রাপ্ত সদস্যরা জরুরি তথ্য দেখতে পারবেন।",
+  "केवल आप और अधिकृत सदस्य आपात जानकारी देख सकते हैं।"
+ ],
+ "Name *": [
+  "নাম *",
+  "नाम *"
+ ],
+ "Relationship": [
+  "সম্পর্ক",
+  "रिश्ता"
+ ],
+ "Phone number *": [
+  "ফোন নম্বর *",
+  "फ़ोन नंबर *"
+ ],
+ "Email (optional)": [
+  "ইমেল (ঐচ্ছিক)",
+  "ईमेल (वैकल्पिक)"
+ ],
+ "Call order": [
+  "কলের ক্রম",
+  "कॉल क्रम"
+ ],
+ "Choose 1 for the first contact. Others move down automatically.": [
+  "প্রথমজনের জন্য ১ দিন। অন্যরা নীচে যাবেন।",
+  "पहले के लिए 1 चुनें। बाकी नीचे जाएँगे।"
+ ],
+ "Notes (optional)": [
+  "নোট (ঐচ্ছিক)",
+  "नोट (वैकल्पिक)"
+ ],
+ "Save changes": [
+  "পরিবর্তন সেভ করুন",
+  "बदलाव सहेजें"
+ ],
+ "Save contact": [
+  "যোগাযোগ সেভ করুন",
+  "संपर्क सहेजें"
+ ],
+ "Emergency calls": [
+  "জরুরি কল",
+  "आपात कॉल"
+ ],
+ "This person will be removed from your emergency contacts.": [
+  "এই ব্যক্তিকে জরুরি তালিকা থেকে সরানো হবে।",
+  "यह व्यक्ति आपात सूची से हट जाएगा।"
+ ],
+ "One-tap call": [
+  "এক চাপে কল",
+  "एक टैप में कॉल"
+ ],
+ "Large buttons, no typing. Tap a number to call.": [
+  "ফোন করতে নম্বরে চাপুন।",
+  "कॉल के लिए नंबर दबाएँ।"
+ ],
+ "Emergency page": [
+  "জরুরি পাতা",
+  "आपात पेज"
+ ],
+ "· priority": [
+  "· অগ্রাধিকার",
+  "· प्राथमिकता"
+ ],
+ "📞 Call": [
+  "📞 ফোন করুন",
+  "📞 कॉल करें"
+ ],
+ "If the call does not start, dial the number shown above.": [
+  "কল না হলে উপরের নম্বর ডায়াল করুন।",
+  "कॉल न लगे तो ऊपर का नंबर डायल करें।"
+ ],
+ "No contacts saved": [
+  "যোগাযোগ সেভ করা নেই",
+  "संपर्क सहेजे नहीं हैं"
+ ],
+ "Add an emergency contact first.": [
+  "আগে জরুরি যোগাযোগ যোগ করুন।",
+  "पहले आपात संपर्क जोड़ें।"
+ ],
+ "National emergency numbers": [
+  "জাতীয় জরুরি নম্বর",
+  "राष्ट्रीय आपात नंबर"
+ ],
+ "🚨 Emergency — 112": [
+  "🚨 জরুরি — 112",
+  "🚨 आपातकाल — 112"
+ ],
+ "🚑 Ambulance — 108": [
+  "🚑 অ্যাম্বুলেন্স — 108",
+  "🚑 एम्बुलेंस — 108"
+ ],
+ "Access denied": [
+  "অনুমতি নেই",
+  "अनुमति नहीं"
+ ],
+ "You cannot open this page": [
+  "এই পাতা খুলতে পারবেন না",
+  "यह पेज नहीं खुल सकता"
+ ],
+ "This information belongs to someone else, or has not been shared with your account.": [
+  "তথ্যটি অন্যের বা আপনার সঙ্গে শেয়ার করা হয়নি।",
+  "यह जानकारी किसी और की है या आपके साथ साझा नहीं हुई।"
+ ],
+ "Go to my dashboard": [
+  "ড্যাশবোর্ডে যান",
+  "डैशबोर्ड पर जाएँ"
+ ],
+ "Manage sharing": [
+  "শেয়ারিং বদলান",
+  "साझाकरण बदलें"
+ ],
+ "Page not found": [
+  "পাতা পাওয়া যায়নি",
+  "पेज नहीं मिला"
+ ],
+ "We could not find that page": [
+  "এই পাতা পাওয়া যায়নি",
+  "यह पेज नहीं मिला"
+ ],
+ "The link may be old. Use the buttons below to get back to something familiar.": [
+  "লিংকটি পুরনো হতে পারে। নীচের বোতামে ফিরুন।",
+  "लिंक पुराना हो सकता है। नीचे के बटन से लौटें।"
+ ],
+ "My dashboard": [
+  "আমার ড্যাশবোর্ড",
+  "मेरा डैशबोर्ड"
+ ],
+ "Home page": [
+  "প্রথম পাতা",
+  "मुखपृष्ठ"
+ ],
+ "Something went wrong": [
+  "সমস্যা হয়েছে",
+  "कुछ गलत हुआ"
+ ],
+ "Something went wrong on our side": [
+  "আমাদের দিকে সমস্যা হয়েছে",
+  "हमारी तरफ़ समस्या आई"
+ ],
+ "Please try again, or use the emergency page if you need urgent help.": [
+  "আবার চেষ্টা করুন। জরুরি সাহায্যের জন্য জরুরি পাতা খুলুন।",
+  "फिर कोशिश करें। तुरंत सहायता के लिए आपात पेज खोलें।"
+ ],
+ "Try again": [
+  "আবার চেষ্টা করুন",
+  "फिर कोशिश करें"
+ ],
+ "Health records": [
+  "স্বাস্থ্য রেকর্ড",
+  "स्वास्थ्य रिकॉर्ड"
+ ],
+ "Your daily dose totals and recorded readings.": [
+  "প্রতিদিনের ডোজ ও রিডিং।",
+  "रोज़ की खुराक और दर्ज रीडिंग।"
+ ],
+ "Doctor appointments →": [
+  "ডাক্তারের অ্যাপয়েন্টমেন্ট →",
+  "डॉक्टर की अपॉइंटमेंट →"
+ ],
+ "Report month": [
+  "রিপোর্টের মাস",
+  "रिपोर्ट का महीना"
+ ],
+ "Download PDF": [
+  "PDF ডাউনলোড",
+  "PDF डाउनलोड करें"
+ ],
+ "Track your readings and keep your medical records together.": [
+  "রিডিং আর চিকিৎসার নথি একসঙ্গে রাখুন।",
+  "रीडिंग और चिकित्सा रिकॉर्ड एक जगह रखें।"
+ ],
+ "What did you measure?": [
+  "কী মেপেছেন?",
+  "क्या मापा?"
+ ],
+ "When?": [
+  "কখন?",
+  "कब?"
+ ],
+ "Reading": [
+  "রিডিং",
+  "रीडिंग"
+ ],
+ "Units are set automatically for each measurement.": [
+  "মাপ অনুযায়ী একক ঠিক হবে।",
+  "इकाई अपने आप चुनी जाएगी।"
+ ],
+ "Diastolic (lower number)": [
+  "ডায়াস্টোলিক (নীচের সংখ্যা)",
+  "डायस्टोलिक (नीचे की संख्या)"
+ ],
+ "Note (optional)": [
+  "নোট (ঐচ্ছিক)",
+  "नोट (वैकल्पिक)"
+ ],
+ "Save reading": [
+  "রিডিং সেভ করুন",
+  "रीडिंग सहेजें"
+ ],
+ "Enter the time the measurement was taken.": [
+  "যখন মেপেছেন সেই সময় দিন।",
+  "माप लेने का समय दें।"
+ ],
+ "Readings": [
+  "রিডিং",
+  "रीडिंग"
+ ],
+ "Background": [
+  "ইতিহাস",
+  "इतिहास"
+ ],
+ "Documents": [
+  "নথি",
+  "दस्तावेज़"
+ ],
+ "Latest readings": [
+  "সর্বশেষ রিডিং",
+  "ताज़ा रीडिंग"
+ ],
+ "Select a card to view trends": [
+  "পরিবর্তন দেখতে কার্ড বাছুন",
+  "बदलाव देखने के लिए कार्ड चुनें"
+ ],
+ "Blood pressure": [
+  "রক্তচাপ",
+  "रक्तचाप"
+ ],
+ "No readings yet": [
+  "রিডিং নেই",
+  "रीडिंग नहीं है"
+ ],
+ "Trends": [
+  "পরিবর্তনের গ্রাফ",
+  "बदलाव का ग्राफ़"
+ ],
+ "Blood glucose": [
+  "রক্তে শর্করা",
+  "ब्लड शुगर"
+ ],
+ "Weight": [
+  "ওজন",
+  "वज़न"
+ ],
+ "Heart rate": [
+  "হৃদ্‌স্পন্দন",
+  "हृदय गति"
+ ],
+ "Oxygen saturation": [
+  "অক্সিজেনের মাত্রা",
+  "ऑक्सीजन स्तर"
+ ],
+ "Body temperature": [
+  "শরীরের তাপমাত্রা",
+  "शरीर का तापमान"
+ ],
+ "Showing the last 90 days of records you entered.": [
+  "গত ৯০ দিনের রেকর্ড।",
+  "पिछले 90 दिन के रिकॉर्ड।"
+ ],
+ "Recent readings": [
+  "সাম্প্রতিক রিডিং",
+  "हाल की रीडिंग"
+ ],
+ "Measurement": [
+  "পরিমাপ",
+  "माप"
+ ],
+ "Value": [
+  "মান",
+  "मान"
+ ],
+ "When": [
+  "সময়",
+  "समय"
+ ],
+ "Note": [
+  "নোট",
+  "नोट"
+ ],
+ "Delete": [
+  "মুছুন",
+  "हटाएँ"
+ ],
+ "No readings yet.": [
+  "কোনও রিডিং নেই।",
+  "कोई रीडिंग नहीं।"
+ ],
+ "Medical background": [
+  "চিকিৎসার ইতিহাস",
+  "चिकित्सा इतिहास"
+ ],
+ "Ongoing conditions": [
+  "বর্তমান অসুস্থতা",
+  "मौजूदा बीमारियाँ"
+ ],
+ "Allergies": [
+  "অ্যালার্জি",
+  "एलर्जी"
+ ],
+ "Past illnesses / operations": [
+  "আগের অসুখ বা অস্ত্রোপচার",
+  "पिछली बीमारी या ऑपरेशन"
+ ],
+ "Doctor": [
+  "চিকিৎসক",
+  "डॉक्टर"
+ ],
+ "Doctor phone": [
+  "চিকিৎসকের ফোন",
+  "डॉक्टर का फ़ोन"
+ ],
+ "Hospital / clinic": [
+  "হাসপাতাল বা ক্লিনিক",
+  "अस्पताल या क्लिनिक"
+ ],
+ "Save background": [
+  "ইতিহাস সেভ করুন",
+  "इतिहास सहेजें"
+ ],
+ "Lists are for your doctor's reference. Mediguardian does not diagnose or suggest treatment.": [
+  "তথ্য চিকিৎসককে দেখানোর জন্য। Mediguardian রোগ নির্ণয় বা চিকিৎসার পরামর্শ দেয় না।",
+  "जानकारी डॉक्टर के लिए है। Mediguardian निदान या उपचार का सुझाव नहीं देता।"
+ ],
+ "Title": [
+  "শিরোনাম",
+  "शीर्षक"
+ ],
+ "File (PDF or photo, max 10 MB)": [
+  "ফাইল (PDF বা ছবি, সর্বোচ্চ ১০ MB)",
+  "फ़ाइल (PDF या फ़ोटो, अधिकतम 10 MB)"
+ ],
+ "Upload": [
+  "আপলোড",
+  "अपलोड"
+ ],
+ "Open": [
+  "খুলুন",
+  "खोलें"
+ ],
+ "No documents uploaded yet.": [
+  "কোনও নথি নেই।",
+  "कोई दस्तावेज़ नहीं।"
+ ],
+ "Health sections": [
+  "স্বাস্থ্য বিভাগ",
+  "स्वास्थ्य अनुभाग"
+ ],
+ "Choose a measurement": [
+  "পরিমাপ বেছে নিন",
+  "माप चुनें"
+ ],
+ "Trend chart for the selected measurement": [
+  "নির্বাচিত মাপের গ্রাফ",
+  "चुने हुए माप का ग्राफ़"
+ ],
+ "This reading will be removed from your health records.": [
+  "রিডিংটি মুছে যাবে।",
+  "यह रीडिंग हट जाएगी।"
+ ],
+ "e.g. Blood test, March 2026": [
+  "যেমন রক্ত পরীক্ষা, মার্চ ২০২৬",
+  "जैसे रक्त जाँच, मार्च 2026"
+ ],
+ "This document will be removed from your health records.": [
+  "নথিটি মুছে যাবে।",
+  "यह दस्तावेज़ हट जाएगा।"
+ ],
+ "← Health records": [
+  "← স্বাস্থ্য রেকর্ড",
+  "← स्वास्थ्य रिकॉर्ड"
+ ],
+ "Keep track of visits in": [
+  "সময় অঞ্চল",
+  "समय क्षेत्र"
+ ],
+ ". This calendar does not book a visit with a clinic.": [
+  "। এখানে সেভ করলে ক্লিনিকে বুকিং হয় না।",
+  "। यहाँ दर्ज करने से क्लिनिक में बुकिंग नहीं होती।"
+ ],
+ "Edit appointment": [
+  "অ্যাপয়েন্টমেন্ট বদলান",
+  "अपॉइंटमेंट बदलें"
+ ],
+ "Plan a visit": [
+  "সাক্ষাতের সময় দিন",
+  "मुलाकात तय करें"
+ ],
+ "If the reminder time has passed, we’ll remind you on the next check. Enable notifications on your device for alerts outside the app.": [
+  "রিমাইন্ডারের সময় পেরিয়ে গেলে পরের চেকে জানাব। অ্যাপের বাইরে অ্যালার্ট পেতে নোটিফিকেশন চালু করুন।",
+  "समय निकल गया तो अगली जाँच पर याद दिलाएँगे। ऐप के बाहर अलर्ट के लिए सूचनाएँ चालू करें।"
+ ],
+ "Save appointment": [
+  "অ্যাপয়েন্টমেন্ট সেভ করুন",
+  "अपॉइंटमेंट सहेजें"
+ ],
+ "Cancel edit": [
+  "সম্পাদনা বাতিল",
+  "बदलाव रद्द करें"
+ ],
+ "Upcoming visits": [
+  "আগামী সাক্ষাৎ",
+  "आगामी मुलाकातें"
+ ],
+ "Reminder ·": [
+  "রিমাইন্ডার ·",
+  "रिमाइंडर ·"
+ ],
+ "Your next appointment will appear here.": [
+  "পরের অ্যাপয়েন্টমেন্ট এখানে দেখাবে।",
+  "अगली अपॉइंटमेंट यहाँ दिखेगी।"
+ ],
+ "Remove this visit and its reminder from your calendar?": [
+  "এই সাক্ষাৎ ও রিমাইন্ডার সরাবেন?",
+  "यह मुलाकात और रिमाइंडर हटाएँ?"
+ ],
+ "Medicine reminders and family care": [
+  "ওষুধের রিমাইন্ডার আর পরিবারের যত্ন",
+  "दवा रिमाइंडर और परिवार की देखभाल"
+ ],
+ "Medicine reminders & family care": [
+  "ওষুধের রিমাইন্ডার ও পরিবারের যত্ন",
+  "दवा रिमाइंडर और परिवार की देखभाल"
+ ],
+ "Your care,": [
+  "আপনার যত্ন,",
+  "आपकी देखभाल,"
+ ],
+ "day by day.": [
+  "প্রতিদিন।",
+  "हर दिन।"
+ ],
+ "See what’s due, keep a record of each dose and let family follow along when you choose.": [
+  "কখন কোন ডোজ নেবেন দেখুন, হিসাব রাখুন, চাইলে পরিবারকে জানান।",
+  "आने वाली खुराक देखें, रिकॉर्ड रखें और चाहें तो परिवार से साझा करें।"
+ ],
+ "Open dashboard": [
+  "ড্যাশবোর্ড খুলুন",
+  "डैशबोर्ड खोलें"
+ ],
+ "Explore features": [
+  "সুবিধা দেখুন",
+  "सुविधाएँ देखें"
+ ],
+ "Today’s plan": [
+  "আজকের পরিকল্পনা",
+  "आज की योजना"
+ ],
+ "Interactive demo": [
+  "নমুনা ব্যবহার",
+  "डेमो आज़माएँ"
+ ],
+ "Daily progress": [
+  "আজকের অগ্রগতি",
+  "आज की प्रगति"
+ ],
+ "1 of 3 done": [
+  "৩টির মধ্যে ১টি হয়েছে",
+  "3 में से 1 पूरा"
+ ],
+ "Morning medicine": [
+  "সকালের ওষুধ",
+  "सुबह की दवा"
+ ],
+ "8:00 am": [
+  "সকাল ৮টা",
+  "सुबह 8 बजे"
+ ],
+ "Log blood pressure": [
+  "রক্তচাপ লিখুন",
+  "रक्तचाप दर्ज करें"
+ ],
+ "1:30 pm": [
+  "দুপুর ১টা ৩০",
+  "दोपहर 1:30"
+ ],
+ "Call family": [
+  "পরিবারকে ফোন",
+  "परिवार को कॉल"
+ ],
+ "6:00 pm": [
+  "সন্ধ্যা ৬টা",
+  "शाम 6 बजे"
+ ],
+ "Try checking off a task": [
+  "কাজে টিক দিয়ে দেখুন",
+  "काम पर टिक करके देखें"
+ ],
+ "Reset": [
+  "রিসেট",
+  "रीसेट"
+ ],
+ "How it works": [
+  "যেভাবে চলে",
+  "कैसे काम करता है"
+ ],
+ "A routine that works for you.": [
+  "নিজের মতো সময়সূচি।",
+  "अपनी दिनचर्या बनाएँ।"
+ ],
+ "Plan your doses": [
+  "ডোজ ঠিক করুন",
+  "खुराक तय करें"
+ ],
+ "Add each medicine and its times. Mark a dose as taken when you’ve actually taken it.": [
+  "ওষুধ আর সময় যোগ করুন। খাওয়ার পরেই নিয়েছি চাপুন।",
+  "दवा और समय जोड़ें। लेने के बाद ही खुराक दर्ज करें।"
+ ],
+ "Follow your readings": [
+  "রিডিং দেখুন",
+  "रीडिंग देखें"
+ ],
+ "Record blood pressure, glucose or weight. Look back at changes before your next appointment.": [
+  "রক্তচাপ, সুগার বা ওজন লিখুন। চিকিৎসককে দেখানোর আগে পরিবর্তন দেখুন।",
+  "रक्तचाप, शुगर या वज़न दर्ज करें। मुलाकात से पहले बदलाव देखें।"
+ ],
+ "Choose a family member or caregiver, decide what they can see and change access when you need to.": [
+  "পরিবার বা পরিচর্যাকারী বেছে অনুমতি দিন। পরে বদলাতে পারেন।",
+  "परिजन या देखभालकर्ता चुनें और पहुँच तय करें। बाद में बदल सकते हैं।"
+ ],
+ "Common questions": [
+  "সাধারণ প্রশ্ন",
+  "आम सवाल"
+ ],
+ "Can I use Google to sign in?": [
+  "Google দিয়ে লগ ইন করা যায়?",
+  "Google से लॉग इन कर सकते हैं?"
+ ],
+ "Yes. Choose Google when you sign up or sign in. You can also use a password.": [
+  "হ্যাঁ। Google বা পাসওয়ার্ড ব্যবহার করুন।",
+  "हाँ। Google या पासवर्ड इस्तेमाल करें।"
+ ],
+ "Can I use Mediguardian on my own?": [
+  "একা ব্যবহার করতে পারি?",
+  "अकेले इस्तेमाल कर सकते हैं?"
+ ],
+ "Yes. You can manage your routine without inviting anyone. If you decide to share later, open Care circle.": [
+  "হ্যাঁ। পরে শেয়ার করতে চাইলে কেয়ার সার্কেল খুলুন।",
+  "हाँ। बाद में साझा करने के लिए केयर सर्कल खोलें।"
+ ],
+ "What happens in an emergency?": [
+  "জরুরি অবস্থায় কী হয়?",
+  "आपात स्थिति में क्या होता है?"
+ ],
+ "You can keep important contacts close at hand. Mediguardian does not call emergency services. For urgent help, call your local emergency number directly.": [
+  "জরুরি নম্বর সেভ রাখতে পারেন। অ্যাপ ফোন করে না। প্রয়োজনে নিজে স্থানীয় জরুরি নম্বরে কল করুন।",
+  "ज़रूरी नंबर रख सकते हैं। ऐप खुद कॉल नहीं करता। स्थानीय आपात सेवा को सीधे कॉल करें।"
+ ],
+ "How do I keep a copy of my records?": [
+  "রেকর্ডের কপি কীভাবে রাখব?",
+  "रिकॉर्ड की कॉपी कैसे रखें?"
+ ],
+ "Sign in and select Download my data in the footer. Keep separate copies of important information because hosting and storage can expire.": [
+  "লগ ইন করে নীচে আমার ডেটা ডাউনলোড বাছুন। স্টোরেজের মেয়াদ শেষ হতে পারে, তাই আলাদা কপি রাখুন।",
+  "लॉग इन करके नीचे मेरा डेटा डाउनलोड करें चुनें। स्टोरेज समाप्त हो सकता है, अलग कॉपी रखें।"
+ ],
+ "Interactive sample schedule": [
+  "নমুনা সময়সূচি",
+  "नमूना समय सारणी"
+ ],
+ "Sample tasks complete": [
+  "নমুনা কাজ শেষ",
+  "नमूना काम पूरे"
+ ],
+ "My medicines": [
+  "আমার ওষুধ",
+  "मेरी दवाएँ"
+ ],
+ "Edit medicine": [
+  "ওষুধ সম্পাদনা",
+  "दवा बदलें"
+ ],
+ "Time changes update today and tomorrow. Past records stay unchanged.": [
+  "সময় বদলালে আজ ও আগামীকালের সূচি বদলাবে। আগের রেকর্ড থাকবে।",
+  "समय बदलने से आज और कल की सारणी बदलेगी। पुराने रिकॉर्ड रहेंगे।"
+ ],
+ "View history": [
+  "ইতিহাস দেখুন",
+  "इतिहास देखें"
+ ],
+ "Check the highlighted fields.": [
+  "চিহ্নিত ঘর দেখুন।",
+  "चिह्नित खाने देखें।"
+ ],
+ "Medicine details": [
+  "ওষুধের বিবরণ",
+  "दवा का विवरण"
+ ],
+ "Medicine name *": [
+  "ওষুধের নাম *",
+  "दवा का नाम *"
+ ],
+ "Use the exact name on the medicine label.": [
+  "লেবেল অনুযায়ী সঠিক নাম দিন।",
+  "लेबल पर लिखा सही नाम दें।"
+ ],
+ "Dosage amount": [
+  "ডোজের পরিমাণ",
+  "खुराक की मात्रा"
+ ],
+ "Dosage unit": [
+  "ডোজের একক",
+  "खुराक की इकाई"
+ ],
+ "Food timing *": [
+  "খাবারের সময় *",
+  "भोजन का समय *"
+ ],
+ "Schedule & reminders": [
+  "সময়সূচি ও রিমাইন্ডার",
+  "समय और रिमाइंडर"
+ ],
+ "Reminder times": [
+  "রিমাইন্ডারের সময়",
+  "रिमाइंडर का समय"
+ ],
+ "24-hour clock, separated by commas. Example:": [
+  "২৪ ঘণ্টার সময় কমা দিয়ে আলাদা করুন। যেমন",
+  "24 घंटे का समय कॉमा से अलग करें। जैसे"
+ ],
+ "Add time": [
+  "সময় যোগ",
+  "समय जोड़ें"
+ ],
+ "How often": [
+  "কত ঘন ঘন",
+  "कितनी बार"
+ ],
+ "Doses per day": [
+  "দিনে কত ডোজ",
+  "हर दिन खुराकें"
+ ],
+ "Weekly reminders follow the weekday of your start date.": [
+  "সাপ্তাহিক সূচিতে শুরুর দিনের বারটি ব্যবহৃত হবে।",
+  "साप्ताहिक समय शुरुआत वाले दिन पर होगा।"
+ ],
+ "Select the days for this schedule.": [
+  "দিনগুলো বাছুন।",
+  "दिन चुनें।"
+ ],
+ "Send reminders": [
+  "রিমাইন্ডার পাঠান",
+  "रिमाइंडर भेजें"
+ ],
+ "Course dates": [
+  "কোর্সের তারিখ",
+  "कोर्स की तारीखें"
+ ],
+ "Start date": [
+  "শুরুর তারিখ",
+  "आरंभ की तारीख"
+ ],
+ "Duration (days)": [
+  "মেয়াদ (দিন)",
+  "अवधि (दिन)"
+ ],
+ "End date": [
+  "শেষ তারিখ",
+  "अंतिम तारीख"
+ ],
+ "For an ongoing schedule, leave duration and end date blank.": [
+  "চলমান হলে মেয়াদ ও শেষ তারিখ ফাঁকা রাখুন।",
+  "जारी रखना हो तो अवधि और अंतिम तारीख खाली छोड़ें।"
+ ],
+ "Instructions & notes": [
+  "নির্দেশ ও নোট",
+  "निर्देश और नोट"
+ ],
+ "Notes for your family or doctor": [
+  "পরিবার বা চিকিৎসকের জন্য নোট",
+  "परिवार या डॉक्टर के लिए नोट"
+ ],
+ "Tablet stock": [
+  "ট্যাবলেটের মজুত",
+  "गोलियों का स्टॉक"
+ ],
+ "· Optional": [
+  "· ঐচ্ছিক",
+  "· वैकल्पिक"
+ ],
+ "tablets left": [
+  "ট্যাবলেট বাকি",
+  "गोलियाँ बाकी"
+ ],
+ "per dose": [
+  "প্রতি ডোজে",
+  "प्रति खुराक"
+ ],
+ "Leave both fields empty to keep tracking. After a refill, enter your new total and tablets per dose.": [
+  "আগের হিসাব রাখতে দুটি ঘরই ফাঁকা রাখুন। নতুন ওষুধ কিনলে মোট সংখ্যা ও প্রতি ডোজের সংখ্যা দিন।",
+  "मौजूदा हिसाब रखने के लिए दोनों खाली छोड़ें। नई दवा लाने पर कुल संख्या और प्रति खुराक संख्या दें।"
+ ],
+ "Tablets on hand": [
+  "হাতে কত ট্যাবলেট",
+  "उपलब्ध गोलियाँ"
+ ],
+ "Tablets per dose": [
+  "প্রতি ডোজে কত ট্যাবলেট",
+  "हर खुराक में गोलियाँ"
+ ],
+ "Only doses marked Taken reduce stock. We’ll alert you if the next 3 days need more tablets than you have.": [
+  "নিয়েছি চাপলেই মজুত কমবে। আগামী ৩ দিনের ওষুধ কম থাকলে জানাব।",
+  "खुराक लेने पर ही स्टॉक घटेगा। अगले 3 दिन की गोलियाँ कम हों तो सूचना मिलेगी।"
+ ],
+ "Stop tracking stock": [
+  "মজুতের হিসাব বন্ধ",
+  "स्टॉक गिनना बंद करें"
+ ],
+ "Save medicine": [
+  "ওষুধ সেভ করুন",
+  "दवा सहेजें"
+ ],
+ "Check the dose and times against the label. If unsure, ask your doctor or pharmacist.": [
+  "লেবেলে ডোজ আর সময় মিলিয়ে নিন। সন্দেহ হলে চিকিৎসক বা ফার্মাসিস্টকে জিজ্ঞেস করুন।",
+  "लेबल से खुराक और समय मिलाएँ। संदेह हो तो डॉक्टर या फ़ार्मासिस्ट से पूछें।"
+ ],
+ "Remove time": [
+  "সময় সরান",
+  "समय हटाएँ"
+ ],
+ "’s medicines": [
+  "এর ওষুধ",
+  "की दवाएँ"
+ ],
+ "medicine": [
+  "ওষুধ",
+  "दवा"
+ ],
+ "found": [
+  "পাওয়া গেছে",
+  "मिली"
+ ],
+ "All": [
+  "সব",
+  "सभी"
+ ],
+ "Clear": [
+  "সাফ করুন",
+  "साफ़ करें"
+ ],
+ "Pause": [
+  "বিরতি",
+  "रोकें"
+ ],
+ "Resume": [
+  "আবার চালু",
+  "फिर चालू करें"
+ ],
+ "Complete": [
+  "শেষ করুন",
+  "पूरा करें"
+ ],
+ "tablets left · Update stock": [
+  "ট্যাবলেট বাকি · হিসাব বদলান",
+  "गोलियाँ बाकी · स्टॉक बदलें"
+ ],
+ "+ Track tablet stock": [
+  "+ মজুতের হিসাব রাখুন",
+  "+ स्टॉक गिनें"
+ ],
+ "No reminder times set": [
+  "সময় দেওয়া নেই",
+  "समय तय नहीं"
+ ],
+ "Until": [
+  "পর্যন্ত",
+  "तक"
+ ],
+ "Ongoing": [
+  "চলমান",
+  "जारी"
+ ],
+ "No end date": [
+  "শেষ তারিখ নেই",
+  "कोई अंतिम तारीख नहीं"
+ ],
+ "History": [
+  "ইতিহাস",
+  "इतिहास"
+ ],
+ "No matching medicines": [
+  "ওষুধ মেলেনি",
+  "दवा नहीं मिली"
+ ],
+ "Clear filters": [
+  "ফিল্টার সরান",
+  "फ़िल्टर हटाएँ"
+ ],
+ "No medicines yet": [
+  "ওষুধ নেই",
+  "कोई दवा नहीं"
+ ],
+ "Add your first medicine and Mediguardian builds a schedule with reminders for each dose.": [
+  "প্রথম ওষুধ যোগ করলে রিমাইন্ডার তৈরি হবে।",
+  "पहली दवा जोड़ने पर रिमाइंडर बनेंगे।"
+ ],
+ "Add my first medicine": [
+  "প্রথম ওষুধ যোগ করুন",
+  "पहली दवा जोड़ें"
+ ],
+ "Search medicines": [
+  "ওষুধ খুঁজুন",
+  "दवाएँ खोजें"
+ ],
+ "Search": [
+  "খুঁজুন",
+  "खोजें"
+ ],
+ "Medicine status": [
+  "ওষুধের অবস্থা",
+  "दवा की स्थिति"
+ ],
+ "More actions": [
+  "আরও",
+  "और विकल्प"
+ ],
+ "Reminders will stop until you resume this medicine.": [
+  "আবার চালু না করা পর্যন্ত রিমাইন্ডার বন্ধ থাকবে।",
+  "फिर चालू करने तक रिमाइंडर बंद रहेंगे।"
+ ],
+ "Reminders will stop. Your dose history will still be available.": [
+  "রিমাইন্ডার বন্ধ হবে। ইতিহাস থাকবে।",
+  "रिमाइंडर बंद होंगे। इतिहास रहेगा।"
+ ],
+ "This permanently deletes the medicine and its dose history.": [
+  "ওষুধ ও ডোজের ইতিহাস স্থায়ীভাবে মুছে যাবে।",
+  "दवा और उसका इतिहास हमेशा के लिए हट जाएगा।"
+ ],
+ "Back": [
+  "ফিরুন",
+  "वापस"
+ ],
+ "Status": [
+  "অবস্থা",
+  "स्थिति"
+ ],
+ "30-day adherence": [
+  "৩০ দিনের নিয়মিততা",
+  "30 दिन की नियमितता"
+ ],
+ "doses": [
+  "ডোজ",
+  "खुराकें"
+ ],
+ "Dose history": [
+  "ডোজের ইতিহাস",
+  "खुराक का इतिहास"
+ ],
+ "Date": [
+  "তারিখ",
+  "तारीख"
+ ],
+ "Time": [
+  "সময়",
+  "समय"
+ ],
+ "Taken at": [
+  "নেওয়ার সময়",
+  "लेने का समय"
+ ],
+ "Timing": [
+  "সময়ের হিসাব",
+  "समय का अंतर"
+ ],
+ "No doses recorded for this medicine yet.": [
+  "এই ওষুধের ডোজ রেকর্ড নেই।",
+  "इस दवा की खुराक दर्ज नहीं है।"
+ ],
+ "Refresh": [
+  "রিফ্রেশ",
+  "रीफ़्रेश"
+ ],
+ "Today’s progress": [
+  "আজকের অগ্রগতি",
+  "आज की प्रगति"
+ ],
+ "No doses scheduled": [
+  "ডোজ নির্ধারিত নেই",
+  "खुराक तय नहीं"
+ ],
+ "Pending": [
+  "বাকি",
+  "बाकी"
+ ],
+ "Missed": [
+  "বাদ পড়েছে",
+  "छूट गई"
+ ],
+ "Skipped": [
+  "এড়ানো হয়েছে",
+  "छोड़ी गई"
+ ],
+ "marked missed. Only confirm a dose if you took it.": [
+  "বাদ পড়েছে। খেয়ে থাকলেই নিশ্চিত করুন।",
+  "छूटी हैं। लेने पर ही पुष्टि करें।"
+ ],
+ "Due within 30 minutes": [
+  "৩০ মিনিটের মধ্যে",
+  "30 मिनट में"
+ ],
+ "I took it": [
+  "আমি নিয়েছি",
+  "मैंने ले ली"
+ ],
+ "No doses scheduled today": [
+  "আজ ডোজ নেই",
+  "आज खुराक नहीं"
+ ],
+ "Check your medicine times and reminder settings.": [
+  "ওষুধের সময় ও রিমাইন্ডার দেখুন।",
+  "दवा का समय और रिमाइंडर देखें।"
+ ],
+ "There are no doses to display.": [
+  "দেখানোর মতো ডোজ নেই।",
+  "दिखाने के लिए खुराक नहीं।"
+ ],
+ "Reminder settings": [
+  "রিমাইন্ডার সেটিংস",
+  "रिमाइंडर सेटिंग्स"
+ ],
+ "No medicines yet.": [
+  "ওষুধ নেই।",
+  "दवाएँ नहीं हैं।"
+ ],
+ "Today's progress": [
+  "আজকের অগ্রগতি",
+  "आज की प्रगति"
+ ],
+ "Filter doses": [
+  "ডোজ ফিল্টার",
+  "खुराक फ़िल्टर"
+ ],
+ "Find a medicine": [
+  "ওষুধ খুঁজুন",
+  "दवा खोजें"
+ ],
+ "Turn off reminders for this medicine? Pending doses from today onward will be removed.": [
+  "রিমাইন্ডার বন্ধ করবেন? আজ থেকে বাকি ডোজগুলো সরবে।",
+  "रिमाइंडर बंद करें? आज से लंबित खुराकें हट जाएँगी।"
+ ],
+ "unread": [
+  "অপঠিত",
+  "अपठित"
+ ],
+ "Mark all as read": [
+  "সব পড়েছি",
+  "सभी पढ़ी हुई मानें"
+ ],
+ "New": [
+  "নতুন",
+  "नई"
+ ],
+ "Mark read": [
+  "পড়েছি",
+  "पढ़ ली"
+ ],
+ "No notifications yet.": [
+  "কোনও বার্তা নেই।",
+  "कोई सूचना नहीं।"
+ ],
+ "Reminders and care-circle updates will appear here.": [
+  "রিমাইন্ডার ও কেয়ার সার্কেলের খবর এখানে দেখাবে।",
+  "रिमाइंडर और केयर सर्कल की सूचनाएँ यहाँ दिखेंगी।"
+ ],
+ "Medicine Name": [
+  "ওষুধের নাম",
+  "दवा का नाम"
+ ],
+ "Frequency": [
+  "কত ঘন ঘন",
+  "आवृत्ति"
+ ],
+ "Daily": [
+  "প্রতিদিন",
+  "रोज़"
+ ],
+ "Weekly": [
+  "প্রতি সপ্তাহে",
+  "हर सप्ताह"
+ ],
+ "Custom Days": [
+  "নির্দিষ্ট দিন",
+  "चुने दिन"
+ ],
+ "Times": [
+  "সময়",
+  "समय"
+ ],
+ "+ Add Time": [
+  "+ সময় যোগ",
+  "+ समय जोड़ें"
+ ],
+ "Food Timing": [
+  "খাবারের সময়",
+  "भोजन का समय"
+ ],
+ "Before Food": [
+  "খাবারের আগে",
+  "खाने से पहले"
+ ],
+ "After Food": [
+  "খাবারের পরে",
+  "खाने के बाद"
+ ],
+ "Save Changes": [
+  "পরিবর্তন সেভ করুন",
+  "बदलाव सहेजें"
+ ],
+ "Edit profile": [
+  "প্রোফাইল সম্পাদনা",
+  "प्रोफ़ाइल बदलें"
+ ],
+ "Member since": [
+  "সদস্য হয়েছেন",
+  "सदस्य बने"
+ ],
+ "Current streak": [
+  "এখন টানা",
+  "वर्तमान सिलसिला"
+ ],
+ "Best streak": [
+  "সেরা টানা",
+  "सबसे लंबा सिलसिला"
+ ],
+ "Personal details": [
+  "ব্যক্তিগত তথ্য",
+  "व्यक्तिगत जानकारी"
+ ],
+ "Email address": [
+  "ইমেল ঠিকানা",
+  "ईमेल पता"
+ ],
+ "Phone number": [
+  "ফোন নম্বর",
+  "फ़ोन नंबर"
+ ],
+ "Date of birth": [
+  "জন্মতারিখ",
+  "जन्मतिथि"
+ ],
+ "Medical information": [
+  "চিকিৎসার তথ্য",
+  "चिकित्सा जानकारी"
+ ],
+ "Not added": [
+  "যোগ করা নেই",
+  "दर्ज नहीं"
+ ],
+ "Add an emergency note": [
+  "জরুরি নোট যোগ করুন",
+  "आपात नोट जोड़ें"
+ ],
+ "Care & support": [
+  "যত্ন ও সহায়তা",
+  "देखभाल और सहायता"
+ ],
+ "Manage priority contacts": [
+  "জরুরি যোগাযোগ বদলান",
+  "आपात संपर्क बदलें"
+ ],
+ "Manage family access": [
+  "পরিবারের অনুমতি বদলান",
+  "परिवार की पहुँच बदलें"
+ ],
+ "Change role": [
+  "ভূমিকা বদলান",
+  "भूमिका बदलें"
+ ],
+ "Current role ·": [
+  "বর্তমান ভূমিকা ·",
+  "वर्तमान भूमिका ·"
+ ],
+ "Save a copy as JSON": [
+  "JSON কপি রাখুন",
+  "JSON कॉपी सहेजें"
+ ],
+ "You’ll need to sign in again to access your account on this device.": [
+  "এই ডিভাইসে আবার লগ ইন করতে হবে।",
+  "इस डिवाइस पर दोबारा लॉग इन करना होगा।"
+ ],
+ "Back to profile": [
+  "প্রোফাইলে ফিরুন",
+  "प्रोफ़ाइल पर लौटें"
+ ],
+ "Profile photo": [
+  "প্রোফাইল ছবি",
+  "प्रोफ़ाइल फ़ोटो"
+ ],
+ "Also shown on your dashboard": [
+  "ড্যাশবোর্ডেও দেখাবে",
+  "डैशबोर्ड पर भी दिखेगी"
+ ],
+ "JPG, PNG or WebP · Up to 10 MB": [
+  "JPG, PNG বা WebP · সর্বোচ্চ ১০ MB",
+  "JPG, PNG या WebP · अधिकतम 10 MB"
+ ],
+ "Save photo": [
+  "ছবি সেভ করুন",
+  "फ़ोटो सहेजें"
+ ],
+ "First name": [
+  "নাম",
+  "नाम"
+ ],
+ "Last name": [
+  "পদবি",
+  "उपनाम"
+ ],
+ "Shown on the emergency screen to you and the care members you authorised.": [
+  "জরুরি পাতায় আপনি ও অনুমতিপ্রাপ্ত সদস্যরা দেখবেন।",
+  "आपात पेज पर आप और अधिकृत सदस्य देख पाएँगे।"
+ ],
+ "Save details": [
+  "তথ্য সেভ করুন",
+  "विवरण सहेजें"
+ ],
+ "Change password": [
+  "পাসওয়ার্ড বদলান",
+  "पासवर्ड बदलें"
+ ],
+ "Current password": [
+  "বর্তমান পাসওয়ার্ড",
+  "वर्तमान पासवर्ड"
+ ],
+ "New password": [
+  "নতুন পাসওয়ার্ড",
+  "नया पासवर्ड"
+ ],
+ "At least 10 characters. Avoid names, dates and common words.": [
+  "অন্তত ১০ অক্ষর। নাম, তারিখ ও সাধারণ শব্দ এড়ান।",
+  "कम से कम 10 अक्षर। नाम, तारीख और आम शब्द न रखें।"
+ ],
+ "Confirm new password": [
+  "নতুন পাসওয়ার্ড আবার দিন",
+  "नए पासवर्ड की पुष्टि करें"
+ ],
+ "Update password": [
+  "পাসওয়ার্ড বদলান",
+  "पासवर्ड बदलें"
+ ],
+ "Display & language": [
+  "ডিসপ্লে ও ভাষা",
+  "डिस्प्ले और भाषा"
+ ],
+ "Display": [
+  "ডিসপ্লে",
+  "डिस्प्ले"
+ ],
+ "Choose a language": [
+  "ভাষা বেছে নিন",
+  "भाषा चुनें"
+ ],
+ "Appearance": [
+  "থিম",
+  "थीम"
+ ],
+ "Light": [
+  "হালকা",
+  "हल्का"
+ ],
+ "Dark": [
+  "গাঢ়",
+  "गहरा"
+ ],
+ "System": [
+  "ডিভাইস",
+  "डिवाइस"
+ ],
+ "Senior mode": [
+  "প্রবীণ মোড",
+  "वरिष्ठ मोड"
+ ],
+ "Bigger text, larger buttons and a simpler dashboard.": [
+  "বড় অক্ষর, বড় বোতাম ও সহজ ড্যাশবোর্ড।",
+  "बड़े अक्षर, बड़े बटन और सरल डैशबोर्ड।"
+ ],
+ "Applies to this device.": [
+  "এই ডিভাইসে সেভ থাকবে।",
+  "इस डिवाइस पर सहेजा जाएगा।"
+ ],
+ "Apply": [
+  "প্রয়োগ করুন",
+  "लागू करें"
+ ],
+ "Close": [
+  "বন্ধ করুন",
+  "बंद करें"
+ ],
+ "Save": [
+  "সেভ করুন",
+  "सहेजें"
+ ],
+ "Done": [
+  "শেষ",
+  "हो गया"
+ ],
+ "Yes": [
+  "হ্যাঁ",
+  "हाँ"
+ ],
+ "No": [
+  "না",
+  "नहीं"
+ ],
+ "Password": [
+  "পাসওয়ার্ড",
+  "पासवर्ड"
+ ],
+ "Username": [
+  "ব্যবহারকারীর নাম",
+  "उपयोगकर्ता नाम"
+ ],
+ "Username or email": [
+  "নাম বা ইমেল",
+  "नाम या ईमेल"
+ ],
+ "Confirm password": [
+  "পাসওয়ার্ড আবার দিন",
+  "पासवर्ड की पुष्टि करें"
+ ],
+ "Password (again)": [
+  "পাসওয়ার্ড আবার দিন",
+  "पासवर्ड फिर से"
+ ],
+ "Email": [
+  "ইমেল",
+  "ईमेल"
+ ],
+ "E-mail": [
+  "ইমেল",
+  "ईमेल"
+ ],
+ "Remember Me": [
+  "লগ ইন থাকুন",
+  "लॉग इन रहें"
+ ],
+ "Before food": [
+  "খাবারের আগে",
+  "खाने से पहले"
+ ],
+ "After food": [
+  "খাবারের পরে",
+  "खाने के बाद"
+ ],
+ "With Food": [
+  "খাবারের সঙ্গে",
+  "खाने के साथ"
+ ],
+ "Anytime": [
+  "যেকোনও সময়",
+  "कभी भी"
+ ],
+ "With food": [
+  "খাবারের সঙ্গে",
+  "खाने के साथ"
+ ],
+ "Paused": [
+  "বিরতি",
+  "रुका हुआ"
+ ],
+ "Completed": [
+  "শেষ",
+  "पूरा"
+ ],
+ "Tomorrow": [
+  "আগামীকাল",
+  "कल"
+ ],
+ "Elderly user": [
+  "প্রবীণ ব্যবহারকারী",
+  "वरिष्ठ उपयोगकर्ता"
+ ],
+ "Family member": [
+  "পরিবারের সদস্য",
+  "परिवार का सदस्य"
+ ],
+ "Caregiver": [
+  "পরিচর্যাকারী",
+  "देखभालकर्ता"
+ ],
+ "Administrator": [
+  "প্রশাসক",
+  "प्रशासक"
+ ],
+ "View medicine schedules": [
+  "ওষুধের সময়সূচি দেখুন",
+  "दवा की समय सारणी देखें"
+ ],
+ "View adherence reports": [
+  "ডোজের রিপোর্ট দেখুন",
+  "खुराक रिपोर्ट देखें"
+ ],
+ "View health records": [
+  "স্বাস্থ্য রেকর্ড দেখুন",
+  "स्वास्थ्य रिकॉर्ड देखें"
+ ],
+ "View emergency contacts": [
+  "জরুরি যোগাযোগ দেখুন",
+  "आपात संपर्क देखें"
+ ],
+ "Receive missed-dose alerts": [
+  "ডোজ নিশ্চিত না হলে বার্তা পান",
+  "खुराक की पुष्टि न होने पर सूचना लें"
+ ],
+ "Oxygen saturation (SpO2)": [
+  "অক্সিজেনের মাত্রা (SpO2)",
+  "ऑक्सीजन स्तर (SpO2)"
+ ],
+ "Doctor or specialist": [
+  "চিকিৎসক বা বিশেষজ্ঞ",
+  "डॉक्टर या विशेषज्ञ"
+ ],
+ "Clinic or location (optional)": [
+  "ক্লিনিক বা স্থান (ঐচ্ছিক)",
+  "क्लिनिक या स्थान (वैकल्पिक)"
+ ],
+ "Date and time": [
+  "তারিখ ও সময়",
+  "तारीख और समय"
+ ],
+ "Remind me": [
+  "মনে করিয়ে দিন",
+  "याद दिलाएँ"
+ ],
+ "15 minutes before": [
+  "১৫ মিনিট আগে",
+  "15 मिनट पहले"
+ ],
+ "1 hour before": [
+  "১ ঘণ্টা আগে",
+  "1 घंटा पहले"
+ ],
+ "1 day before": [
+  "১ দিন আগে",
+  "1 दिन पहले"
+ ],
+ "Monday": [
+  "সোমবার",
+  "सोमवार"
+ ],
+ "Tuesday": [
+  "মঙ্গলবার",
+  "मंगलवार"
+ ],
+ "Wednesday": [
+  "বুধবার",
+  "बुधवार"
+ ],
+ "Thursday": [
+  "বৃহস্পতিবার",
+  "गुरुवार"
+ ],
+ "Friday": [
+  "শুক্রবার",
+  "शुक्रवार"
+ ],
+ "Saturday": [
+  "শনিবার",
+  "शनिवार"
+ ],
+ "Sunday": [
+  "রবিবার",
+  "रविवार"
+ ],
+ "Custom days": [
+  "নির্দিষ্ট দিন",
+  "चुने हुए दिन"
+ ],
+ "Dosage not recorded": [
+  "ডোজ লেখা নেই",
+  "खुराक दर्ज नहीं है"
+ ],
+ "On time": [
+  "সময়মতো",
+  "समय पर"
+ ],
+ "Turn on notifications": [
+  "নোটিফিকেশন চালু করুন",
+  "सूचनाएँ चालू करें"
+ ],
+ "Allow precise reminders": [
+  "সময়মতো অ্যালার্মের অনুমতি দিন",
+  "सटीक अलार्म की अनुमति दें"
+ ],
+ "Notifications on · Settings": [
+  "বার্তা চালু · সেটিংস",
+  "सूचनाएँ चालू · सेटिंग्स"
+ ],
+ "Check for updates": [
+  "আপডেট দেখুন",
+  "अपडेट जाँचें"
+ ],
+ "Turn off": [
+  "বন্ধ করুন",
+  "बंद करें"
+ ],
+ "Check again": [
+  "আবার দেখুন",
+  "फिर जाँचें"
+ ],
+ "Allow": [
+  "অনুমতি দিন",
+  "अनुमति दें"
+ ],
+ "Settings": [
+  "সেটিংস",
+  "सेटिंग्स"
+ ],
+ "No new alerts": [
+  "নতুন বার্তা নেই",
+  "कोई नई सूचना नहीं"
+ ],
+ "No notifications yet": [
+  "কোনও বার্তা নেই",
+  "कोई सूचना नहीं"
+ ],
+ "Appointment saved.": [
+  "অ্যাপয়েন্টমেন্ট সেভ হয়েছে।",
+  "अपॉइंटमेंट सहेजी गई।"
+ ],
+ "Choose a future time.": [
+  "ভবিষ্যতের সময় বাছুন।",
+  "आगे का समय चुनें।"
+ ],
+ "Refill reminder": [
+  "ওষুধ কেনার রিমাইন্ডার",
+  "दवा भरने का रिमाइंडर"
+ ],
+ "Upcoming appointment": [
+  "আসন্ন অ্যাপয়েন্টমেন্ট",
+  "आगामी अपॉइंटमेंट"
+ ],
+ "Dose not confirmed": [
+  "ডোজ নিশ্চিত হয়নি",
+  "खुराक की पुष्टि नहीं हुई"
+ ],
+ "Medicine reminder": [
+  "ওষুধের রিমাইন্ডার",
+  "दवा का रिमाइंडर"
+ ],
+ "Hour": [
+  "ঘণ্টা",
+  "घंटा"
+ ],
+ "Minute": [
+  "মিনিট",
+  "मिनट"
+ ],
+ "Set time": [
+  "সময় দিন",
+  "समय चुनें"
+ ],
+ "View all": [
+  "সব দেখুন",
+  "सभी देखें"
+ ],
+ "Mark as taken": [
+  "নিয়েছি বলে জানান",
+  "ली गई चिह्नित करें"
+ ],
+ "Are you sure?": [
+  "নিশ্চিত তো?",
+  "क्या आप निश्चित हैं?"
+ ],
+ "Emergency contact": [
+  "জরুরি যোগাযোগ",
+  "आपात संपर्क"
+ ],
+ "This field is required.": [
+  "এই ঘরটি পূরণ করুন।",
+  "यह फ़ील्ड भरें।"
+ ],
+ "Change language and reload? Unsaved edits may be lost.": [
+  "ভাষা বদলালে পাতা আবার খুলবে। সেভ না করা তথ্য হারাতে পারে। চালিয়ে যাবেন?",
+  "भाषा बदलने पर पेज फिर खुलेगा। बिना सहेजे बदलाव खो सकते हैं। जारी रखें?"
+ ],
+ "Home": [
+  "প্রথম পাতা",
+  "मुखपृष्ठ"
+ ]
+}

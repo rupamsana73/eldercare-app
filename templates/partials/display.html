@@ -1,0 +1,26 @@
+<dialog id="mg-display" aria-labelledby="mg-display-title">
+  <form method="dialog" data-disable-on-submit="false">
+    <div class="display-title"><h2 id="mg-display-title">Display &amp; language</h2>
+      <button type="button" id="display-close" aria-label="Close">×</button>
+    </div>
+    <fieldset><legend>Choose a language</legend>
+      <div class="display-choices">
+        <label lang="en"><input type="radio" name="language" value="en"><span>English</span></label>
+        <label lang="bn"><input type="radio" name="language" value="bn"><span>বাংলা</span></label>
+        <label lang="hi"><input type="radio" name="language" value="hi"><span>हिन्दी</span></label>
+      </div>
+    </fieldset>
+    <fieldset><legend>Appearance</legend>
+      <div class="display-choices themes">
+        <label><input type="radio" name="theme" value="light"><span><i></i>Light</span></label>
+        <label><input type="radio" name="theme" value="dark"><span><i></i>Dark</span></label>
+        <label><input type="radio" name="theme" value="system"><span><i></i>System</span></label>
+      </div>
+    </fieldset>
+    <label class="display-senior"><span><b>Senior mode</b><small>Bigger text, larger buttons and a simpler dashboard.</small></span><input type="checkbox" name="senior" role="switch"></label>
+    <p>Applies to this device.</p>
+    <div class="display-choices"><button type="button" class="mg-btn mg-btn--outline" id="display-cancel">Cancel</button>
+    <button type="submit" class="mg-btn mg-btn--primary">Apply</button></div>
+  </form>
+</dialog>
+{{ ui_labels|json_script:"display-labels" }}

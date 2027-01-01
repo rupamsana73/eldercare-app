@@ -12,9 +12,11 @@ final class Launch extends View {
     final android.graphics.drawable.Drawable logo;
     final Path mask=new Path();
     final float density;
+    final boolean dark;
     final boolean motion=ValueAnimator.areAnimatorsEnabled();
     Launch(Context c){
         super(c);
+        dark=DisplayPrefs.dark(c);
         density=getResources().getDisplayMetrics().density;
         setClickable(true);
         setContentDescription("Opening Mediguardian");
@@ -30,7 +32,7 @@ final class Launch extends View {
         float t=(SystemClock.uptimeMillis()-started)/1400f;
         float phase=motion?t%1:0;
         float pulse=(float)Math.pow(Math.sin(Math.PI*phase),6);
-        c.drawColor(0xffF8F9FD);
+        c.drawColor(dark?0xff111424:0xffF8F9FD);
         c.translate(getWidth()/2f,getHeight()/2f-24*density);
         c.scale(density,density);
         paint.setColor(0xffEDE9FA);c.drawCircle(0,0,62+pulse*5,paint);
@@ -38,7 +40,7 @@ final class Launch extends View {
         c.clipPath(mask);
         logo.draw(c);
         c.restore();
-        paint.setStyle(Paint.Style.FILL);paint.setColor(0xff35446A);
+        paint.setStyle(Paint.Style.FILL);paint.setColor(dark?0xffeff1ff:0xff35446A);
         paint.setTextSize(27);c.drawText("Mediguardian",0,106,paint);
         for(int n=0;n<3;n++){
             paint.setColor(0xff7765B5);

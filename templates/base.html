@@ -1,9 +1,25 @@
 {% load static %}<!DOCTYPE html>
-<html lang="en">
+<html lang="{{ ui_lang|default:'en' }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#7765B5">
+  <script>
+  (() => {
+    const root=document.documentElement;
+    let appearance='light',senior=false;
+    try { appearance=localStorage.getItem('mg_theme')||'light'; senior=localStorage.getItem('mg_senior')==='1'; } catch {}
+    const system=matchMedia('(prefers-color-scheme: dark)');
+    window.applyDisplay=(theme,large)=>{
+      root.dataset.theme=theme;
+      root.dataset.tone=theme==='dark'||(theme==='system'&&system.matches)?'dark':'light';
+      root.dataset.senior=large?'on':'off';
+      document.querySelector('meta[name="theme-color"]').content=root.dataset.tone==='dark'?'#17182C':'#7765B5';
+    };
+    system.addEventListener?.('change',()=>applyDisplay(root.dataset.theme,root.dataset.senior==='on'));
+    applyDisplay(appearance,senior);
+  })();
+  </script>
   <meta name="application-name" content="{{ BRAND_NAME }}">
   <meta name="apple-mobile-web-app-title" content="{{ BRAND_NAME }}">
   <link rel="manifest" href="/care.webmanifest">
@@ -20,6 +36,8 @@
   {% if SHARED_OWNERS %}<link rel="stylesheet" href="{% static 'css/circle-strip.css' %}?v=9">
   <script defer src="{% static 'js/circle-switch.js' %}"></script>{% endif %}
   {% block extra_head %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/display.css' %}?v=11">
+  <script defer src="{% static 'js/display.js' %}?v=11"></script>
 </head>
 <body data-reload-after-dose="true" class="{% block body_class %}{% endblock %}">
 {% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'account_login' %}
@@ -142,6 +160,7 @@
   }
 })();
 </script>
+{% include "partials/display.html" %}
 <a class="mg-skip-link" href="#main-content">Skip to main content</a>
 
 <div class="mg-shell {% if user.is_authenticated %}member{% else %}guest{% endif %}">
@@ -174,11 +193,13 @@
             Alerts<span class="mg-nav-badge" data-unread-badge {% if not UNREAD_NOTIFICATION_COUNT %}hidden{% endif %}>{{ UNREAD_NOTIFICATION_COUNT|default:0 }}</span>
           </a>
           <a class="mg-nav-link" href="{% url 'profile' %}" {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %}><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0"/></svg>Profile</a>
+          <button type="button" class="mg-nav-link display-open" data-display-open aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q-8 9 0 18M12 3q8 9 0 18"/></svg><span>Display &amp; language</span></button>
           <form method="post" action="{% url 'logout' %}" data-confirm-kind="logout" data-confirm="Sign out of Mediguardian on this device?" class="d-inline m-0">
             {% csrf_token %}
             <button type="submit" class="mg-nav-link" style="border:0;cursor:pointer"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg>Sign out</button>
           </form>
         {% else %}
+          <button type="button" class="mg-nav-link display-open" data-display-open aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q-8 9 0 18M12 3q8 9 0 18"/></svg><span>Display &amp; language</span></button>
           <a class="mg-nav-link explore" href="{% url 'home' %}#features">Features</a>
           <a class="mg-nav-link explore" href="{% url 'home' %}#questions">Questions</a>
           <a class="mg-nav-link" href="{% url 'account_login' %}">Sign in</a>

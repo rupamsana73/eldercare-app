@@ -8,6 +8,7 @@
     <h1>My profile</h1>
     <a class="mg-btn mg-btn--primary" href="{% url 'profile_edit' %}"><svg width="21" height="21" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5M4 20l4-1L21 6l-4-4L4 15z"/></svg> Edit profile</a>
   </header>
+  <button type="button" class="display-profile" data-display-open aria-haspopup="dialog"><span>Display &amp; language</span><span aria-hidden="true">Aa　›</span></button>
   <section class="pr-hero">
     <div class="pr-id">
       {% if user.avatar_photo %}<img class="pr-avatar" src="{% url 'my_avatar' %}?v={{ user.avatar_photo.updated|date:'Uu' }}" alt="Your profile photo">{% else %}<span class="pr-avatar" aria-hidden="true">{{ display_name|default:user.username|first|upper }}</span>{% endif %}

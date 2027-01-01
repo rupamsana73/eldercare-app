@@ -18,8 +18,8 @@ final class CareAlerts {
         NotificationManager manager=c.getSystemService(NotificationManager.class);
         if(!manager.areNotificationsEnabled())return;
         manager.createNotificationChannel(new NotificationChannel(CHANNEL,"Care updates",NotificationManager.IMPORTANCE_HIGH));
-        String body="visit".equals(kind)?"You have an upcoming appointment.":
-            "family".equals(kind)?"A dose is unconfirmed. Check your care circle.":"Check your medicine supply.";
+        String body="visit".equals(kind)?DisplayPrefs.word(c,"You have an upcoming appointment.","আপনার অ্যাপয়েন্টমেন্টের সময় এগিয়ে আসছে।","आपकी अपॉइंटमेंट का समय नज़दीक है।"):
+            "family".equals(kind)?DisplayPrefs.word(c,"A dose is unconfirmed. Check your care circle.","একটি ডোজ নেওয়া হয়েছে কি না জানা যায়নি। কেয়ার সার্কেল দেখুন।","एक खुराक की पुष्टि बाकी है। अपना केयर सर्कल देखें।"):DisplayPrefs.word(c,"Check your medicine supply.","কতটা ওষুধ বাকি আছে দেখুন।","देखें कितनी दवा बची है।");
         PendingIntent open=PendingIntent.getActivity(c,ID,new Intent(c,Home.class).setAction("alerts"),PendingIntent.FLAG_IMMUTABLE);
         Notification n=new Notification.Builder(c,CHANNEL)
             .setSmallIcon(c.getResources().getIdentifier("notification_mark","drawable",c.getPackageName()))

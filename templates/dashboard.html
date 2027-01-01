@@ -62,7 +62,7 @@
 <section class="pulse-summary" aria-label="Today's summary">
  <div class="orbit" style="--arc:{{ summary.adherence|default:0 }}%"><b data-adherence-value>{% if summary.total %}{{ summary.adherence }}%{% else %}—{% endif %}</b></div>
  <div class="progress-copy"><small>DAILY PROGRESS</small>
- <h2>{% if summary.total %}{{ summary.taken }} of <span data-total>{{ summary.total }}</span> dose{{ summary.total|pluralize }} taken{% else %}Your day is clear{% endif %}</h2>
+ <h2>{% if summary.total %}{% if ui_lang == 'bn' %}<span data-total>{{ summary.total }}</span>টির মধ্যে {{ summary.taken }}টি নেওয়া হয়েছে{% elif ui_lang == 'hi' %}<span data-total>{{ summary.total }}</span> में से {{ summary.taken }} खुराक ली गईं{% else %}{{ summary.taken }} of <span data-total>{{ summary.total }}</span> dose{{ summary.total|pluralize }} taken{% endif %}{% else %}Your day is clear{% endif %}</h2>
  <span>{% if summary.total %}{{ summary.pending }} pending &nbsp; · &nbsp; {{ summary.missed }} missed &nbsp; · &nbsp; {{ summary.skipped }} skipped{% else %}No doses scheduled for today{% endif %}</span></div>
  {% if overall.total %}<div class="trend"><b>{{ overall.percent }}%</b>30-day average</div>{% endif %}
 </section>

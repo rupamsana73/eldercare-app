@@ -72,7 +72,7 @@ public class Dose extends BroadcastReceiver {
         String text=item.optString("dose")+"  ·  "+android.text.format.DateFormat.getTimeFormat(c).format(new Date(at));
         if(error!=null)text=error+" · "+text;
         PendingIntent open=PendingIntent.getActivity(c,0,new Intent(c,Home.class).setAction("dashboard"),PendingIntent.FLAG_IMMUTABLE);
-        Notification.Action.Builder taken=new Notification.Action.Builder(android.R.drawable.checkbox_on_background,"Taken",operation(c,key,"taken"));
+        Notification.Action.Builder taken=new Notification.Action.Builder(android.R.drawable.checkbox_on_background,DisplayPrefs.word(c,"Taken","নিয়েছি","ले ली"),operation(c,key,"taken"));
         if(Build.VERSION.SDK_INT>=31)taken.setAuthenticationRequired(true);
         Notification.Builder n=new Notification.Builder(c,Alarm.CHANNEL)
             .setSmallIcon(c.getResources().getIdentifier("notification_mark","drawable",c.getPackageName())).setColor(0xff7765B5).setVisibility(Notification.VISIBILITY_PRIVATE)
@@ -81,7 +81,7 @@ public class Dose extends BroadcastReceiver {
             .setStyle(new Notification.BigTextStyle().bigText(text)).setContentIntent(open)
             .setAutoCancel(true).setOnlyAlertOnce(error!=null).addAction(taken.build());
         if(left>DELAY)n.addAction(new Notification.Action.Builder(android.R.drawable.ic_lock_idle_alarm,
-            "Snooze 10 min",operation(c,key,"snooze")).build());
+            DisplayPrefs.word(c,"Snooze 10 min","১০ মিনিট পরে","10 मिनट बाद"),operation(c,key,"snooze")).build());
         c.getSystemService(NotificationManager.class).notify(key,ID,n.build());
     }
     static String cookie(String raw,String name){
@@ -125,10 +125,10 @@ public class Dose extends BroadcastReceiver {
                 Sync.state(c).edit().putLong(NAP+key,now+DELAY).apply();
                 arm(c,key,now+DELAY);
                 c.getSystemService(NotificationManager.class).cancel(key,ID);
-                Toast.makeText(c,"Snoozed for 10 minutes",Toast.LENGTH_SHORT).show();return;
+                Toast.makeText(c,DisplayPrefs.word(c,"Snoozed for 10 minutes","১০ মিনিট পরে মনে করানো হবে","10 मिनट बाद याद दिलाएँगे"),Toast.LENGTH_SHORT).show();return;
             case "taken":
                 if(c.getSystemService(KeyguardManager.class).isDeviceLocked()){
-                    show(c,key,item,"Unlock to mark taken");return;
+                    show(c,key,item,DisplayPrefs.word(c,"Unlock to mark taken","নিয়েছি বলতে ফোন আনলক করুন","दवा ली गई दर्ज करने के लिए फ़ोन अनलॉक करें"));return;
                 }
                 String cookies=CookieManager.getInstance().getCookie(Sync.SITE+"/android/taken/");
                 PendingResult result=goAsync();
@@ -139,7 +139,7 @@ public class Dose extends BroadcastReceiver {
                             if(!Sync.active(c)||!items(c).has(key))return;
                             if(status==204){
                                 cancel(c,key);
-                                Toast.makeText(c,"Marked as taken",Toast.LENGTH_SHORT).show();
+                                Toast.makeText(c,DisplayPrefs.word(c,"Marked as taken","ওষুধ নেওয়া হয়েছে বলে সেভ হয়েছে","दवा ली गई दर्ज हुआ"),Toast.LENGTH_SHORT).show();
                                 Home.refreshDashboard();
                             }else if(status==409||status==401||status==403){
                                 cancel(c,key);
