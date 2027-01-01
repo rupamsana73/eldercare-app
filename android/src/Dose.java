@@ -26,6 +26,7 @@ public class Dose extends BroadcastReceiver {
         return PendingIntent.getBroadcast(c,0,i,PendingIntent.FLAG_IMMUTABLE);
     }
     static void cancel(Context c,String key){
+        SpokenReminder.remove(key);
         c.getSystemService(NotificationManager.class).cancel(key,ID);
         if(Sync.state(c).contains(NAP+key)){
             c.getSystemService(AlarmManager.class).cancel(operation(c,key,"wake"));
@@ -74,15 +75,16 @@ public class Dose extends BroadcastReceiver {
         PendingIntent open=PendingIntent.getActivity(c,0,new Intent(c,Home.class).setAction("dashboard"),PendingIntent.FLAG_IMMUTABLE);
         Notification.Action.Builder taken=new Notification.Action.Builder(android.R.drawable.checkbox_on_background,DisplayPrefs.word(c,"Taken","নিয়েছি","ले ली"),operation(c,key,"taken"));
         if(Build.VERSION.SDK_INT>=31)taken.setAuthenticationRequired(true);
-        Notification.Builder n=new Notification.Builder(c,Alarm.CHANNEL)
+        Notification.Builder n=new Notification.Builder(c,Alarm.doseChannel(c))
             .setSmallIcon(c.getResources().getIdentifier("notification_mark","drawable",c.getPackageName())).setColor(0xff7765B5).setVisibility(Notification.VISIBILITY_PRIVATE)
             .setCategory(Notification.CATEGORY_REMINDER).setTimeoutAfter(left)
             .setContentTitle(item.optString("name")).setContentText(text)
             .setStyle(new Notification.BigTextStyle().bigText(text)).setContentIntent(open)
-            .setAutoCancel(true).setOnlyAlertOnce(error!=null).addAction(taken.build());
+            .setDeleteIntent(operation(c,key,"dismiss")).setAutoCancel(true).setOnlyAlertOnce(error!=null).addAction(taken.build());
         if(left>DELAY)n.addAction(new Notification.Action.Builder(android.R.drawable.ic_lock_idle_alarm,
             DisplayPrefs.word(c,"Snooze 10 min","১০ মিনিট পরে","10 मिनट बाद"),operation(c,key,"snooze")).build());
         c.getSystemService(NotificationManager.class).notify(key,ID,n.build());
+        if(error==null)SpokenReminder.play(c,key);
     }
     static String cookie(String raw,String name){
         if(raw!=null)for(String p:raw.split(";")){
@@ -110,8 +112,11 @@ public class Dose extends BroadcastReceiver {
         finally{if(conn!=null)conn.disconnect();}
     }
     @Override public void onReceive(Context c,Intent i){
+        if("quiet".equals(i.getAction())){c.stopService(new Intent(c,SpokenReminder.class));return;}
         if(i.getData()==null||!Sync.active(c))return;
         String key=i.getData().getLastPathSegment();
+        if(!"wake".equals(i.getAction()))SpokenReminder.remove(key);
+        if("dismiss".equals(i.getAction()))return;
         JSONObject item=items(c).optJSONObject(key);
         long now=System.currentTimeMillis();
         if(item==null||now>=item.optLong("at")+WINDOW){cancel(c,key);return;}

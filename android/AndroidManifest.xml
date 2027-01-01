@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.mediguardian.reminders" android:versionCode="11" android:versionName="1.1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.mediguardian.reminders" android:versionCode="12" android:versionName="1.2">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
@@ -8,9 +8,14 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
     <application android:usesCleartextTraffic="false" android:label="Mediguardian" android:allowBackup="false" android:icon="@mipmap/guardian" android:roundIcon="@mipmap/guardian" android:theme="@style/CareTheme">
         <provider android:name=".UpdateFile" android:authorities="app.mediguardian.reminders.updates"
             android:exported="false" android:grantUriPermissions="true"/>
+        <service android:name=".SpokenReminder" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
         <service android:name=".Sync" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE"/>
         <activity android:name=".Home" android:windowSoftInputMode="adjustResize" android:launchMode="singleTask" android:exported="true">
             <intent-filter>

@@ -26,7 +26,7 @@ public class Home extends Activity {
     int navigation;
     boolean notificationsAllowed(){
         NotificationManager nm=getSystemService(NotificationManager.class);
-        NotificationChannel ch=nm.getNotificationChannel(Alarm.CHANNEL);
+        NotificationChannel ch=nm.getNotificationChannel(Alarm.doseChannel(this));
         return nm.areNotificationsEnabled() && ch!=null && ch.getImportance()!=NotificationManager.IMPORTANCE_NONE;
     }
     void activate(){
@@ -63,7 +63,7 @@ public class Home extends Activity {
             return;
         }
         external(new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
-            .putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()).putExtra(Settings.EXTRA_CHANNEL_ID,Alarm.CHANNEL));
+            .putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()).putExtra(Settings.EXTRA_CHANNEL_ID,Alarm.doseChannel(this)));
     }
     void reveal(int page){
         if(page!=navigation || isDestroyed())return;
@@ -86,6 +86,7 @@ public class Home extends Activity {
         if(isDestroyed()||web.getUrl()==null||!local(Uri.parse(web.getUrl())))return;
         String label=!notificationsAllowed()||!Sync.active(this)?"Turn on notifications":
             !Alarm.exact(this)?"Allow precise reminders":"Notifications on · Settings";
+        String spoken=DisplayPrefs.word(this,"Voice reminders","ভয়েস রিমাইন্ডার","आवाज़ में रिमाइंडर");
         int installed;
         try {installed=getPackageManager().getPackageInfo(getPackageName(),0).versionCode;}
         catch(android.content.pm.PackageManager.NameNotFoundException unavailable){return;}
@@ -99,7 +100,9 @@ public class Home extends Activity {
             +"(bar||head).after(a);var link=document.createElement('a');link.href='/android/check-update/';"
             +"link.textContent='Check for updates';link.style.cssText='display:block;text-align:center;padding:12px;color:#59488F;font-weight:600';"
             +"link.id='guardian-updates';var badge=document.createElement('span');badge.textContent='V"+installed+"';"
-            +"badge.setAttribute('aria-label','Installed version "+installed+"');link.appendChild(badge);a.after(link)})()",null);
+            +"badge.setAttribute('aria-label','Installed version "+installed+"');link.appendChild(badge);a.after(link);"
+            +"var voice=document.createElement('a');voice.href='/android/voice-options/';voice.id='guardian-voice';"
+            +"voice.textContent='"+spoken+"  ›';voice.style.cssText='display:block;text-align:center;padding:14px 8px;font-weight:600;border:1px solid #9989ce;border-radius:15px;color:inherit;text-decoration:none';a.after(voice)})()",null);
     }
     ValueCallback<Uri[]> upload;
     GeolocationPermissions.Callback location;
@@ -217,6 +220,10 @@ public class Home extends Activity {
                             w.evaluateJavascript("document.getElementById('notice-center')?.close()",null);
                             updates.check(true);
                         }
+                        return true;
+                    }
+                    if("/android/voice-options/".equals(uri.getPath())){
+                        if(req.hasGesture()){DisplayPrefs.sync(Home.this);new VoiceOptions(Home.this);}
                         return true;
                     }
                     if("/android/phone-settings/".equals(uri.getPath())){

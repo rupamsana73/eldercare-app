@@ -9,6 +9,10 @@ import java.util.*;
 
 public class Alarm extends BroadcastReceiver {
     static final String CHANNEL = "spoken_reminders_v1";
+    static final String VOICE = "named_reminders_v1";
+    static String doseChannel(Context c){
+        return VoiceOptions.language(c).isEmpty()?CHANNEL:VOICE;
+    }
     static final int TEST = 1500;
 
     static SharedPreferences prefs(Context c) {
@@ -23,7 +27,13 @@ public class Alarm extends BroadcastReceiver {
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
         ch.enableVibration(true);
         ch.setVibrationPattern(new long[]{0,900,125,900,125,900,125,900,125,900});
-        c.getSystemService(NotificationManager.class).createNotificationChannel(ch);
+        NotificationManager nm=c.getSystemService(NotificationManager.class);
+        nm.createNotificationChannel(ch);
+        NotificationChannel voice=new NotificationChannel(VOICE,"Medicine names and voice",NotificationManager.IMPORTANCE_HIGH);
+        voice.setSound(Uri.parse("android.resource://"+c.getPackageName()+"/raw/cue"),VoiceOptions.audio());
+        voice.enableVibration(true);
+        voice.setVibrationPattern(ch.getVibrationPattern());
+        nm.createNotificationChannel(voice);
     }
 
     static boolean exact(Context c) {
