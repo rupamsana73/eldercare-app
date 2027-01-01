@@ -144,7 +144,10 @@ def mark_dose(log, action, *, actor=None):
 
     ``action`` is one of ``taken``, ``missed``, ``skipped``, ``pending``.
     """
+    log.refresh_from_db(from_queryset=MedicineDoseLog.objects.select_for_update())
     previous = log.status
+    if action == previous:
+        return log
     if action == constants.DoseStatus.TAKEN.value:
         log.mark_as_taken()
     elif action == constants.DoseStatus.MISSED.value:
@@ -156,7 +159,12 @@ def mark_dose(log, action, *, actor=None):
     else:
         raise ValueError(f"Unsupported dose action: {action}")
 
-    if log.status != previous and log.status in (
+    from accounts.models import Notification
+    old = Notification.objects.filter(care_key__startswith="family:", care_key__endswith=f":{log.pk}")
+    alerted = old.exists()
+    if log.status != constants.DoseStatus.PENDING:
+        old.update(is_read=True, valid_until=timezone.now())
+    if not alerted and log.status != previous and log.status in (
         constants.DoseStatus.MISSED.value,
         constants.DoseStatus.SKIPPED.value,
     ):
@@ -178,6 +186,8 @@ def _notify_care_circle(log, *, actor=None):
 
     from . import audit
 
+    if log.medicine.name.upper().startswith("DUMMY TEST"):
+        return
     try:
         recipients = people_who_can_view(
             log.user, constants.Permission.RECEIVE_ALERTS.value
@@ -189,7 +199,7 @@ def _notify_care_circle(log, *, actor=None):
                 notification_type=constants.NotificationType.DOSE_MISSED.value,
                 title=f"{log.user.get_full_name() or log.user.username} {label} a dose",
                 message=(
-                    f"{log.medicine.name} scheduled at "
+                    f"A dose scheduled at "
                     f"{log.scheduled_time.strftime('%I:%M %p').lstrip('0')} on "
                     f"{log.date:%d %b %Y} was {label}."
                 ),
@@ -239,8 +249,8 @@ def mark_overdue_doses(user=None):
     updated = 0
     for log in logs:
         if log.scheduled_datetime < cutoff and log.medicine.is_active:
-            log.mark_as_missed()
-            updated += 1
+            updated += MedicineDoseLog.objects.filter(pk=log.pk, status=constants.DoseStatus.PENDING).update(
+                status=constants.DoseStatus.MISSED, marked_at=timezone.now(), updated_at=timezone.now())
     return updated
 
 

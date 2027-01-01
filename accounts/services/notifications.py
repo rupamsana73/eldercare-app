@@ -86,8 +86,7 @@ def mark_all_read(user):
 
 
 def medicine_due_reminder(log):
-    """Notify the owner (and care members with alerts) that a dose is due."""
-    from accounts.permissions import people_who_can_view
+    """Notify the owner that a dose is due."""
 
     when = log.scheduled_time.strftime("%I:%M %p").lstrip("0")
     notify(
@@ -97,19 +96,7 @@ def medicine_due_reminder(log):
         url=reverse("dashboard") + f"#dose-{log.pk}",
         notification_type=constants.NotificationType.MEDICINE_DUE.value,
     )
-    # Explicit non-clinical tests must never alert other people.
-    if log.medicine.name.startswith("DUMMY TEST - DO NOT TAKE"):
-        return
-    for member in people_who_can_view(
-        log.user, constants.Permission.RECEIVE_ALERTS.value
-    ):
-        notify(
-            member,
-            title=f"Medicine due for {log.user.get_full_name() or log.user.username}",
-            message=f"{log.medicine.name} is due at {when}.",
-            url=reverse("dashboard"),
-            notification_type=constants.NotificationType.MEDICINE_DUE.value,
-        )
+    # Family alerts run separately after the confirmation window.
 
 
 def daily_summary(user, summary):

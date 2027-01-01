@@ -41,7 +41,6 @@ class Permission(models.TextChoices):
 DEFAULT_SHARED_PERMISSIONS = [
     Permission.VIEW_MEDICINES.value,
     Permission.VIEW_ADHERENCE.value,
-    Permission.RECEIVE_ALERTS.value,
 ]
 
 READ_ONLY_PERMISSIONS = {

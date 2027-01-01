@@ -93,7 +93,23 @@ def schedule(request):
                 if detailed:
                     key = dose_key(med, stamp)
                     items[key] = dict(at=stamp, name=med.name, dose=med.dosage_display)
-    payload = {'times': sorted(times)}
+    payload = {}
+    if detailed and request.GET.get("care") == "1":
+        from .services.smart import active_alerts
+        # Only V10 clients distinguish appointment alarms from medicine actions.
+        alerts = {}
+        for visit in request.user.appointments.filter(starts_at__gt=now, starts_at__lte=now+timedelta(days=14)):
+            key = f"visit:{visit.pk}:{visit.updated_at.timestamp()}"
+            stamp = int(visit.remind_at.timestamp()*1000)
+            if visit.remind_at > now:
+                times.add(stamp)
+                items[key] = dict(at=stamp, care=True)
+            else:
+                alerts[key] = "visit"
+        for alert in active_alerts(request.user, now):
+            alerts[alert.care_key] = alert.care_key.split(':')[0]
+        payload["alerts"] = alerts
+    payload['times'] = sorted(times)
     if detailed:
         payload['items'] = items
     return JsonResponse(payload)

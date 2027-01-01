@@ -167,7 +167,7 @@ def dispatch(pk):
             user=row.user, date__range=(timezone.localdate(start), timezone.localdate(end)),
             status=constants.DoseStatus.PENDING.value, medicine__user_id=row.user_id, medicine__is_reminder_enabled=True,
             medicine__status=constants.MedicineStatus.ACTIVE.value
-        ).select_related('medicine').exclude(pk__in=row.delivered)
+        ).select_related('medicine').exclude(pk__in=[pk for pk in row.delivered if pk > 0])
         due = [d for d in pending if start <= d.scheduled_datetime <= end and d.medicine.occurs_on(d.date)]
         for dose in due:
             payload = {'dose': dose.pk}
@@ -178,6 +178,17 @@ def dispatch(pk):
                     row.save(update_fields=['delivered'])
                 return bool(row.pk)
             row.delivered = (row.delivered + [dose.pk])[-500:]
+        from .services.smart import active_alerts
+        # Negative IDs separate care alerts from medicine log IDs.
+        for alert in active_alerts(row.user, now):
+            if -alert.pk in row.delivered:
+                continue
+            kind = alert.care_key.split(':')[0]
+            if not send(row, {'care': kind, 'id': alert.pk}, min(300, max(1, int((alert.valid_until-now).total_seconds())))):
+                if row.pk:
+                    row.save(update_fields=['delivered'])
+                return bool(row.pk)
+            row.delivered = (row.delivered + [-alert.pk])[-500:]
         row.last_tick = now
         row.save(update_fields=['last_tick', 'delivered'])
 
@@ -202,7 +213,13 @@ def tick(request):
 
 
 def check_devices():
+    from .services.smart import scan
     failed = False
+    try:
+        scan()
+    except Exception:
+        log.exception("Smart reminder scan failed")
+        failed = True
     for pk in PushDevice.objects.values_list('pk', flat=True):
         try:
             if dispatch(pk):

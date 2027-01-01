@@ -73,7 +73,7 @@ def manage_medicine(request):
     status_filter = request.GET.get("status", "")
     medicines_qs = (
         Medicine.objects.filter(user=owner)
-        .prefetch_related("times")
+        .select_related("stock").prefetch_related("times")
         .annotate(
             taken_count=Count(
                 "dose_logs",

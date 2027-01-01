@@ -16,7 +16,13 @@ from .views.notifications import notification_taken
 
 from .views.profile import profile_photo
 
+from .views import smart
+
 urlpatterns = [
+    path("health/planner/", smart.planner, name="planner"),
+    path("health/planner/<int:pk>/", smart.planner, name="edit_visit"),
+    path("health/planner/<int:pk>/cancel/", smart.cancel, name="cancel_visit"),
+    path("health/report.pdf", smart.report, name="monthly_pdf"),
     path("android/releases/latest.json", releases.latest),
     path("android/releases/Mediguardian.apk", releases.download),
     path("android/sign-in/<str:challenge>/", android.browser),

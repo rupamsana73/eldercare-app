@@ -60,6 +60,10 @@
       </div>
       <h2>{{ medicine.name }}</h2>
       <p class="rx-dose">{{ medicine.dosage_display }}</p>
+{% if can_manage %}
+<a href="{% url 'edit_medicine' medicine.pk %}#stock" style="display:inline-flex;align-items:center;background:#EDE9FA;color:#47397d;border-radius:14px;padding:10px 14px;font-weight:600;text-decoration:none">
+{% if medicine.stock %}{{ medicine.stock.remaining|floatformat:"-2" }} tablets left · Update stock{% else %}+ Track tablet stock{% endif %}</a>
+{% endif %}
       <div class="rx-times" aria-label="Reminder times">
         {% for time in medicine.schedule_times %}
         <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2"/></svg>{{ time|time:"g:i A" }}</span>

@@ -3,6 +3,17 @@
 {% block title %}Health records{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/health-space.css' %}?v=9">{% endblock %}
 {% block content %}
+{% if can_manage %}
+<section class="mg-card" id="reports" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-bottom:20px">
+  <div><h2>Monthly health report</h2><p class="mg-muted mg-small">Your daily dose totals and recorded readings.</p>
+  <a href="{% url 'planner' %}">Doctor appointments →</a></div>
+  <form method="get" data-disable-on-submit="false" action="{% url 'monthly_pdf' %}" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;max-width:100%">
+   {% now "Y-m" as current_month %}
+   <div class="mg-field" style="min-width:0"><label for="month">Report month</label><input type="month" id="month" name="month" min="1900-01" max="{{ current_month }}" value="{{ current_month }}" required></div>
+   <button type="submit" class="mg-btn mg-btn--primary">Download PDF</button>
+  </form>
+</section>
+{% endif %}
 <div class="hr-space">
 <div class="mg-card-header">
   <div>

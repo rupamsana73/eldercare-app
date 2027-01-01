@@ -32,7 +32,18 @@ def save_medicine(form, *, user, actor=None):
 
     is_new = medicine.pk is None
     medicine.save()
+    from accounts.models import TabletStock
+    if form.cleaned_data.get("stop_tracking"):
+        TabletStock.objects.filter(medicine=medicine).delete()
+    elif form.cleaned_data.get("tablets_left") is not None:
+        TabletStock.objects.update_or_create(medicine=medicine, defaults={
+            "counted_at": timezone.now(), "quantity": form.cleaned_data["tablets_left"],
+            "per_dose": form.cleaned_data["tablets_used"],
+        })
 
+    if form.cleaned_data.get("stop_tracking") or form.cleaned_data.get("tablets_left") is not None:
+        user.notifications.filter(care_key__startswith=f"refill:{medicine.pk}:").update(
+            valid_until=timezone.now(), is_read=True)
     parsed_times = form.cleaned_data.get("parsed_times") or []
     medicine.times.all().delete()
     MedicineTime.objects.bulk_create(
@@ -70,6 +81,9 @@ def set_status(medicine, status, *, actor=None, request=None):
         medicine.end_date = medicine.end_date or timezone.localdate()
     medicine.save(update_fields=["status", "end_date", "updated_at"])
 
+    if status != constants.MedicineStatus.ACTIVE.value:
+        medicine.user.notifications.filter(care_key__startswith=f"refill:{medicine.pk}:").update(
+            valid_until=timezone.now(), is_read=True)
     if status == constants.MedicineStatus.ACTIVE.value:
         doses.refresh_medicine_doses(medicine, days_ahead=1)
     else:
@@ -94,6 +108,8 @@ def set_status(medicine, status, *, actor=None, request=None):
 def delete_medicine(medicine, *, actor=None, request=None):
     name = medicine.name
     owner = medicine.user
+    owner.notifications.filter(care_key__startswith=f"refill:{medicine.pk}:").update(
+        valid_until=timezone.now(), is_read=True)
     medicine.delete()
     audit.log(
         request,

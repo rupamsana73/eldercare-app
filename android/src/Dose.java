@@ -58,6 +58,7 @@ public class Dose extends BroadcastReceiver {
             JSONObject item=all.optJSONObject(key);
             if(item!=null&&item.optLong("at")==at){
                 found=true;
+                if(item.optBoolean("care")){CareAlerts.show(c,key,"visit");continue;}
                 if(!Sync.state(c).contains(NAP+key))show(c,key,item,null);
             }
         }

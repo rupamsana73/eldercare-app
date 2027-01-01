@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Doctor appointments{% endblock %}
+{% block content %}
+<style>
+.visit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:20px;align-items:start}
+.visit-grid .mg-field{margin:1rem 0}.visit-grid input,.visit-grid select{width:100%;min-width:0;box-sizing:border-box}
+.visit-grid article{padding:18px 0;border-top:1px solid #EDE9FA;overflow-wrap:anywhere}
+.visit-grid time{color:#59488F;font-weight:700}.visit-grid h3{margin:.4rem 0}
+.visit-grid .actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.visit-grid .errorlist{color:#9d3345}.visit-grid .mg-card{min-width:0}
+</style>
+<a href="{% url 'health_overview' %}">← Health records</a>
+<h1>Doctor appointments</h1>
+<p class="mg-muted">Keep track of visits in {{ zone }}. This calendar does not book a visit with a clinic.</p>
+<div class="visit-grid">
+<section class="mg-card">
+<h2>{% if visit %}Edit appointment{% else %}Plan a visit{% endif %}</h2>
+<form method="post">{% csrf_token %}{{ form.non_field_errors }}
+{% for field in form %}<div class="mg-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+<p class="mg-muted mg-small">If the reminder time has passed, we’ll remind you on the next check. Enable notifications on your device for alerts outside the app.</p>
+<div class="actions"><button type="submit" class="mg-btn mg-btn--primary">Save appointment</button>
+{% if visit %}<a href="{% url 'planner' %}">Cancel edit</a>{% endif %}</div>
+</form>
+</section>
+<section class="mg-card"><h2>Upcoming visits</h2>
+{% for item in visits %}
+<article><time datetime="{{ item.starts_at|date:'c' }}">{{ item.starts_at|date:"D, j M Y · g:i A" }}</time>
+<h3>{{ item.doctor }}</h3>{% if item.clinic %}<p>{{ item.clinic }}</p>{% endif %}
+<p class="mg-muted">Reminder · {{ item.get_lead_minutes_display }}</p>
+<div class="actions"><a class="mg-btn mg-btn--outline mg-btn--sm" href="{% url 'edit_visit' item.pk %}">Edit</a>
+<form method="post" action="{% url 'cancel_visit' item.pk %}" data-confirm="Remove this visit and its reminder from your calendar?">{% csrf_token %}<button class="mg-btn mg-btn--ghost mg-btn--sm" type="submit">Remove</button></form></div>
+</article>{% empty %}<p class="mg-muted">Your next appointment will appear here.</p>{% endfor %}
+</section></div>
+{% endblock %}

@@ -213,12 +213,15 @@ def update_permissions(link, permissions):
     allowed = constants.READ_ONLY_PERMISSIONS
     link.permissions = [p for p in permissions if p in allowed]
     link.save(update_fields=["permissions", "updated_at"])
+    if not link.has_permission(constants.Permission.RECEIVE_ALERTS):
+        _clear_alerts(link)
     return link
 
 
 @transaction.atomic
 def revoke(link, *, actor=None):
     link.revoke()
+    _clear_alerts(link)
     notifications.notify(
         link.member,
         title="Care access revoked",
@@ -273,3 +276,7 @@ __all__ = [
 ]
 
 __all__ += ["Notification"]
+
+
+def _clear_alerts(link):
+    link.member.notifications.filter(care_key__startswith=f"family:{link.pk}:").delete()

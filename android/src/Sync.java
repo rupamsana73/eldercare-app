@@ -25,6 +25,7 @@ public class Sync extends JobService {
         update(c,done);
     }
     static void clear(Context c) {
+        CareAlerts.sync(c,null);
         Dose.reconcile(c,new JSONObject());
         state(c).edit().clear().apply();
         c.getSystemService(JobScheduler.class).cancel(JOB);
@@ -58,7 +59,7 @@ public class Sync extends JobService {
         queue.execute(()->{
             HttpsURLConnection conn=null;
             try {
-                conn=(HttpsURLConnection)new URL(SITE+"/android/schedule/?actions=1").openConnection();
+                conn=(HttpsURLConnection)new URL(SITE+"/android/schedule/?actions=1&care=1").openConnection();
                 conn.setInstanceFollowRedirects(false);
                 conn.setRequestProperty("Cookie",cookies);
                 conn.setConnectTimeout(15000);conn.setReadTimeout(30000);
@@ -77,6 +78,7 @@ public class Sync extends JobService {
                     if(status==401){clear(c);return;}
                     if(times!=null){
                         Dose.reconcile(c,items);
+                        CareAlerts.sync(c,payload.optJSONObject("alerts"));
                         state(c).edit().putString("items",items.toString()).putString("times",times).putLong("checked",System.currentTimeMillis()).apply();
                         long previous=state(c).getLong("armed",0);
                         long age=System.currentTimeMillis()-previous;

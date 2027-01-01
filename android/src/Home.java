@@ -161,6 +161,7 @@ public class Home extends Activity {
     }
     @Override protected void onNewIntent(Intent i){
         super.onNewIntent(i);
+        if("alerts".equals(i.getAction())){web.loadUrl(Sync.SITE+"/notifications/");return;}
         if(!finishLogin(i)&&"dashboard".equals(i.getAction()))web.loadUrl(dashboard);
     }
     @Override public void onCreate(Bundle b){
@@ -307,7 +308,7 @@ public class Home extends Activity {
                     try{getSystemService(DownloadManager.class).enqueue(r);}catch(RuntimeException e){toast("Unable to save file.");}
                 }).setNegativeButton("Cancel",null).show();
         });
-        if(!finishLogin(getIntent()))web.loadUrl(dashboard);
+        if(!finishLogin(getIntent()))web.loadUrl("alerts".equals(getIntent().getAction())?Sync.SITE+"/notifications/":dashboard);
     }
     @Override public void onActivityResult(int req,int result,Intent data){
         super.onActivityResult(req,result,data);

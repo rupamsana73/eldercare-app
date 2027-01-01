@@ -143,6 +143,19 @@
 
   </section>
 </div>
+<section class="mf-panel" id="stock" style="margin:18px 0">
+  <h2>Tablet stock <small class="mg-muted">· Optional</small></h2>
+  {% if form.instance.stock %}
+  <p><strong>{{ form.instance.stock.remaining|floatformat:"-2" }} tablets left</strong> · {{ form.instance.stock.per_dose|floatformat:"-2" }} per dose</p>
+  <p class="mg-help">Leave both fields empty to keep tracking. After a refill, enter your new total and tablets per dose.</p>
+  {% endif %}
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:16px">
+    <div class="mg-field"><label for="id_tablets_left">Tablets on hand</label>{{ form.tablets_left }}{{ form.tablets_left.errors }}</div>
+    <div class="mg-field"><label for="id_tablets_used">Tablets per dose</label>{{ form.tablets_used }}{{ form.tablets_used.errors }}</div>
+  </div>
+  <p class="mg-help">Only doses marked Taken reduce stock. We’ll alert you if the next 3 days need more tablets than you have.</p>
+  {% if form.instance.stock %}<label>{{ form.stop_tracking }} Stop tracking stock</label>{% endif %}
+</section>
 <div class="mf-bar">
   <a href="{% url 'manage_medicine' %}">Cancel</a>
   <button class="mg-btn mg-btn--primary" type="submit"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg> {% if editing %}Save changes{% else %}Save medicine{% endif %}</button>

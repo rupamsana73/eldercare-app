@@ -173,6 +173,8 @@
 
 {% if can_manage %}<section class="mg-card shortcuts" aria-labelledby="quick-heading">
   <h2 id="quick-heading">Quick actions</h2>
+  <a href="{% url 'planner' %}"><svg class="glyph" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 2v6m8-6v6M3 11h18"/></svg>Doctor appointments</a>
+  <a href="{% url 'health_overview' %}#reports"><svg class="glyph" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M5 3h14v18H5zM8 8h8m-8 4h8m-8 4h5"/></svg>Monthly health report</a>
   <a href="{% url 'add_medicine' %}"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg>Add a medicine</a>
   <a href="{% url 'health_overview' %}?new=1#addReading"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Add a reading</a>
   <a href="{% url 'emergency' %}"><svg class="glyph" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>Emergency contacts</a>

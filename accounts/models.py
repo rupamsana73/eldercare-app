@@ -845,7 +845,9 @@ class MedicalDocument(models.Model):
 # Notifications and audit trail
 # ===========================================================================
 class Notification(models.Model):
-    """An in-app notification; email/browser delivery is handled by tasks."""
+    """One inbox entry; smart alerts carry a unique delivery key and expiry."""
+    care_key = models.CharField(max_length=150, null=True, unique=True, editable=False)
+    valid_until = models.DateTimeField(null=True, editable=False)
 
     user = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name="notifications"
@@ -989,3 +991,37 @@ class ProfilePhoto(models.Model):
     user = models.OneToOneField(User, primary_key=True, on_delete=models.CASCADE, related_name='avatar_photo')
     data = models.BinaryField()
     updated = models.DateTimeField(auto_now=True)
+
+
+class TabletStock(models.Model):
+    medicine = models.OneToOneField(Medicine, related_name='stock', on_delete=models.CASCADE)
+    counted_at = models.DateTimeField(default=timezone.now)
+    quantity = models.DecimalField(max_digits=9, decimal_places=2, validators=[MinValueValidator(0)])
+    per_dose = models.DecimalField(max_digits=6, decimal_places=2, validators=[MinValueValidator(0.01)])
+
+    @property
+    def remaining(self):
+        # Recounting establishes a new baseline. Undo and repeat Taken are idempotent.
+        used = self.medicine.dose_logs.filter(
+            status=constants.DoseStatus.TAKEN, actual_taken_time__gte=self.counted_at
+        ).count()
+        return max(0, self.quantity - used * self.per_dose)
+
+
+class Appointment(models.Model):
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name="appointments")
+    doctor = models.CharField(max_length=100)
+    clinic = models.CharField(max_length=150, blank=True)
+    starts_at = models.DateTimeField(db_index=True)
+    lead_minutes = models.PositiveIntegerField(default=60, choices=[
+        (15, "15 minutes before"), (60, "1 hour before"), (1440, "1 day before"),
+    ])
+    updated_at = models.DateTimeField(auto_now=True)
+
+    @property
+    def remind_at(self):
+        return self.starts_at - timedelta(minutes=self.lead_minutes)
+
+    class Meta:
+        ordering = ["starts_at"]
+        constraints = [models.UniqueConstraint(fields=["owner", "starts_at", "doctor"], name="unique_doctor_visit")]

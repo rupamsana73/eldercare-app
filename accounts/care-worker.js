@@ -32,6 +32,14 @@ async function preview(ticket) {
 
 self.addEventListener('push', event => event.waitUntil((async () => {
   const payload = event.data?.json() || {};
+  if (payload.care) {
+    const messages = {family:'A dose is still unconfirmed. Check your care circle.',
+      visit:'You have an upcoming appointment.', refill:'Check your medicine supply.'};
+    return self.registration.showNotification('Mediguardian', {
+      body: messages[payload.care] || 'Open your alerts.',
+      tag: 'smart-'+payload.id, data:{care:true}, icon:'/app-icon/192.png'
+    });
+  }
   const test = payload.test;
   const id = Number(payload.dose) || 0;
   const details = await preview(payload.ticket);
@@ -82,6 +90,7 @@ self.addEventListener('notificationclick', event => {
   const {id,ticket,demo} = event.notification.data || {};
   event.notification.close();
   event.waitUntil((async () => {
+    if (event.notification.data?.care) return clients.openWindow('/notifications/');
     if (demo && event.action === 'demo') {
       return self.registration.showNotification('Test complete', {silent:true,body:'No dose was recorded.',tag:'care-test'});
     }

@@ -114,6 +114,11 @@ class MedicineForm(forms.ModelForm):
     and saved as ``MedicineTime`` rows by the view's service call.
     """
 
+    # Stock units are independent of the prescribed strength (e.g. mg).
+    tablets_left = forms.DecimalField(required=False, decimal_places=2, max_digits=9, min_value=0)
+    tablets_used = forms.DecimalField(required=False, decimal_places=2, max_digits=6, min_value=0)
+    stop_tracking = forms.BooleanField(required=False)
+
     reminder_times = forms.CharField(
         required=False,
         label="Reminder times",
@@ -213,6 +218,12 @@ class MedicineForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
+        count, used = cleaned.get("tablets_left"), cleaned.get("tablets_used")
+        if not cleaned.get("stop_tracking"):
+            if count is not None and not used:
+                self.add_error("tablets_used", "Enter the number of tablets per dose, greater than zero.")
+            if used is not None and count is None:
+                self.add_error("tablets_left", "Enter the current tablet count.")
         start = cleaned.get("start_date") or (self.instance.start_date if self.instance.pk else None)
         end = cleaned.get("end_date")
         duration = cleaned.get("duration_days")
