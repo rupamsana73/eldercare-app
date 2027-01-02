@@ -18,7 +18,30 @@ public final class SpokenReminder extends Service {
     PowerManager.WakeLock lock;
     TextToSpeech tts;
     OfflineSpeech speech;
-    MediaPlayer backupPlayer;
+    MediaPlayer backupPlayer,recording;
+    void stopRecording(){
+        if(recording!=null){recording.release();recording=null;}
+    }
+    void recorded(String id){
+        try{
+            stopRecording();
+            recording=new MediaPlayer();
+            recording.setAudioAttributes(VoiceOptions.audio());
+            recording.setDataSource(this,ReminderSound.bundled(this,VoicePack.clip(lang)));
+            recording.setOnPreparedListener(player->{
+                if(player!=recording||finished||!id.equals(token))return;
+                if(!Sync.active(this)||DisplayPrefs.privacy(this).hidden||!audible(this)
+                   ||Outbox.recorded(this,current)){end();return;}
+                player.start();
+            });
+            recording.setOnCompletionListener(player->{
+                if(player==recording){stopRecording();complete(id);}
+            });
+            recording.setOnErrorListener((player,w,e)->{if(player==recording)end();return true;});
+            recording.prepareAsync();
+            main.postDelayed(()->{if(id.equals(token))end();},12000);
+        }catch(Exception unavailable){end();}
+    }
 
     // Only the original 3-second bundled sound on older installations.
     // A user-selected ringtone, silent channel or muted device must stay as configured.
@@ -83,6 +106,7 @@ public final class SpokenReminder extends Service {
             r.pending.remove(key);
             if(key.equals(r.current)){
                 r.token=null;r.current=null;
+                r.stopRecording();
                 if(r.tts!=null)r.tts.stop();
                 r.next();
             }else if(r.pending.isEmpty()&&r.current==null)r.end();
@@ -116,8 +140,10 @@ public final class SpokenReminder extends Service {
             lock=getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"Mediguardian:voice");
             lock.acquire(240000);
             main.postDelayed(this::end,239000);
-            speech=new OfflineSpeech(this,lang,this::init,this::end);
-            speech.start();
+            if(VoiceOptions.names(this)){
+                speech=new OfflineSpeech(this,lang,this::init,this::usePack);
+                speech.start();
+            }else usePack();
         }catch(RuntimeException ex){end();}
         return START_NOT_STICKY;
     }
@@ -128,6 +154,11 @@ public final class SpokenReminder extends Service {
         tts=null;
         speech.retry();
     }
+    void usePack(){
+        if(finished)return;
+        tts=null;
+        beginPlayback();
+    }
     void init(){
         if(finished)return;
         try{
@@ -137,6 +168,11 @@ public final class SpokenReminder extends Service {
                 public void onDone(String id){main.post(()->complete(id));}
                 public void onError(String id){main.post(()->{if(id.equals(token))retrySpeech();});}
             });
+            beginPlayback();
+        }catch(RuntimeException unavailable){retrySpeech();}
+    }
+    void beginPlayback(){
+        try{
             ready=true;
             if(focus!=null){next();return;}
             main.postDelayed(()->{
@@ -169,6 +205,7 @@ public final class SpokenReminder extends Service {
                 if(item!=null&&!Outbox.recorded(this,current)&&!item.optBoolean("care")&&!item.optString("name").trim().isEmpty()
                   && !Sync.state(this).contains(Dose.NAP+current)&&System.currentTimeMillis()<item.optLong("at")+Dose.WINDOW){
                     token="speech"+(++serial);
+                    if(tts==null){recorded(token);return;}
                     if(tts.speak(VoiceScript.line(lang,item.optString("name")),TextToSpeech.QUEUE_FLUSH,null,token)!=0)retrySpeech();
                     else{
                         String expected=token;
@@ -185,6 +222,7 @@ public final class SpokenReminder extends Service {
         finished=true;
         if(running==this)running=null;
         main.removeCallbacksAndMessages(null);
+        stopRecording();
         if(backupPlayer!=null){backupPlayer.release();backupPlayer=null;}
         if(speech!=null)speech.close();
         if(focus!=null)getSystemService(AudioManager.class).abandonAudioFocusRequest(focus);
