@@ -1025,3 +1025,9 @@ class Appointment(models.Model):
     class Meta:
         ordering = ["starts_at"]
         constraints = [models.UniqueConstraint(fields=["owner", "starts_at", "doctor"], name="unique_doctor_visit")]
+
+
+class MedicinePhoto(models.Model):
+    medicine = models.OneToOneField(Medicine, primary_key=True, on_delete=models.CASCADE, related_name="pack_photo")
+    jpeg = models.BinaryField()
+

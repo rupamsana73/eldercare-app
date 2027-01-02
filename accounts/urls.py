@@ -10,7 +10,7 @@ from django.views.generic import TemplateView
 
 from . import views
 
-from . import android, push, releases
+from . import android, push, releases, family
 
 from .views.notifications import notification_taken
 
@@ -19,6 +19,7 @@ from .views.profile import profile_photo
 from .views import smart
 
 urlpatterns = [
+    path("medicine/<int:med_id>/photo/", family.photo, name="medicine_photo"),
     path("health/planner/", smart.planner, name="planner"),
     path("health/planner/<int:pk>/", smart.planner, name="edit_visit"),
     path("health/planner/<int:pk>/cancel/", smart.cancel, name="cancel_visit"),

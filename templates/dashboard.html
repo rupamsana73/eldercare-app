@@ -4,6 +4,7 @@
 {% block title %}Dashboard{% endblock %}
 
 {% block content %}
+{% include "medicines/viewer.html" %}
 <script>window.addEventListener("pageshow", function(e){ if(e.persisted) location.reload(); });</script>
 {% if is_viewing_shared and not SHARED_OWNERS %}
   <div class="mg-shared-banner">
@@ -126,7 +127,7 @@
         <li id="dose-{{ dose.pk }}" data-dose-row>
           <span class="mg-time">{{ dose.scheduled_time|time:"H:i" }}</span>
           <div>
-            <div class="mg-dose-name">{{ dose.medicine.name }}{% if dose.medicine.dosage_amount %} · {{ dose.medicine.dosage_display }}{% endif %}</div>
+            {% include "medicines/pack.html" with medicine=dose.medicine size=62 %}<div class="mg-dose-name">{{ dose.medicine.name }}{% if dose.medicine.dosage_amount %} · {{ dose.medicine.dosage_display }}{% endif %}</div>
             <div class="mg-dose-meta">
               {{ dose.medicine.food_timing }}{% if dose.medicine.special_instructions %} · {{ dose.medicine.special_instructions|truncatechars:60 }}{% endif %}
               {% if dose.actual_taken_time %} · taken at {{ dose.actual_taken_time|time:"H:i" }} ({{ dose.get_timing_info.status_badge }}){% endif %}
@@ -231,7 +232,7 @@
         {% for dose in upcoming %}
           <li style="grid-template-columns:1fr auto">
             <div>
-              <div class="mg-dose-name">{{ dose.medicine.name }}</div>
+              {% include "medicines/pack.html" with medicine=dose.medicine size=62 %}<div class="mg-dose-name">{{ dose.medicine.name }}</div>
               <div class="mg-dose-meta">{{ dose.date|date:"D j M" }} · {{ dose.scheduled_time|time:"H:i" }} · {{ dose.medicine.food_timing }}</div>
             </div>
             <span class="mg-pill mg-pill--info">in {{ dose.scheduled_datetime|timeuntil }}</span>

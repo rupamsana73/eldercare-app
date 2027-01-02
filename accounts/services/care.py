@@ -210,7 +210,7 @@ def accept_invitation(token, user):
 
 @transaction.atomic
 def update_permissions(link, permissions):
-    allowed = constants.READ_ONLY_PERMISSIONS
+    allowed = constants.PERMISSION_LABELS
     link.permissions = [p for p in permissions if p in allowed]
     link.save(update_fields=["permissions", "updated_at"])
     if not link.has_permission(constants.Permission.RECEIVE_ALERTS):

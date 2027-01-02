@@ -83,14 +83,9 @@ def can_view(actor, owner, permission):
         return True
     if actor.is_superuser:
         return True
-    from .models import CareLink
-
-    return CareLink.objects.filter(
-        owner=owner,
-        member=actor,
-        status=CareLink.Status.ACCEPTED,
-        permissions__contains=[permission],
-    ).exists()
+    return bool(owner and owner.is_active) and any(
+        link.has_permission(permission) for link in active_care_links_for(owner).filter(member=actor)
+    )
 
 
 def get_accessible_owners(user, permission=None):

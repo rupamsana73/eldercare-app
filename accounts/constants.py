@@ -52,6 +52,8 @@ READ_ONLY_PERMISSIONS = {
 }
 
 PERMISSION_LABELS = {choice.value: choice.label for choice in Permission}
+# Editing can only be granted after the invitation has been accepted.
+PERMISSION_LABELS["manage_medicines"] = "Add and edit medicines, notes and photos"
 
 
 # ---------------------------------------------------------------------------

@@ -15,7 +15,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
-from accounts import constants
+from accounts import constants, family
 from accounts.forms import MedicineForm
 from accounts.models import Medicine, MedicineDoseLog
 from accounts.permissions import can_view, resolve_owner
@@ -32,10 +32,23 @@ def _owned_medicine(request, med_id):
     return medicine
 
 
+def _target(request):
+    raw = request.POST.get("owner") if request.method=="POST" else request.GET.get("owner")
+    if raw is None:
+        return request.user
+    if not raw.isdecimal() or len(raw)>10:
+        raise PermissionDenied
+    from django.contrib.auth import get_user_model
+    owner = get_object_or_404(get_user_model(), pk=int(raw), is_active=True)
+    family.authorize(request.user, owner, lock=request.method=="POST")
+    return owner
+
+
 @login_required
 @require_GET
 def add_medicine(request):
-    form = MedicineForm()
+    owner = _target(request)
+    form = MedicineForm(user=owner, actor=request.user)
     return render(
         request,
         "medicines/add_medicine.html",
@@ -45,8 +58,10 @@ def add_medicine(request):
 
 @login_required
 @require_POST
+@transaction.atomic
 def add_medicine_submit(request):
-    form = MedicineForm(request.POST)
+    owner = _target(request)
+    form = MedicineForm(request.POST, request.FILES, user=owner, actor=request.user)
     if not form.is_valid():
         return render(
             request,
@@ -54,12 +69,9 @@ def add_medicine_submit(request):
             {"form": form, "page_title": "Add medicine"},
             status=400,
         )
-    medicine = medicines.save_medicine(form, user=request.user, actor=request.user)
-    messages.success(
-        request,
-        f"{medicine.name} was added. Reminders: {medicine.schedule_summary()}.",
-    )
-    return redirect("manage_medicine")
+    medicines.save_medicine(form, user=owner, actor=request.user)
+    messages.success(request, "Medicine added. Schedule saved.")
+    return redirect(family.destination(request.user, owner))
 
 
 @login_required
@@ -97,6 +109,9 @@ def manage_medicine(request):
             "owner": owner,
             "is_viewing_shared": owner.pk != request.user.pk,
             "can_manage": owner.pk == request.user.pk,
+            "can_edit": family.editor(request.user, owner),
+            "photo_ids": family.photo_ids(request.user, owner),
+            "history": can_view(request.user, owner, "view_adherence"),
             "query": querystring,
             "status_filter": status_filter,
             "status_choices": constants.MedicineStatus.choices,
@@ -113,6 +128,8 @@ def medicine_detail(request, med_id):
         request.user, medicine.user, constants.Permission.VIEW_MEDICINES.value
     ):
         raise PermissionDenied("You do not have access to this medicine.")
+    if not can_view(request.user, medicine.user, "view_adherence"):
+        raise PermissionDenied
     logs = medicine.dose_logs.select_related("medicine").order_by("-date", "scheduled_time")[:60]
     adherence = dashboard_service.overall_adherence(medicine.user)
     return render(
@@ -131,8 +148,9 @@ def medicine_detail(request, med_id):
 @login_required
 @require_GET
 def edit_medicine(request, med_id):
-    medicine = _owned_medicine(request, med_id)
-    form = MedicineForm(instance=medicine, user=request.user)
+    medicine = get_object_or_404(Medicine, pk=med_id)
+    family.authorize(request.user, medicine.user)
+    form = MedicineForm(instance=medicine, user=medicine.user, actor=request.user)
     return render(
         request,
         "medicines/edit_medicine.html",
@@ -142,9 +160,11 @@ def edit_medicine(request, med_id):
 
 @login_required
 @require_POST
+@transaction.atomic
 def edit_medicine_submit(request, med_id):
-    medicine = _owned_medicine(request, med_id)
-    form = MedicineForm(request.POST, instance=medicine, user=request.user)
+    medicine = get_object_or_404(Medicine.objects.select_for_update(), pk=med_id)
+    family.authorize(request.user, medicine.user, lock=True)
+    form = MedicineForm(request.POST, request.FILES, instance=medicine, user=medicine.user, actor=request.user)
     if not form.is_valid():
         return render(
             request,
@@ -156,9 +176,9 @@ def edit_medicine_submit(request, med_id):
             },
             status=400,
         )
-    medicines.save_medicine(form, user=request.user, actor=request.user)
+    medicines.save_medicine(form, user=medicine.user, actor=request.user)
     messages.success(request, "Medicine updated and today's schedule refreshed.")
-    return redirect("manage_medicine")
+    return redirect(family.destination(request.user, medicine.user))
 
 
 @login_required

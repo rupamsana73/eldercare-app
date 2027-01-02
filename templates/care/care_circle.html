@@ -31,7 +31,7 @@
                 {% for key, label in permission_labels.items %}
                   <label class="cc-check">
                     <input type="checkbox" name="permissions" value="{{ key }}" {% if key in link.permissions %}checked{% endif %}>
-                    <span class="mg-small">{{ label }}</span>
+                    <span class="mg-small">{{ label|interface_label }}{% if key == "manage_medicines" %}<br><small>Includes schedule access. Deleting medicines stays with you.</small>{% endif %}</span>
                   </label>
                 {% endfor %}
                 <button class="mg-btn mg-btn--outline mg-btn--sm" type="submit">Save permissions</button>
@@ -84,7 +84,7 @@
     </script>
       </section>
       {% endif %}
-      <div class="cc-info"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg><p>Members can view only what you share. They cannot edit your records. You can change or revoke access at any time.</p></div>
+      <div class="cc-info"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg><p>Invitations are view-only. After acceptance you can allow medicine editing or revoke access.</p></div>
     </div>
     <section class="cc-card cc-invite" id="cc-invite" tabindex="-1">
       <h2><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM3 21a7 6 0 0 1 14 0M19 6v6m-3-3h6"/></svg>Invite someone</h2>

@@ -32,7 +32,11 @@ def save_medicine(form, *, user, actor=None):
 
     is_new = medicine.pk is None
     medicine.save()
-    from accounts.models import TabletStock
+    from accounts.models import TabletStock, MedicinePhoto
+    if form.cleaned_data.get("photo"):
+        MedicinePhoto.objects.update_or_create(medicine=medicine, defaults={"jpeg": form.cleaned_data["photo"]})
+    elif form.cleaned_data.get("remove_photo"):
+        MedicinePhoto.objects.filter(medicine=medicine).delete()
     if form.cleaned_data.get("stop_tracking"):
         TabletStock.objects.filter(medicine=medicine).delete()
     elif form.cleaned_data.get("tablets_left") is not None:

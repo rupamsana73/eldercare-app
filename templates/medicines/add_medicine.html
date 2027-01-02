@@ -3,7 +3,7 @@
 {% load static %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/medicine-editor.css' %}?v=9">{% endblock %}
 {% block content %}
-<form class="mf-editor" method="post" action="{% url 'add_medicine_submit' %}" novalidate>
+<form enctype="multipart/form-data" class="mf-editor" method="post" action="{% url 'add_medicine_submit' %}" novalidate>
   {% csrf_token %}
   {% include "medicines/_medicine_form.html" with editing=False %}
 </form>

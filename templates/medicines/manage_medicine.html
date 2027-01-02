@@ -2,6 +2,7 @@
 {% load static %}
 {% block title %}Medicines{% endblock %}
 {% block content %}
+{% include "medicines/viewer.html" %}
 <link rel="stylesheet" href="{% static 'css/medicine-list.css' %}?v=9">
 <section class="rx-library" aria-labelledby="rx-heading">
   <div class="rx-title">
@@ -9,7 +10,7 @@
       <h1 id="rx-heading">{% if is_viewing_shared %}{{ owner.get_full_name|default:owner.username }}’s medicines{% else %}My medicines{% endif %}</h1>
       <p>{{ medicines|length }} medicine{{ medicines|length|pluralize }}{% if query or status_filter %} found{% endif %}{% if is_viewing_shared %} · Read only{% endif %}</p>
     </div>
-    {% if can_manage %}<a class="mg-btn mg-btn--primary" href="{% url 'add_medicine' %}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg> Add medicine</a>{% endif %}
+    {% if can_edit %}<a class="mg-btn mg-btn--primary" href="{% url 'add_medicine' %}{% if is_viewing_shared %}?owner={{ owner.pk }}{% endif %}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg> Add medicine</a>{% endif %}
   </div>
   <form class="rx-tools" method="get" role="search">
     {% if is_viewing_shared %}<input type="hidden" name="owner" value="{{ owner.pk }}">{% endif %}
@@ -58,6 +59,7 @@
         </details>
         {% endif %}
       </div>
+      {% include "medicines/pack.html" %}
       <h2>{{ medicine.name }}</h2>
       <p class="rx-dose">{{ medicine.dosage_display }}</p>
 {% if can_manage %}
@@ -75,8 +77,8 @@
         {% if medicine.end_date %}Until {{ medicine.end_date|date:"j M Y" }}{% elif medicine.status != 'completed' %}Ongoing{% else %}No end date{% endif %}
       </p>
       <div class="rx-links">
-        <a href="{% url 'medicine_detail' medicine.pk %}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg> History</a>
-        {% if can_manage %}<a href="{% url 'edit_medicine' medicine.pk %}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l5 5M4 16 17 3q1-1 2 0l2 2q1 1 0 2L8 20l-5 1z"/></svg> Edit</a>{% endif %}
+        {% if history %}<a href="{% url 'medicine_detail' medicine.pk %}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg> History</a>{% endif %}
+        {% if can_edit %}<a href="{% url 'edit_medicine' medicine.pk %}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l5 5M4 16 17 3q1-1 2 0l2 2q1 1 0 2L8 20l-5 1z"/></svg> Edit</a>{% endif %}
       </div>
     </article>
     {% endfor %}
@@ -88,8 +90,8 @@
     <h2>No matching medicines</h2><a href="{% url 'manage_medicine' %}{% if is_viewing_shared %}?owner={{ owner.pk }}{% endif %}">Clear filters</a>
     {% else %}<h2>No medicines yet</h2>
     <p class="mg-muted">Add your first medicine and Mediguardian builds a schedule with reminders for each dose.</p>
-    {% if can_manage %}
-      <a class="mg-btn mg-btn--primary" href="{% url 'add_medicine' %}">Add my first medicine</a>
+    {% if can_edit %}
+      <a class="mg-btn mg-btn--primary" href="{% url 'add_medicine' %}{% if is_viewing_shared %}?owner={{ owner.pk }}{% endif %}">Add my first medicine</a>
     {% endif %}
     {% endif %}
   </div>

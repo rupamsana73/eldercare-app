@@ -1,0 +1,24 @@
+<div class="mg-field" style="background:var(--care-cloud);padding:16px;border-radius:18px;margin-block:18px">
+  <label for="id_photo">Medicine photo</label>
+  <p class="mg-help">Choose a picture of the pack without personal details. You and your medicine editors can see it.</p>
+  <img id="pack-preview" alt="Medicine photo" width="132" height="132" style="object-fit:contain;border-radius:14px;background:white;margin-block:10px" {% if medicine.pack_photo %}src="{% url 'medicine_photo' medicine.pk %}"{% else %}hidden{% endif %}>
+  {{ form.photo }}{{ form.photo.errors }}
+  <small class="mg-help">JPG, PNG, WebP · 4 MB</small>
+  {% if medicine.pack_photo %}<label style="display:flex;align-items:center;gap:10px">{{ form.remove_photo }} Remove photo</label>{% endif %}
+</div>
+<script>
+(() => {
+ const file=document.getElementById('id_photo'), preview=document.getElementById('pack-preview'), remove=document.getElementById('id_remove_photo');
+ const initial=preview.getAttribute('src');
+ let temp;
+ function show(){
+   if(temp) URL.revokeObjectURL(temp);
+   const selected=file.files[0];
+   temp=selected && selected.size<=4194304 ? URL.createObjectURL(selected):null;
+   if(temp||initial)preview.src=temp||initial;
+   preview.hidden=!!remove?.checked||!(temp||initial);
+ }
+ file.addEventListener('change',()=>{if(remove)remove.checked=false;show()});
+ remove?.addEventListener('change',()=>{file.value='';show()});
+})();
+</script>

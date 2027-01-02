@@ -315,6 +315,12 @@ public class Home extends Activity {
                 upload=cb;
                 Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                     .setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"image/*","application/pdf"});
+                boolean onlyImages=params.getAcceptTypes().length>0;
+                for(String type:params.getAcceptTypes())if(!type.startsWith("image/"))onlyImages=false;
+                if(onlyImages){
+                    pick.removeExtra(Intent.EXTRA_MIME_TYPES);
+                    pick.setType("image/*");
+                }
                 try{startActivityForResult(pick,41);}catch(ActivityNotFoundException e){upload=null;return false;}
                 return true;
             }

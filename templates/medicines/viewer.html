@@ -1,0 +1,6 @@
+{% if photo_ids %}
+<dialog id="pack-viewer" aria-label="Medicine photo" style="width:min(92vw,500px);margin:auto;border:none;border-radius:22px;padding:16px" onclick="if(event.target===this)this.close()">
+  <img alt="Medicine photo" style="display:block;width:100%;object-fit:contain;max-height:65vh;border-radius:12px;margin-bottom:14px">
+  <button type="button" class="mg-btn mg-btn--primary" style="width:100%" onclick="this.closest('dialog').close()">Close</button>
+</dialog>
+{% endif %}

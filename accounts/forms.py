@@ -114,6 +114,13 @@ class MedicineForm(forms.ModelForm):
     and saved as ``MedicineTime`` rows by the view's service call.
     """
 
+    photo = forms.FileField(required=False, widget=forms.FileInput(attrs={"accept":"image/jpeg,image/png,image/webp"}))
+    remove_photo = forms.BooleanField(required=False)
+
+    def clean_photo(self):
+        from .family import encode_photo
+        return encode_photo(self.cleaned_data.get("photo"))
+
     # Stock units are independent of the prescribed strength (e.g. mg).
     tablets_left = forms.DecimalField(required=False, decimal_places=2, max_digits=9, min_value=0)
     tablets_used = forms.DecimalField(required=False, decimal_places=2, max_digits=6, min_value=0)
@@ -185,9 +192,14 @@ class MedicineForm(forms.ModelForm):
             "is_reminder_enabled": "Send reminders",
         }
 
-    def __init__(self, *args, user=None, **kwargs):
+    def __init__(self, *args, user=None, actor=None, **kwargs):
+        self.actor = actor
         self.user = user
         super().__init__(*args, **kwargs)
+        self.shared = bool(user and actor and user != actor)
+        if self.shared:
+            for field in ("tablets_used","tablets_left","stop_tracking"):
+                self.fields.pop(field, None)
         if self.instance and self.instance.pk:
             self.fields["reminder_times"].initial = ", ".join(
                 t.time.strftime("%H:%M") for t in self.instance.times.order_by("time")
@@ -489,14 +501,14 @@ class CareInviteForm(forms.Form):
 class CarePermissionsForm(forms.Form):
     permissions = forms.MultipleChoiceField(
         label="Shared information",
-        choices=constants.Permission.choices,
+        choices=list(constants.PERMISSION_LABELS.items()),
         widget=forms.CheckboxSelectMultiple(attrs={"class": "permission-checkbox"}),
     )
 
     def clean_permissions(self):
         permissions = self.cleaned_data.get("permissions") or []
-        if not set(permissions).issubset(constants.READ_ONLY_PERMISSIONS):
-            raise ValidationError("One of the selected permissions is not allowed.")
+        if "manage_medicines" in permissions and "view_medicines" not in permissions:
+            permissions.append("view_medicines")
         return permissions
 
 

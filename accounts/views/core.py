@@ -77,7 +77,9 @@ def dashboard(request):
             return redirect("dashboard")
 
     doses.generate_for_user(owner, days_ahead=1)
+    from accounts.family import photo_ids
     context = dashboard_service.build_dashboard(owner)
+    context["photo_ids"] = photo_ids(request.user, owner)
     if owner.pk != request.user.pk:
         if not can_view(request.user, owner, constants.Permission.VIEW_HEALTH.value):
             context["health_records"] = []

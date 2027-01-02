@@ -1,11 +1,15 @@
 {% load static %}
+{% if form.shared %}
+<div class="mg-card" style="margin-bottom:16px"><strong>Managing medicines for</strong> · {{ form.user.get_full_name|default:form.user.username }}</div>
+{% if not editing %}<input type="hidden" name="owner" value="{{ form.user.pk }}">{% endif %}
+{% endif %}
 <div class="mf-heading">
   <div>
-    <a class="mf-back" href="{% url 'manage_medicine' %}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg> My medicines</a>
+    <a class="mf-back" href="{% url 'manage_medicine' %}{% if form.shared %}?owner={{ form.user.pk }}{% endif %}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg> My medicines</a>
     <h1>{% if editing %}Edit medicine{% else %}Add medicine{% endif %}</h1>
     {% if editing %}<p>Time changes update today and tomorrow. Past records stay unchanged.</p>{% endif %}
   </div>
-  {% if editing %}<a class="mf-history" href="{% url 'medicine_detail' medicine.pk %}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg> View history</a>{% endif %}
+  {% if editing and not form.shared %}<a class="mf-history" href="{% url 'medicine_detail' medicine.pk %}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg> View history</a>{% endif %}
 </div>
 {% if form.errors %}<div class="mg-alert mg-alert--error" role="alert">Check the highlighted fields. {{ form.non_field_errors|join:" " }} {{ form.days_of_week.errors|join:" " }}</div>{% endif %}
 <div class="mf-layout">
@@ -23,6 +27,7 @@
     <option value="Levothyroxine 50"></option>
   </datalist>
   <div class="mg-help">Use the exact name on the medicine label.</div>
+  {% include "medicines/photo_input.html" %}
   {% for error in form.name.errors %}<div class="mg-error">{{ error }}</div>{% endfor %}
 </div>
 
@@ -143,7 +148,7 @@
 
   </section>
 </div>
-<section class="mf-panel" id="stock" style="margin:18px 0">
+{% if not form.shared %}<section class="mf-panel" id="stock" style="margin:18px 0">
   <h2>Tablet stock <small class="mg-muted">· Optional</small></h2>
   {% if form.instance.stock %}
   <p><strong>{{ form.instance.stock.remaining|floatformat:"-2" }} tablets left</strong> · {{ form.instance.stock.per_dose|floatformat:"-2" }} per dose</p>
@@ -156,8 +161,8 @@
   <p class="mg-help">Only doses marked Taken reduce stock. We’ll alert you if the next 3 days need more tablets than you have.</p>
   {% if form.instance.stock %}<label>{{ form.stop_tracking }} Stop tracking stock</label>{% endif %}
 </section>
-<div class="mf-bar">
-  <a href="{% url 'manage_medicine' %}">Cancel</a>
+{% endif %}<div class="mf-bar">
+  <a href="{% url 'manage_medicine' %}{% if form.shared %}?owner={{ form.user.pk }}{% endif %}">Cancel</a>
   <button class="mg-btn mg-btn--primary" type="submit"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg> {% if editing %}Save changes{% else %}Save medicine{% endif %}</button>
 </div>
 {% if not editing %}<p class="mf-note">Check the dose and times against the label. If unsure, ask your doctor or pharmacist.</p>{% endif %}

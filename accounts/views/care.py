@@ -8,6 +8,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
 from accounts import constants
@@ -158,15 +159,39 @@ def cancel_invitation(request, invitation_id):
 
 
 @login_required
+@never_cache
 @require_GET
 def care_hub(request):
     """Helper view: the people whose data the signed-in user can see."""
-    shared_links = CareLink.objects.filter(
-        member=request.user, status=CareLink.Status.ACCEPTED
-    ).select_related("owner")
+    from django.utils import timezone
+    from accounts.services import doses
+    from accounts.models import MedicineDoseLog, DOSE_GRACE_HOURS
+    from datetime import timedelta
+
+    shared_links = list(CareLink.objects.filter(
+        member=request.user, owner__is_active=True, status=CareLink.Status.ACCEPTED
+    ).select_related("owner"))
+    allowed = {link.owner_id: link for link in shared_links
+               if link.has_permission("view_medicines") and link.has_permission("view_adherence")}
+    today = timezone.localdate()
+    for link in allowed.values():
+        if request.GET.get("refresh") != str(today):
+            doses.generate_for_user(link.owner, days_ahead=0)
+        link.today = []
+        link.taken = 0
+    now = timezone.now()
+    for dose in MedicineDoseLog.objects.filter(user_id__in=allowed.keys(), date=today).select_related(
+            "medicine").order_by("scheduled_time"):
+        link = allowed[dose.user_id]
+        link.today.append(dose)
+        if dose.status == constants.DoseStatus.TAKEN:
+            link.taken += 1
+        elif dose.status == constants.DoseStatus.PENDING and dose.scheduled_datetime < now - timedelta(hours=DOSE_GRACE_HOURS):
+            dose.status = constants.DoseStatus.MISSED.label
+
     return render(
         request,
-        "care/care_hub.html",
+        "care/family_cards.html" if request.GET.get("refresh") else "care/care_hub.html",
         {"shared_links": shared_links, "page_title": "People I care for"},
     )
 
