@@ -17,6 +17,7 @@ public final class SpokenReminder extends Service {
     AudioFocusRequest focus;
     PowerManager.WakeLock lock;
     TextToSpeech tts;
+    OfflineSpeech speech;
     MediaPlayer backupPlayer;
 
     // Only the original 3-second bundled sound on older installations.
@@ -115,21 +116,29 @@ public final class SpokenReminder extends Service {
             lock=getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"Mediguardian:voice");
             lock.acquire(240000);
             main.postDelayed(this::end,239000);
-            main.postDelayed(()->{if(!ready)end();},9000);
-            tts=new TextToSpeech(this,status->main.post(()->init(status)));
+            speech=new OfflineSpeech(this,lang,this::init,this::end);
+            speech.start();
         }catch(RuntimeException ex){end();}
         return START_NOT_STICKY;
     }
-    void init(int status){
+    void retrySpeech(){
+        if(finished)return;
+        token=null;
+        ready=false;
+        tts=null;
+        speech.retry();
+    }
+    void init(){
         if(finished)return;
         try{
-            if(status!=0||!VoiceOptions.configure(tts,lang)){end();return;}
+            tts=speech.engine;
             tts.setOnUtteranceProgressListener(new UtteranceProgressListener(){
                 public void onStart(String id){}
                 public void onDone(String id){main.post(()->complete(id));}
-                public void onError(String id){main.post(()->{if(id.equals(token))end();});}
+                public void onError(String id){main.post(()->{if(id.equals(token))retrySpeech();});}
             });
             ready=true;
+            if(focus!=null){next();return;}
             main.postDelayed(()->{
                 if(finished)return;
                 focus=new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
@@ -151,19 +160,19 @@ public final class SpokenReminder extends Service {
         if(finished||!ready||token!=null||focus==null)return;
         try{
             while(true){
-                if(!Sync.active(this)||!lang.equals(VoiceOptions.language(this))||!audible(this)){end();return;}
+                if(!Sync.active(this)||DisplayPrefs.privacy(this).hidden||!lang.equals(VoiceOptions.language(this))||!audible(this)){end();return;}
                 if(current==null){
                     if(pending.isEmpty()){end();return;}
                     current=pending.iterator().next();pending.remove(current);count=0;
                 }
                 JSONObject item=Dose.items(this).optJSONObject(current);
-                if(item!=null&&!item.optBoolean("care")&&!item.optString("name").trim().isEmpty()
+                if(item!=null&&!Outbox.recorded(this,current)&&!item.optBoolean("care")&&!item.optString("name").trim().isEmpty()
                   && !Sync.state(this).contains(Dose.NAP+current)&&System.currentTimeMillis()<item.optLong("at")+Dose.WINDOW){
                     token="speech"+(++serial);
-                    if(tts.speak(VoiceScript.line(lang,item.optString("name")),TextToSpeech.QUEUE_FLUSH,null,token)!=0)end();
+                    if(tts.speak(VoiceScript.line(lang,item.optString("name")),TextToSpeech.QUEUE_FLUSH,null,token)!=0)retrySpeech();
                     else{
                         String expected=token;
-                        main.postDelayed(()->{if(expected.equals(token))end();},30000);
+                        main.postDelayed(()->{if(expected.equals(token))retrySpeech();},30000);
                     }
                     return;
                 }
@@ -177,7 +186,7 @@ public final class SpokenReminder extends Service {
         if(running==this)running=null;
         main.removeCallbacksAndMessages(null);
         if(backupPlayer!=null){backupPlayer.release();backupPlayer=null;}
-        if(tts!=null){tts.stop();tts.shutdown();}
+        if(speech!=null)speech.close();
         if(focus!=null)getSystemService(AudioManager.class).abandonAudioFocusRequest(focus);
         if(lock!=null&&lock.isHeld())lock.release();
         stopForeground(true);stopSelf();
