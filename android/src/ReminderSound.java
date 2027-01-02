@@ -69,11 +69,16 @@ final class ReminderSound {
             else settings(h,s,Alarm.CHANNEL);
             return;
         }
-        Notification sample=new Notification.Builder(h,Alarm.CHANNEL)
+        sample(h,Alarm.CHANNEL);
+    }
+    static void sample(Home h,String channel){
+        Notification sample=new Notification.Builder(h,channel)
+           .setCategory(Notification.CATEGORY_REMINDER)
            .setSmallIcon(h.getResources().getIdentifier("notification_mark","drawable",h.getPackageName()))
            .setContentTitle(DisplayPrefs.word(h,"Mediguardian · Sound check","Mediguardian · সাউন্ড পরীক্ষা","Mediguardian · आवाज़ की जाँच"))
            .setContentText(DisplayPrefs.word(h,"Test only. No medicine is due from this test.","শুধু পরীক্ষা। এটি ওষুধ নেওয়ার নির্দেশ নয়।","सिर्फ़ जाँच है। यह दवा लेने का निर्देश नहीं है।"))
            .setTimeoutAfter(9000).setAutoCancel(true).build();
         h.getSystemService(NotificationManager.class).notify(1560,sample);
+        ReminderVibration.posted(h,channel,1560,null);
     }
 }

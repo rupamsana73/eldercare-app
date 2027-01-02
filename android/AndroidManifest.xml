@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.mediguardian.reminders" android:versionCode="18" android:versionName="1.8">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.mediguardian.reminders" android:versionCode="19" android:versionName="1.9">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.VIBRATE"/>

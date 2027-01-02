@@ -103,7 +103,10 @@ public class Dose extends BroadcastReceiver {
         if(policy.actions()&&left>DELAY)n.addAction(new Notification.Action.Builder(android.R.drawable.ic_lock_idle_alarm,
             DisplayPrefs.word(c,"Snooze 10 min","১০ মিনিট পরে","10 मिनट बाद"),operation(c,key,"snooze")).build());
         c.getSystemService(NotificationManager.class).notify(key,ID,n.build());
-        if(error==null&&!refresh)SpokenReminder.play(c,key);
+        if(error==null&&!refresh){
+            ReminderVibration.posted(c,Alarm.doseChannel(c),ID,key);
+            SpokenReminder.play(c,key);
+        }
     }
     static String cookie(String raw,String name){
         if(raw!=null)for(String p:raw.split(";")){

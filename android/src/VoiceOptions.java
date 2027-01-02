@@ -18,15 +18,19 @@ final class VoiceOptions {
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
     }
     static boolean configure(TextToSpeech t,String lang){
-        Voice best=null;
+        List<Voice> available=new ArrayList<>();
         Set<Voice> voices=t.getVoices();
         if(voices==null)return false;
         for(Voice v:voices){
             if(!lang.equals(v.getLocale().getLanguage())||v.isNetworkConnectionRequired()
               ||(v.getFeatures()!=null&&v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)))continue;
-            if(best==null||score(v)>score(best))best=v;
+            available.add(v);
         }
-        return best!=null && t.setVoice(best)==0 && t.setSpeechRate(.90f)==0 && t.setAudioAttributes(audio())==0;
+        available.sort((a,b)->Integer.compare(score(b),score(a)));
+        for(Voice v:available){
+            if(t.setVoice(v)==0&&t.setSpeechRate(.90f)==0&&t.setAudioAttributes(audio())==0)return true;
+        }
+        return false;
     }
     static int score(Voice v){
         return v.getQuality()+("IN".equals(v.getLocale().getCountry())?50:0);
@@ -41,9 +45,23 @@ final class VoiceOptions {
     AlertDialog dialog;
     String word(String en,String bn,String hi){return DisplayPrefs.word(h,en,bn,hi);}
     void warn(){
-        Toast.makeText(h,word("Install an offline voice in Text-to-speech settings, then try again.",
-        "ফোনের Text-to-speech সেটিংসে এই ভাষার অফলাইন ভয়েস ইনস্টল করুন।",
-        "फ़ोन की Text-to-speech सेटिंग में इस भाषा की ऑफ़लाइन आवाज़ इंस्टॉल करें।"),Toast.LENGTH_LONG).show();
+        if(closed||h.isFinishing()||h.isDestroyed())return;
+        new AlertDialog.Builder(h)
+            .setTitle(word("Offline voice unavailable","অফলাইন ভয়েস পাওয়া যায়নি","ऑफ़लाइन आवाज़ नहीं मिली"))
+            .setMessage(word("To hear names, install this language in Text-to-speech settings and reopen Voice reminders. Or use the standard sound without names.",
+                "নাম শুনতে Text-to-speech সেটিংস থেকে এই ভাষা ইনস্টল করে আবার ভয়েস রিমাইন্ডার খুলুন। চাইলে নাম ছাড়া আগের সাউন্ড রাখুন।",
+                "नाम सुनने के लिए Text-to-speech सेटिंग में यह भाषा इंस्टॉल करके फिर से आवाज़ में रिमाइंडर खोलें। या बिना नाम की सामान्य ध्वनि चुनें।"))
+            .setPositiveButton(word("Settings","সেটিংস","सेटिंग"),(d,i)->{
+                dialog.dismiss();
+                try{h.startActivity(new Intent("com.android.settings.TTS_SETTINGS"));}
+                catch(ActivityNotFoundException|SecurityException missing){
+                    h.external(new Intent(android.provider.Settings.ACTION_SETTINGS));
+                }
+            })
+            .setNeutralButton(word("Use standard sound","আগের সাউন্ড রাখুন","सामान्य ध्वनि चुनें"),(d,i)->{
+                choice=0;dialog.getListView().setItemChecked(0,true);apply(true);
+            })
+            .setNegativeButton(android.R.string.cancel,null).show();
     }
     VoiceOptions(Home home){
         h=home;
@@ -80,9 +98,9 @@ final class VoiceOptions {
             tts=new TextToSpeech(h,status->main.post(()->{
                 if(closed)return;
                 initialized=true;ready=status==TextToSpeech.SUCCESS;
-                if(!ready)warn();
+
             }));
-        } catch(RuntimeException unavailable){warn();}
+        } catch(RuntimeException unavailable){initialized=true;ready=false;}
     }
     void apply(boolean save){
         String lang=CODES[choice];

@@ -142,7 +142,9 @@ public class Home extends Activity {
             +"var offline=voice.cloneNode(false);offline.id='guardian-offline';offline.href='/android/offline/';offline.style.marginTop='10px';"
             +"offline.textContent='"+DisplayPrefs.word(this,"Offline schedule","অফলাইন তালিকা","ऑफ़लाइन सूची")+"  ›';voice.after(offline);"
             +"privacy=offline.cloneNode(false);privacy.id='guardian-privacy';privacy.href='/android/privacy/';"
-            +"privacy.textContent=caption;offline.after(privacy)})()",null);
+            +"privacy.textContent=caption;offline.after(privacy);"
+            +"var vibration=offline.cloneNode(false);vibration.id='guardian-vibration';vibration.href='/android/vibration/';"
+            +"vibration.textContent='"+DisplayPrefs.word(this,"Vibration check","ভাইব্রেশন পরীক্ষা","कंपन जाँच")+"  ›';privacy.after(vibration)})()",null);
     }
     ValueCallback<Uri[]> upload;
     GeolocationPermissions.Callback location;
@@ -269,6 +271,10 @@ public class Home extends Activity {
                     }
                     if("/android/offline/".equals(uri.getPath())){
                         if(req.hasGesture())startActivity(new Intent(Home.this,Offline.class));
+                        return true;
+                    }
+                    if("/android/vibration/".equals(uri.getPath())){
+                        if(req.hasGesture())ReminderVibration.check(Home.this);
                         return true;
                     }
                     if("/android/privacy/".equals(uri.getPath())){

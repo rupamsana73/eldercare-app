@@ -115,5 +115,6 @@ public class Alarm extends BroadcastReceiver {
                 "Stop this separate alarm",remove).build());
         }
         c.getSystemService(NotificationManager.class).notify(minute, builder.build());
+        ReminderVibration.posted(c,CHANNEL,minute,null);
     }
 }
