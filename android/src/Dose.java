@@ -67,11 +67,28 @@ public class Dose extends BroadcastReceiver {
         return found;
     }
     static void show(Context c,String key,JSONObject item,String error){
+        show(c,key,item,error,false);
+    }
+    static void refreshPrivacy(Context c,boolean logout){
+        NotificationManager manager=c.getSystemService(NotificationManager.class);
+        JSONObject all=items(c);
+        for(android.service.notification.StatusBarNotification active:manager.getActiveNotifications()){
+            String key=active.getTag();
+            if(active.getId()!=ID||key==null)continue;
+            JSONObject item=all.optJSONObject(key);
+            if(logout||item==null||Outbox.recorded(c,key)||item.optLong("at")+WINDOW<=System.currentTimeMillis())
+                manager.cancel(key,ID);
+            else show(c,key,item,null,true);
+        }
+    }
+    static void show(Context c,String key,JSONObject item,String error,boolean refresh){
         long at=item.optLong("at");
         long left=at+WINDOW-System.currentTimeMillis();
         if(left<=0||Outbox.recorded(c,key))return;
         Alarm.channel(c);
-        String text=item.optString("dose")+"  ·  "+android.text.format.DateFormat.getTimeFormat(c).format(new Date(at));
+        ReminderPrivacy policy=DisplayPrefs.privacy(c);
+        String text=policy.text(item.optString("dose"),android.text.format.DateFormat.getTimeFormat(c).format(new Date(at)));
+        String title=policy.title(item.optString("name"),DisplayPrefs.word(c,"Medicine reminder","ওষুধের রিমাইন্ডার","दवा का रिमाइंडर"));
         if(error!=null)text=error+" · "+text;
         PendingIntent open=PendingIntent.getActivity(c,0,new Intent(c,Home.class).setAction("dashboard"),PendingIntent.FLAG_IMMUTABLE);
         Notification.Action.Builder taken=new Notification.Action.Builder(android.R.drawable.checkbox_on_background,DisplayPrefs.word(c,"Taken","নিয়েছি","ले ली"),operation(c,key,"taken"));
@@ -79,13 +96,14 @@ public class Dose extends BroadcastReceiver {
         Notification.Builder n=new Notification.Builder(c,Alarm.doseChannel(c))
             .setSmallIcon(c.getResources().getIdentifier("notification_mark","drawable",c.getPackageName())).setColor(0xff7765B5).setVisibility(Notification.VISIBILITY_PRIVATE)
             .setCategory(Notification.CATEGORY_REMINDER).setTimeoutAfter(left)
-            .setContentTitle(item.optString("name")).setContentText(text)
+            .setContentTitle(title).setContentText(text)
             .setStyle(new Notification.BigTextStyle().bigText(text)).setContentIntent(open)
-            .setDeleteIntent(operation(c,key,"dismiss")).setAutoCancel(true).setOnlyAlertOnce(error!=null).addAction(taken.build());
-        if(left>DELAY)n.addAction(new Notification.Action.Builder(android.R.drawable.ic_lock_idle_alarm,
+            .setDeleteIntent(operation(c,key,"dismiss")).setAutoCancel(true).setOnlyAlertOnce(error!=null||refresh);
+        if(policy.actions())n.addAction(taken.build());
+        if(policy.actions()&&left>DELAY)n.addAction(new Notification.Action.Builder(android.R.drawable.ic_lock_idle_alarm,
             DisplayPrefs.word(c,"Snooze 10 min","১০ মিনিট পরে","10 मिनट बाद"),operation(c,key,"snooze")).build());
         c.getSystemService(NotificationManager.class).notify(key,ID,n.build());
-        if(error==null)SpokenReminder.play(c,key);
+        if(error==null&&!refresh)SpokenReminder.play(c,key);
     }
     static String cookie(String raw,String name){
         if(raw!=null)for(String p:raw.split(";")){
@@ -121,6 +139,7 @@ public class Dose extends BroadcastReceiver {
         JSONObject item=items(c).optJSONObject(key);
         long now=System.currentTimeMillis();
         if(item==null||now>=item.optLong("at")+WINDOW){cancel(c,key);return;}
+        if(!DisplayPrefs.privacy(c).actions()&&!"wake".equals(i.getAction()))return;
         switch(i.getAction()){
             case "wake":
                 if(!Sync.state(c).contains(NAP+key))return;

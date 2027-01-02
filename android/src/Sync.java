@@ -29,6 +29,8 @@ public class Sync extends JobService {
             "Signed out. Unsynced doses cleared. Check your records.",
             "লগ আউট হয়েছে। সিঙ্ক বাকি থাকা ডোজ মুছে গেছে। তালিকা মিলিয়ে নিন।",
             "साइन आउट हुआ। बिना सिंक की खुराकें हट गईं। रिकॉर्ड जाँचें।"),android.widget.Toast.LENGTH_LONG).show();
+        c.stopService(new Intent(c,SpokenReminder.class));
+        Dose.refreshPrivacy(c,true);
         CareAlerts.sync(c,null);
         Dose.reconcile(c,new JSONObject());
         state(c).edit().clear().apply();

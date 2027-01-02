@@ -77,11 +77,9 @@ def people_who_can_view(owner, permission):
 
 def can_view(actor, owner, permission):
     """Return True when *actor* may read *owner*'s data for *permission*."""
-    if not actor or not actor.is_authenticated:
+    if not actor or not actor.is_authenticated or not actor.is_active:
         return False
     if actor.pk == getattr(owner, "pk", None):
-        return True
-    if actor.is_superuser:
         return True
     return bool(owner and owner.is_active) and any(
         link.has_permission(permission) for link in active_care_links_for(owner).filter(member=actor)
@@ -95,7 +93,7 @@ def get_accessible_owners(user, permission=None):
 
     owners = {user.pk: user}
     links = CareLink.objects.filter(
-        member=user, status=CareLink.Status.ACCEPTED
+        member=user, owner__is_active=True, status=CareLink.Status.ACCEPTED
     ).select_related("owner")
     for link in links:
         if permission is None or link.has_permission(permission):
@@ -107,27 +105,24 @@ def resolve_owner(request):
     """Resolve which *owner*'s data the current request is about.
 
     ``?owner=<user id>`` lets a family member or caregiver switch between the
-    people who explicitly shared access with them.  Any other value is ignored
-    and falls back to the logged in user.  This never grants extra access: the
-    returned owner is still checked by ``require_view`` / ``can_view``.
+    people who explicitly shared access with them. Fail closed on stale links.
+    The caller still checks the permission for the requested section.
     """
-    from django.contrib.auth.models import User
-
     user = request.user
-    raw = request.GET.get("owner") or request.POST.get("owner")
-    if raw:
-        try:
-            candidate = User.objects.filter(pk=int(raw), is_active=True).first()
-        except (TypeError, ValueError):
-            candidate = None
-        if candidate and candidate.pk != user.pk:
-            from .constants import Permission
-
-            if can_view(user, candidate, Permission.VIEW_MEDICINES) or can_view(
-                user, candidate, Permission.VIEW_HEALTH
-            ):
-                return candidate
-    return user
+    values = request.GET.getlist("owner") + request.POST.getlist("owner")
+    if not values or set(values) == {str(user.pk)}:
+        return user
+    if len(set(values)) == 1:
+        from .models import CareLink
+        raw = values[0]
+        if raw.isascii() and raw.isdecimal() and len(raw) <= 10 and int(raw) <= 2147483647:
+            link = CareLink.objects.select_related("owner").filter(
+                member=user, owner_id=int(raw), owner__is_active=True,
+                status=CareLink.Status.ACCEPTED,
+            ).first()
+            if link:
+                return link.owner
+    raise PermissionDenied("This shared profile is unavailable.")
 
 
 # ---------------------------------------------------------------------------
@@ -183,7 +178,10 @@ def _resolve_owner_from_kwargs(request, owner_kwarg, kwargs):
     from django.contrib.auth.models import User
 
     if owner_kwarg and kwargs.get(owner_kwarg):
-        return User.objects.filter(pk=kwargs[owner_kwarg]).first() or request.user
+        owner = User.objects.filter(pk=kwargs[owner_kwarg], is_active=True).first()
+        if not owner:
+            raise PermissionDenied("This shared profile is unavailable.")
+        return owner
     return resolve_owner(request)
 
 

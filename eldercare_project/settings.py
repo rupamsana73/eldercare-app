@@ -74,6 +74,11 @@ DEBUG = get_env('DEBUG', 'False', bool)
 
 # In production SECRET_KEY must be provided. A deterministic local fallback keeps
 # `manage.py runserver` working for contributors without any .env file.
+ON_RENDER = os.environ.get("RENDER") == "true" or bool(os.environ.get("RENDER_SERVICE_ID"))
+if ON_RENDER and not (get_env("SECRET_KEY") or "").strip():
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured("Set SECRET_KEY on Render before starting the service.")
+
 SECRET_KEY = get_env('SECRET_KEY') or (
     'django-insecure-local-development-only-key-change-me-0123456789abcdef'
 )
@@ -316,8 +321,8 @@ SECURE_REFERRER_POLICY = 'same-origin'
 SECURE_SSL_REDIRECT = get_env('SECURE_SSL_REDIRECT', str(not DEBUG), bool)
 SESSION_COOKIE_SECURE = get_env('SESSION_COOKIE_SECURE', str(not DEBUG), bool)
 CSRF_COOKIE_SECURE = get_env('CSRF_COOKIE_SECURE', str(not DEBUG), bool)
-SECURE_HSTS_SECONDS = get_env('SECURE_HSTS_SECONDS', '0', int) if not DEBUG else 0
-SECURE_HSTS_INCLUDE_SUBDOMAINS = bool(SECURE_HSTS_SECONDS)
+SECURE_HSTS_SECONDS = get_env('SECURE_HSTS_SECONDS', '86400' if ON_RENDER else '0', int) if not DEBUG else 0
+SECURE_HSTS_INCLUDE_SUBDOMAINS = get_env('SECURE_HSTS_INCLUDE_SUBDOMAINS', 'False', bool)
 SECURE_HSTS_PRELOAD = False
 
 # Content-Security-Policy is applied by accounts.middleware.SecurityHeadersMiddleware

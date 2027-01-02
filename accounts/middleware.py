@@ -65,7 +65,8 @@ class SecurityHeadersMiddleware(MiddlewareMixin):
 class NoCacheForAuthenticatedMiddleware(MiddlewareMixin):
     """Prevent browsers caching authenticated health pages."""
 
-    SENSITIVE_PREFIXES = ("/dashboard", "/medicine", "/health", "/emergency", "/care", "/profile")
+    SENSITIVE_PREFIXES = ("/dashboard", "/medicine", "/health", "/emergency", "/care/", "/profile",
+                          "/accounts/", "/android/", "/logout", "/notifications", "/api/", "/reminder")
 
     def process_response(self, request, response):
         path = request.path
@@ -78,7 +79,11 @@ class NoCacheForAuthenticatedMiddleware(MiddlewareMixin):
                 today = timezone.now().date().isoformat()
                 if request.session.get("_last_page_visit") != today:
                     request.session["_last_page_visit"] = today
-            if any(path.startswith(prefix) for prefix in self.SENSITIVE_PREFIXES):
-                response["Cache-Control"] = "no-store, no-cache, must-revalidate, private"
-                response["Pragma"] = "no-cache"
+        if not path.startswith(("/android/releases/", "/static/")) and (
+            path.startswith(self.SENSITIVE_PREFIXES) or getattr(getattr(request, "user", None), "is_authenticated", False)
+        ):
+            from django.utils.cache import add_never_cache_headers
+            add_never_cache_headers(response)
+            response["Pragma"] = "no-cache"
+            response["X-Robots-Tag"] = "noindex, noarchive"
         return response

@@ -9,6 +9,10 @@ final class DisplayPrefs {
         return c.getSharedPreferences("display", Context.MODE_PRIVATE);
     }
 
+    static ReminderPrivacy privacy(Context c){
+        return new ReminderPrivacy(prefs(c).getBoolean("private_reminders",false));
+    }
+
     static void sync(Context c) {
         String cookies = CookieManager.getInstance().getCookie(Sync.SITE + "/");
         if (cookies == null) return;

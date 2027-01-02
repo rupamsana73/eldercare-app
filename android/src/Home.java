@@ -84,6 +84,28 @@ public class Home extends Activity {
             }).start();
         },delay);
     }
+    String privacyLabel(){
+        return DisplayPrefs.privacy(this).hidden?
+            DisplayPrefs.word(this,"Private reminders · On","গোপন রিমাইন্ডার · চালু","निजी रिमाइंडर · चालू"):
+            DisplayPrefs.word(this,"Private reminders · Off","গোপন রিমাইন্ডার · বন্ধ","निजी रिमाइंडर · बंद");
+    }
+    void changePrivacy(){
+        boolean enable=!DisplayPrefs.privacy(this).hidden;
+        new AlertDialog.Builder(this).setTitle(privacyLabel())
+            .setMessage(DisplayPrefs.word(this,
+                "On this phone, hide medicine names and doses in synced notifications and the widget. Pause spoken names. Open the app to mark doses. Browser alerts are separate.",
+                "এই ফোনের সিঙ্ক করা নোটিফিকেশন ও উইজেটে ওষুধের নাম ও ডোজ লুকিয়ে রাখুন। নাম পড়া বন্ধ থাকবে। ডোজ নথিভুক্ত করতে অ্যাপ খুলুন। ব্রাউজারের অ্যালার্ট আলাদা।",
+                "इस फ़ोन पर सिंक की गई सूचनाओं और विजेट में दवा का नाम और खुराक छिपाएँ। नाम नहीं बोला जाएगा। खुराक दर्ज करने के लिए ऐप खोलें। ब्राउज़र अलर्ट अलग हैं।"))
+            .setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(enable?DisplayPrefs.word(this,"Turn on","চালু করুন","चालू करें"):
+                DisplayPrefs.word(this,"Turn off","বন্ধ করুন","बंद करें"),(d,which)->{
+                DisplayPrefs.prefs(this).edit().putBoolean("private_reminders",enable).apply();
+                if(enable)stopService(new Intent(this,SpokenReminder.class));
+                NextWidget.refresh(this);
+                Dose.refreshPrivacy(this,false);
+                reminderLink();
+            }).show();
+    }
     void reminderLink(){
         if(isDestroyed()||web.getUrl()==null||!local(Uri.parse(web.getUrl())))return;
         SoundPolicy.State sound=ReminderSound.check(this,Alarm.doseChannel(this));
@@ -95,6 +117,11 @@ public class Home extends Activity {
         try {installed=getPackageManager().getPackageInfo(getPackageName(),0).versionCode;}
         catch(android.content.pm.PackageManager.NameNotFoundException unavailable){return;}
         web.evaluateJavascript("(function(){var a=document.getElementById('android-settings');"
+            +"var privacy=document.getElementById('guardian-privacy'),caption="+org.json.JSONObject.quote(privacyLabel())+";"
+            +"if(privacy)privacy.textContent=caption;"
+            +"var logout=document.querySelector('form[data-confirm-kind=logout]');"
+            +"if(logout){if(!logout.dataset.original)logout.dataset.original=logout.dataset.confirm;"
+            +"logout.dataset.confirm="+Outbox.pending(this)+"?'Unsynced doses will be erased from this phone. Sign out anyway?':logout.dataset.original;}"
             +"var tip=document.getElementById('guardian-sound-tip'),summary=document.querySelector('.pulse-summary');"
             +"if(tip)tip.remove();"
             +"if(summary && "+(Sync.active(this)&&sound!=SoundPolicy.State.READY)+"){"
@@ -113,7 +140,9 @@ public class Home extends Activity {
             +"var voice=document.createElement('a');voice.href='/android/voice-options/';voice.id='guardian-voice';"
             +"voice.textContent='"+spoken+"  ›';voice.style.cssText='display:block;text-align:center;padding:14px 8px;font-weight:600;border:1px solid #9989ce;border-radius:15px;color:inherit;text-decoration:none';a.after(voice);"
             +"var offline=voice.cloneNode(false);offline.id='guardian-offline';offline.href='/android/offline/';offline.style.marginTop='10px';"
-            +"offline.textContent='"+DisplayPrefs.word(this,"Offline schedule","অফলাইন তালিকা","ऑफ़लाइन सूची")+"  ›';voice.after(offline)})()",null);
+            +"offline.textContent='"+DisplayPrefs.word(this,"Offline schedule","অফলাইন তালিকা","ऑफ़लाइन सूची")+"  ›';voice.after(offline);"
+            +"privacy=offline.cloneNode(false);privacy.id='guardian-privacy';privacy.href='/android/privacy/';"
+            +"privacy.textContent=caption;offline.after(privacy)})()",null);
     }
     ValueCallback<Uri[]> upload;
     GeolocationPermissions.Callback location;
@@ -240,6 +269,10 @@ public class Home extends Activity {
                     }
                     if("/android/offline/".equals(uri.getPath())){
                         if(req.hasGesture())startActivity(new Intent(Home.this,Offline.class));
+                        return true;
+                    }
+                    if("/android/privacy/".equals(uri.getPath())){
+                        if(req.hasGesture())changePrivacy();
                         return true;
                     }
                     if("/android/voice-options/".equals(uri.getPath())){

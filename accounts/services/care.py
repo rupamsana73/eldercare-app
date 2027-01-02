@@ -88,7 +88,7 @@ def _save_invitation(
         "care_invited",
         user=invited_by or owner,
         target=f"invitation:{invitation.pk}",
-        detail=f"Invited {email} as {role}",
+        detail=f"Invited as {role}",
     )
     return invitation
 
@@ -203,7 +203,6 @@ def accept_invitation(token, user):
         user=user,
         target=f"care_link:{link.pk}",
         target_user=invitation.owner,
-        detail=f"Accepted invitation from {invitation.owner.username}",
     )
     return link
 

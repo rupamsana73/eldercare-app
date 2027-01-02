@@ -64,7 +64,6 @@ def save_medicine(form, *, user, actor=None):
         user=actor or user,
         target=f"medicine:{medicine.pk}",
         target_user=user,
-        detail=f"{medicine.name} ({medicine.dosage_display})",
     )
     return medicine
 
@@ -110,7 +109,7 @@ def set_status(medicine, status, *, actor=None, request=None):
 
 @transaction.atomic
 def delete_medicine(medicine, *, actor=None, request=None):
-    name = medicine.name
+    medicine_id = medicine.pk
     owner = medicine.user
     owner.notifications.filter(care_key__startswith=f"refill:{medicine.pk}:").update(
         valid_until=timezone.now(), is_read=True)
@@ -119,9 +118,8 @@ def delete_medicine(medicine, *, actor=None, request=None):
         request,
         "medicine_deleted",
         user=actor,
-        target=f"medicine:{name}",
+        target=f"medicine:{medicine_id}",
         target_user=owner,
-        detail=f"Deleted medicine {name}",
     )
 
 

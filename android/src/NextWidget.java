@@ -41,7 +41,7 @@ public class NextWidget extends AppWidgetProvider {
             JSONObject item=all.optJSONObject(keys.get(0));
             long stamp=item.optLong("at");
             if(stamp<=now)title=DisplayPrefs.word(c,"Check dose","ডোজ দেখুন","खुराक जाँचें");
-            name=item.optString("name");
+            name=DisplayPrefs.privacy(c).title(item.optString("name"),DisplayPrefs.word(c,"Open schedule","সময়সূচি দেখুন","समय देखें"));
             info=time(c,stamp);
         }
         v.setTextViewText(res(c,"id","caption"),"Mediguardian  ·  "+title);

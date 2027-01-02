@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 def _owned_medicine(request, med_id):
     """Fetch a medicine the current user may *manage* (owner only)."""
     medicine = get_object_or_404(Medicine, pk=med_id)
-    if medicine.user_id != request.user.pk and not request.user.is_superuser:
+    if medicine.user_id != request.user.pk:
         raise PermissionDenied("You can only change your own medicines.")
     return medicine
 
@@ -270,15 +270,8 @@ def mark_dose(request, log_id):
     log = get_object_or_404(
         MedicineDoseLog.objects.select_for_update().select_related("medicine", "user"), pk=log_id
     )
-    is_owner = log.user_id == request.user.pk
-    is_caregiver = can_view(
-        request.user, log.user, constants.Permission.VIEW_ADHERENCE.value
-    ) and hasattr(request.user, "care_links_as_member")
-    if not (is_owner or request.user.is_superuser or is_caregiver):
+    if log.user_id != request.user.pk:
         raise PermissionDenied("You cannot change this dose.")
-    if not is_owner and not request.user.is_superuser:
-        # Caregivers may only *view* adherence; changing it is the owner's job.
-        raise PermissionDenied("Only {0} can mark this dose.".format(log.user.username))
 
     action = (request.POST.get("action") or "").capitalize()
     allowed = dict(constants.DoseStatus.choices)
@@ -293,7 +286,6 @@ def mark_dose(request, log_id):
             request,
             "dose_taken",
             target=f"dose:{log.pk}",
-            detail=f"{log.medicine.name} {log.date} {log.scheduled_time}",
         )
     elif action == constants.DoseStatus.SKIPPED.value:
         audit.log(request, "dose_skipped", target=f"dose:{log.pk}")
@@ -330,6 +322,7 @@ def reminder_view(request):
         .order_by("scheduled_time")
     )
     now = timezone.localtime()
+    show_status = can_view(request.user, owner, constants.Permission.VIEW_ADHERENCE.value)
     upcoming, taken, missed, skipped = [], [], [], []
     for log in logs:
         if log.status == constants.DoseStatus.TAKEN.value:
@@ -354,15 +347,13 @@ def reminder_view(request):
             "is_viewing_shared": owner.pk != request.user.pk,
             "can_manage": owner.pk == request.user.pk,
             "timeline": logs,
-            "show_status": owner.pk == request.user.pk or can_view(
-                request.user, owner, constants.Permission.VIEW_ADHERENCE.value
-            ),
+            "show_status": show_status,
             "upcoming_meds": upcoming,
             "completed_meds": taken,
             "missed_meds": missed,
             "skipped_meds": skipped,
             "medicines": medicines_qs,
-            "show_evening_warning": now.hour >= 21 and bool(missed),
+            "show_evening_warning": show_status and now.hour >= 21 and bool(missed),
             "summary": dashboard_service.today_summary(owner),
             "page_title": "Reminders",
         },

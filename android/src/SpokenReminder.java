@@ -69,6 +69,7 @@ public final class SpokenReminder extends Service {
             c.getSystemService(AudioManager.class).getMode()==AudioManager.MODE_NORMAL;
     }
     static void play(Context c,String key){
+        if(!DisplayPrefs.privacy(c).allowPlayback(VoiceOptions.language(c)))return;
         try{
             if(VoiceOptions.language(c).isEmpty()?legacy(c):audible(c))
                 c.startForegroundService(new Intent(c,SpokenReminder.class).putExtra("key",key));
@@ -89,7 +90,7 @@ public final class SpokenReminder extends Service {
     public IBinder onBind(Intent i){return null;}
     @Override public int onStartCommand(Intent i,int flags,int id){
         String key=i==null?null:i.getStringExtra("key");
-        if(finished||key==null){stopSelf();return START_NOT_STICKY;}
+        if(finished||key==null||!DisplayPrefs.privacy(this).allowPlayback(VoiceOptions.language(this))){stopSelf();return START_NOT_STICKY;}
         if(!key.equals(current))pending.add(key);
         if(running==this)return START_NOT_STICKY;
         running=this;
