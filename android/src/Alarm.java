@@ -20,19 +20,23 @@ public class Alarm extends BroadcastReceiver {
     }
 
     static void channel(Context c) {
-        NotificationChannel ch = new NotificationChannel(CHANNEL, "Spoken medicine reminders",
-                NotificationManager.IMPORTANCE_HIGH);
-        ch.setSound(Uri.parse("android.resource://" + c.getPackageName() + "/raw/medicine"),
-                new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
-        ch.enableVibration(true);
-        ch.setVibrationPattern(new long[]{0,900,125,900,125,900,125,900,125,900});
         NotificationManager nm=c.getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(ch);
+        // A channel belongs to the user after registration. Keep its ID and settings.
+        if(nm.getNotificationChannel(CHANNEL)==null){
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "Medicine reminders",
+                    NotificationManager.IMPORTANCE_HIGH);
+            ch.setSound(ReminderSound.standard(c),
+                    new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+            ch.enableVibration(true);
+            ch.setVibrationPattern(SoundPolicy.vibration());
+            nm.createNotificationChannel(ch);
+        }
+        if(nm.getNotificationChannel(VOICE)!=null)return;
         NotificationChannel voice=new NotificationChannel(VOICE,"Medicine names and voice",NotificationManager.IMPORTANCE_HIGH);
         voice.setSound(Uri.parse("android.resource://"+c.getPackageName()+"/raw/cue"),VoiceOptions.audio());
         voice.enableVibration(true);
-        voice.setVibrationPattern(ch.getVibrationPattern());
+        voice.setVibrationPattern(SoundPolicy.vibration());
         nm.createNotificationChannel(voice);
     }
 

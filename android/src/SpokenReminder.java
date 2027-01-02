@@ -17,21 +17,60 @@ public final class SpokenReminder extends Service {
     AudioFocusRequest focus;
     PowerManager.WakeLock lock;
     TextToSpeech tts;
+    MediaPlayer backupPlayer;
+
+    // Only the original 3-second bundled sound on older installations.
+    // A user-selected ringtone, silent channel or muted device must stay as configured.
+    static boolean legacy(Context c){
+        if(Build.VERSION.SDK_INT>33)return false;
+        AudioManager a=c.getSystemService(AudioManager.class);
+        NotificationManager m=c.getSystemService(NotificationManager.class);
+        NotificationChannel ch=m.getNotificationChannel(Alarm.CHANNEL);
+        return SoundPolicy.backup(Build.VERSION.SDK_INT,ReminderSound.check(c,Alarm.CHANNEL),
+            ch!=null && ReminderSound.bundled(c,"medicine").equals(ch.getSound()),
+            a.getMode()==AudioManager.MODE_NORMAL && a.getRingerMode()==AudioManager.RINGER_MODE_NORMAL &&
+            m.getCurrentInterruptionFilter()==NotificationManager.INTERRUPTION_FILTER_ALL,false);
+    }
+    void backup(){
+        if(finished)return;
+        try{
+            if(!legacy(this)||!Sync.active(this)||!VoiceOptions.language(this).isEmpty()){end();return;}
+            boolean posted=false;
+            for(android.service.notification.StatusBarNotification n:getSystemService(NotificationManager.class).getActiveNotifications()){
+                if(n.getId()==Dose.ID&&pending.contains(n.getTag())&&!Outbox.recorded(this,n.getTag()))posted=true;
+            }
+            if(!posted){end();return;}
+            AudioManager audio=getSystemService(AudioManager.class);
+            for(AudioPlaybackConfiguration p:audio.getActivePlaybackConfigurations()){
+                int usage=p.getAudioAttributes().getUsage();
+                if(usage==AudioAttributes.USAGE_ALARM||usage==AudioAttributes.USAGE_NOTIFICATION||
+                   usage==AudioAttributes.USAGE_NOTIFICATION_EVENT){end();return;}
+            }
+            focus=new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                .setAudioAttributes(VoiceOptions.audio()).setOnAudioFocusChangeListener(change->{if(change<0)end();},main).build();
+            if(audio.requestAudioFocus(focus)!=AudioManager.AUDIOFOCUS_REQUEST_GRANTED){end();return;}
+            backupPlayer=new MediaPlayer();
+            backupPlayer.setAudioAttributes(VoiceOptions.audio());
+            backupPlayer.setDataSource(this,ReminderSound.bundled(this,"medicine"));
+            backupPlayer.setOnCompletionListener(player->end());
+            backupPlayer.setOnErrorListener((player,what,extra)->{end();return true;});
+            backupPlayer.setOnPreparedListener(player->{
+                if(!finished && legacy(this))player.start();else end();
+            });
+            backupPlayer.prepareAsync();
+        }catch(Exception unavailable){end();}
+    }
     String current,token,lang;
     int count,serial;
     boolean ready,finished;
 
     static boolean audible(Context c){
-        NotificationManager m=c.getSystemService(NotificationManager.class);
-        NotificationChannel channel=m.getNotificationChannel(Alarm.VOICE);
-        AudioManager a=c.getSystemService(AudioManager.class);
-        return m.areNotificationsEnabled() && channel!=null && channel.getImportance()>=3 &&
-            channel.getSound()!=null && m.getCurrentInterruptionFilter()==NotificationManager.INTERRUPTION_FILTER_ALL &&
-            a.getMode()==AudioManager.MODE_NORMAL && a.getStreamVolume(AudioManager.STREAM_ALARM)>0;
+        return ReminderSound.check(c,Alarm.VOICE)==SoundPolicy.State.READY &&
+            c.getSystemService(AudioManager.class).getMode()==AudioManager.MODE_NORMAL;
     }
     static void play(Context c,String key){
         try{
-            if(!VoiceOptions.language(c).isEmpty()&&audible(c))
+            if(VoiceOptions.language(c).isEmpty()?legacy(c):audible(c))
                 c.startForegroundService(new Intent(c,SpokenReminder.class).putExtra("key",key));
         }catch(RuntimeException restricted){/* The dose notification is already posted. */}
     }
@@ -66,7 +105,12 @@ public final class SpokenReminder extends Service {
             if(Build.VERSION.SDK_INT>=31)notice.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
             startForeground(ID,notice.build());
             lang=VoiceOptions.language(this);
-            if(lang.isEmpty()||!Sync.active(this)||!audible(this)){end();return START_NOT_STICKY;}
+            if(lang.isEmpty()){
+                main.postDelayed(this::backup,750);
+                main.postDelayed(this::end,6500);
+                return START_NOT_STICKY;
+            }
+            if(!Sync.active(this)||!audible(this)){end();return START_NOT_STICKY;}
             lock=getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"Mediguardian:voice");
             lock.acquire(240000);
             main.postDelayed(this::end,239000);
@@ -131,6 +175,7 @@ public final class SpokenReminder extends Service {
         finished=true;
         if(running==this)running=null;
         main.removeCallbacksAndMessages(null);
+        if(backupPlayer!=null){backupPlayer.release();backupPlayer=null;}
         if(tts!=null){tts.stop();tts.shutdown();}
         if(focus!=null)getSystemService(AudioManager.class).abandonAudioFocusRequest(focus);
         if(lock!=null&&lock.isHeld())lock.release();

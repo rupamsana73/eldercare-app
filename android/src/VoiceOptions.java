@@ -23,7 +23,7 @@ final class VoiceOptions {
         if(voices==null)return false;
         for(Voice v:voices){
             if(!lang.equals(v.getLocale().getLanguage())||v.isNetworkConnectionRequired()
-              ||v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED))continue;
+              ||(v.getFeatures()!=null&&v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)))continue;
             if(best==null||score(v)>score(best))best=v;
         }
         return best!=null && t.setVoice(best)==0 && t.setSpeechRate(.90f)==0 && t.setAudioAttributes(audio())==0;
@@ -34,7 +34,7 @@ final class VoiceOptions {
     final Home h;
     final Handler main=new Handler(Looper.getMainLooper());
     TextToSpeech tts;
-    boolean ready,closed;
+    boolean ready,closed,initialized;
     int choice;
     static final String LONG="voiceFive";
     android.widget.CheckBox longer;
@@ -79,7 +79,7 @@ final class VoiceOptions {
         try {
             tts=new TextToSpeech(h,status->main.post(()->{
                 if(closed)return;
-                ready=status==TextToSpeech.SUCCESS;
+                initialized=true;ready=status==TextToSpeech.SUCCESS;
                 if(!ready)warn();
             }));
         } catch(RuntimeException unavailable){warn();}
@@ -89,20 +89,32 @@ final class VoiceOptions {
         if(!lang.isEmpty()){
             try{
                 if(ready)tts.stop();
+                if(tts!=null&&!initialized){
+                    Toast.makeText(h,word("Voice is loading. Try again shortly.","ভয়েস লোড হচ্ছে। একটু পরে চেষ্টা করুন।","आवाज़ लोड हो रही है। फिर कोशिश करें।"),Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 if(!ready||!configure(tts,lang)){warn();return;}
                 if(!save){
+                    SoundPolicy.State sound=ReminderSound.check(h,Alarm.VOICE);
+                    if(sound!=SoundPolicy.State.READY){
+                        h.toast(ReminderSound.label(h,sound));
+                        if(!h.getSystemService(NotificationManager.class).areNotificationsEnabled())h.notificationAction();
+                        else ReminderSound.settings(h,sound,Alarm.VOICE);
+                        return;
+                    }
                     String sample=choice==1?"নমুনা":choice==2?"नमूना":"Sample";
                     if(tts.speak(VoiceScript.line(lang,sample),TextToSpeech.QUEUE_FLUSH,null,"sample")!=0)warn();
                     return;
                 }
             }catch(RuntimeException unavailable){warn();return;}
-        }else if(!save){Toast.makeText(h,word("Choose a language","ভাষা বেছে নিন","भाषा चुनें"),Toast.LENGTH_SHORT).show();return;}
+        }else if(!save){ReminderSound.preview(h);return;}
         if(!Sync.active(h)){h.notificationAction();if(!Sync.active(h))return;}
         h.stopService(new Intent(h,SpokenReminder.class));
         Sync.state(h).edit().putString(PREF,lang).putBoolean(LONG,longer.isChecked()).apply();
         Alarm.channel(h);
         dialog.dismiss();
         Toast.makeText(h,word("Saved","সেভ হয়েছে","सहेजा गया"),Toast.LENGTH_SHORT).show();
-        if(!h.notificationsAllowed()||!Alarm.exact(h))h.notificationAction();
+        h.reminderLink();
+        if(!h.notificationsAllowed()||!Alarm.exact(h)||ReminderSound.check(h,Alarm.doseChannel(h))!=SoundPolicy.State.READY)h.notificationAction();
     }
 }

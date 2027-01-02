@@ -58,12 +58,14 @@ public class Home extends Activity {
             }
         } else if(!Sync.active(this)){
             activate();return;
+        } else if(ReminderSound.check(this,Alarm.doseChannel(this))!=SoundPolicy.State.READY){
+            ReminderSound.settings(this,ReminderSound.check(this,Alarm.doseChannel(this)),Alarm.doseChannel(this));
+            return;
         } else if(!Alarm.exact(this)){
             external(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName())));
             return;
         }
-        external(new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
-            .putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()).putExtra(Settings.EXTRA_CHANNEL_ID,Alarm.doseChannel(this)));
+        ReminderSound.settings(this,SoundPolicy.State.READY,Alarm.doseChannel(this));
     }
     void reveal(int page){
         if(page!=navigation || isDestroyed())return;
@@ -84,13 +86,20 @@ public class Home extends Activity {
     }
     void reminderLink(){
         if(isDestroyed()||web.getUrl()==null||!local(Uri.parse(web.getUrl())))return;
-        String label=!notificationsAllowed()||!Sync.active(this)?"Turn on notifications":
+        SoundPolicy.State sound=ReminderSound.check(this,Alarm.doseChannel(this));
+        String label=!notificationsAllowed()||!Sync.active(this)?ReminderSound.label(this,SoundPolicy.State.DISABLED):
+            sound!=SoundPolicy.State.READY?ReminderSound.label(this,sound):
             !Alarm.exact(this)?"Allow precise reminders":"Notifications on · Settings";
         String spoken=DisplayPrefs.word(this,"Voice reminders","ভয়েস রিমাইন্ডার","आवाज़ में रिमाइंडर");
         int installed;
         try {installed=getPackageManager().getPackageInfo(getPackageName(),0).versionCode;}
         catch(android.content.pm.PackageManager.NameNotFoundException unavailable){return;}
         web.evaluateJavascript("(function(){var a=document.getElementById('android-settings');"
+            +"var tip=document.getElementById('guardian-sound-tip'),summary=document.querySelector('.pulse-summary');"
+            +"if(tip)tip.remove();"
+            +"if(summary && "+(Sync.active(this)&&sound!=SoundPolicy.State.READY)+"){"
+            +"tip=document.createElement('a');tip.id='guardian-sound-tip';tip.href='/android/phone-settings/';"
+            +"tip.textContent='"+label+"  ›';tip.style.cssText='display:block;padding:14px 16px;margin:10px 0;border:1px solid #c89b55;border-radius:16px;text-decoration:none;font-weight:600;color:inherit';summary.before(tip);}"
             +"if(a){a.textContent='"+label+"';return;}"
             +"var bar=document.querySelector('#notice-center .notice-bar');"
             +"var head=location.pathname==='/notifications/' && document.querySelector('.mg-card-header');"
@@ -350,5 +359,9 @@ public class Home extends Activity {
         if(enabling && notificationsAllowed())activate();
         else Sync.update(this,null);
         if(launch==null)reminderLink();}
+    @Override public void onWindowFocusChanged(boolean focused){
+        super.onWindowFocusChanged(focused);
+        if(focused&&web!=null&&launch==null)reminderLink();
+    }
     @Override public void onDestroy(){updates.close();web.destroy();super.onDestroy();}
 }
