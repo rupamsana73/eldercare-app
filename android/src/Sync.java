@@ -25,9 +25,15 @@ public class Sync extends JobService {
         update(c,done);
     }
     static void clear(Context c) {
+        if(Outbox.pending(c))android.widget.Toast.makeText(c,DisplayPrefs.word(c,
+            "Signed out. Unsynced doses cleared. Check your records.",
+            "লগ আউট হয়েছে। সিঙ্ক বাকি থাকা ডোজ মুছে গেছে। তালিকা মিলিয়ে নিন।",
+            "साइन आउट हुआ। बिना सिंक की खुराकें हट गईं। रिकॉर्ड जाँचें।"),android.widget.Toast.LENGTH_LONG).show();
         CareAlerts.sync(c,null);
         Dose.reconcile(c,new JSONObject());
         state(c).edit().clear().apply();
+        NextWidget.refresh(c);
+        c.getSystemService(JobScheduler.class).cancel(Outbox.JOB);
         c.getSystemService(JobScheduler.class).cancel(JOB);
         c.getSystemService(AlarmManager.class).cancel(Alarm.intent(c,DUE));
         c.getSystemService(NotificationManager.class).cancel(DUE);
@@ -59,6 +65,7 @@ public class Sync extends JobService {
         queue.execute(()->{
             HttpsURLConnection conn=null;
             try {
+                Outbox.flush(c,cookies);
                 conn=(HttpsURLConnection)new URL(SITE+"/android/schedule/?actions=1&care=1").openConnection();
                 conn.setInstanceFollowRedirects(false);
                 conn.setRequestProperty("Cookie",cookies);
@@ -84,6 +91,7 @@ public class Sync extends JobService {
                         long age=System.currentTimeMillis()-previous;
                         if(age>=0 && age<1800000L)Dose.due(c,previous);
                         arm(c);
+                        NextWidget.refresh(c);
                     }
                 });
             } catch(Exception offline) { /* Keep the last valid snapshot. */ }
@@ -95,7 +103,7 @@ public class Sync extends JobService {
     }
     public boolean onStartJob(JobParameters p){
         if(!active(this))return false;
-        update(this,()->jobFinished(p,false));return true;
+        update(this,()->jobFinished(p,p.getJobId()==Outbox.JOB&&Outbox.pending(this)));return true;
     }
     public boolean onStopJob(JobParameters p){return true;}
 }

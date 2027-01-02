@@ -69,6 +69,8 @@ public class Alarm extends BroadcastReceiver {
     static void restore(Context c) {
         Sync.arm(c);
         Dose.restore(c);
+        Outbox.retry(c);
+        NextWidget.refresh(c);
         for (String k : prefs(c).getAll().keySet()) schedule(c, Integer.parseInt(k));
     }
 

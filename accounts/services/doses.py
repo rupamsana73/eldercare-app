@@ -139,7 +139,7 @@ def refresh_medicine_doses(medicine, *, days_ahead=1):
 
 
 @transaction.atomic
-def mark_dose(log, action, *, actor=None):
+def mark_dose(log, action, *, actor=None, taken_at=None):
     """Apply a status transition and notify interested care members.
 
     ``action`` is one of ``taken``, ``missed``, ``skipped``, ``pending``.
@@ -149,7 +149,12 @@ def mark_dose(log, action, *, actor=None):
     if action == previous:
         return log
     if action == constants.DoseStatus.TAKEN.value:
-        log.mark_as_taken()
+        log.mark_as_taken(taken_at)
+        if taken_at is not None:
+            latest = log.medicine.dose_logs.filter(
+                status=constants.DoseStatus.TAKEN.value, actual_taken_time__isnull=False
+            ).order_by("-actual_taken_time").values_list("actual_taken_time", flat=True).first()
+            Medicine.objects.filter(pk=log.medicine_id).update(last_taken_at=latest)
     elif action == constants.DoseStatus.MISSED.value:
         log.mark_as_missed()
     elif action == constants.DoseStatus.SKIPPED.value:

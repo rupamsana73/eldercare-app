@@ -138,16 +138,27 @@ def taken(request):
     med = Medicine.objects.select_for_update().filter(pk=pk, user=request.user,
         status=constants.MedicineStatus.ACTIVE.value, is_reminder_enabled=True).first()
     now = timezone.now()
+    recorded = now
+    if "taken_ms" in request.POST:
+        value = request.POST["taken_ms"]
+        if not re.fullmatch(r"[0-9]{13}", value):
+            return HttpResponse(status=400)
+        recorded = datetime.fromtimestamp(int(value) / 1000, tz=timezone.get_current_timezone())
+        if recorded > now or recorded < now - timedelta(days=14):
+            return HttpResponse(status=409)
     if (not med or dose_key(med, stamp) != key or not med.occurs_on(day)
             or slot not in scheduled_times_for(med)
-            or not now - timedelta(hours=DOSE_GRACE_HOURS) < when <= now):
+            or not recorded - timedelta(hours=DOSE_GRACE_HOURS) < when <= recorded):
         return HttpResponse(status=409)
     log, _ = MedicineDoseLog.objects.select_for_update().get_or_create(
         user=request.user, medicine=med, date=day, scheduled_time=slot,
         defaults={'status': constants.DoseStatus.PENDING.value})
     if log.status == constants.DoseStatus.TAKEN.value:
         return HttpResponse(status=204)
-    if log.status != constants.DoseStatus.PENDING.value:
+    # A phone may reconnect after the automatic missed-dose sweep.
+    late_sync = ("taken_ms" in request.POST and log.status == constants.DoseStatus.MISSED.value
+                 and log.marked_at and log.marked_at >= when + timedelta(hours=DOSE_GRACE_HOURS))
+    if log.status != constants.DoseStatus.PENDING.value and not late_sync:
         return HttpResponse(status=409)
-    mark_dose(log, constants.DoseStatus.TAKEN.value, actor=request.user)
+    mark_dose(log, constants.DoseStatus.TAKEN.value, actor=request.user, taken_at=recorded)
     return HttpResponse(status=204)

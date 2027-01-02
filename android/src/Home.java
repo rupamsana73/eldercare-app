@@ -18,7 +18,7 @@ public class Home extends Activity {
     static java.lang.ref.WeakReference<Home> current=new java.lang.ref.WeakReference<>(null);
     static void refreshDashboard(){
         Home h=current.get();
-        if(h!=null&&!h.isDestroyed()&&h.web.getUrl()!=null&&h.web.getUrl().startsWith(h.dashboard))
+        if(h!=null&&h.hasWindowFocus()&&!h.isDestroyed()&&h.web.getUrl()!=null&&h.web.getUrl().startsWith(h.dashboard))
             h.web.loadUrl(h.dashboard);
     }
     Launch launch;
@@ -102,7 +102,9 @@ public class Home extends Activity {
             +"link.id='guardian-updates';var badge=document.createElement('span');badge.textContent='V"+installed+"';"
             +"badge.setAttribute('aria-label','Installed version "+installed+"');link.appendChild(badge);a.after(link);"
             +"var voice=document.createElement('a');voice.href='/android/voice-options/';voice.id='guardian-voice';"
-            +"voice.textContent='"+spoken+"  ›';voice.style.cssText='display:block;text-align:center;padding:14px 8px;font-weight:600;border:1px solid #9989ce;border-radius:15px;color:inherit;text-decoration:none';a.after(voice)})()",null);
+            +"voice.textContent='"+spoken+"  ›';voice.style.cssText='display:block;text-align:center;padding:14px 8px;font-weight:600;border:1px solid #9989ce;border-radius:15px;color:inherit;text-decoration:none';a.after(voice);"
+            +"var offline=voice.cloneNode(false);offline.id='guardian-offline';offline.href='/android/offline/';offline.style.marginTop='10px';"
+            +"offline.textContent='"+DisplayPrefs.word(this,"Offline schedule","অফলাইন তালিকা","ऑफ़लाइन सूची")+"  ›';voice.after(offline)})()",null);
     }
     ValueCallback<Uri[]> upload;
     GeolocationPermissions.Callback location;
@@ -222,6 +224,10 @@ public class Home extends Activity {
                         }
                         return true;
                     }
+                    if("/android/offline/".equals(uri.getPath())){
+                        if(req.hasGesture())startActivity(new Intent(Home.this,Offline.class));
+                        return true;
+                    }
                     if("/android/voice-options/".equals(uri.getPath())){
                         if(req.hasGesture()){DisplayPrefs.sync(Home.this);new VoiceOptions(Home.this);}
                         return true;
@@ -261,6 +267,7 @@ public class Home extends Activity {
                     String script=pendingForm;pendingForm=null;reset=true;
                     w.evaluateJavascript(script,null);return;
                 }
+                if(isFinishing()||!url.equals(w.getUrl()))return;
                 if("/accounts/login/".equals(u.getPath()) || (reset && "/".equals(u.getPath())))Sync.clear(Home.this);
                 if(reset||"/accounts/login/".equals(u.getPath())){w.clearHistory();reset=false;}
                 CookieManager.getInstance().flush();
@@ -282,6 +289,11 @@ public class Home extends Activity {
                 Sync.update(Home.this,null);
             }
             @Override public void onReceivedError(WebView w,WebResourceRequest req,WebResourceError e){
+                if(req.isForMainFrame()&&!isFinishing()&&local(req.getUrl())&&Sync.active(Home.this)
+                   &&Sync.state(Home.this).contains("checked")){
+                    startActivity(new Intent(Home.this,Offline.class));
+                    finish();return;
+                }
                 if(req.isForMainFrame()&&!isFinishing())new AlertDialog.Builder(Home.this)
                     .setTitle("Couldn’t connect").setMessage("Check your connection and try again.")
                     .setPositiveButton("Retry",(d,k)->w.loadUrl(dashboard))

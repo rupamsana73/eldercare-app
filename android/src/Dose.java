@@ -52,6 +52,7 @@ public class Dose extends BroadcastReceiver {
             if(k.startsWith(NAP))arm(c,k.substring(NAP.length()),Sync.state(c).getLong(k,0));
     }
     static boolean due(Context c,long at){
+        NextWidget.refresh(c);
         JSONObject all=items(c);
         boolean found=false;
         for(Iterator<String> it=all.keys();it.hasNext();){
@@ -68,7 +69,7 @@ public class Dose extends BroadcastReceiver {
     static void show(Context c,String key,JSONObject item,String error){
         long at=item.optLong("at");
         long left=at+WINDOW-System.currentTimeMillis();
-        if(left<=0)return;
+        if(left<=0||Outbox.recorded(c,key))return;
         Alarm.channel(c);
         String text=item.optString("dose")+"  ·  "+android.text.format.DateFormat.getTimeFormat(c).format(new Date(at));
         if(error!=null)text=error+" · "+text;
@@ -93,7 +94,7 @@ public class Dose extends BroadcastReceiver {
         }
         return "";
     }
-    static int save(String key,String cookies){
+    static int save(String key,String cookies,long saved){
         HttpsURLConnection conn=null;
         try{
             String token=cookie(cookies,"csrftoken");
@@ -106,7 +107,7 @@ public class Dose extends BroadcastReceiver {
             conn.setRequestProperty("Origin",Sync.SITE);
             conn.setRequestProperty("Referer",Sync.SITE+"/dashboard/");
             conn.setRequestProperty("X-CSRFToken",token);
-            try(OutputStream out=conn.getOutputStream()){out.write(("key="+Uri.encode(key)).getBytes("UTF-8"));}
+            try(OutputStream out=conn.getOutputStream()){out.write(("key="+Uri.encode(key)+"&taken_ms="+saved).getBytes("UTF-8"));}
             return conn.getResponseCode();
         }catch(Exception offline){return 0;}
         finally{if(conn!=null)conn.disconnect();}
@@ -135,25 +136,7 @@ public class Dose extends BroadcastReceiver {
                 if(c.getSystemService(KeyguardManager.class).isDeviceLocked()){
                     show(c,key,item,DisplayPrefs.word(c,"Unlock to mark taken","নিয়েছি বলতে ফোন আনলক করুন","दवा ली गई दर्ज करने के लिए फ़ोन अनलॉक करें"));return;
                 }
-                String cookies=CookieManager.getInstance().getCookie(Sync.SITE+"/android/taken/");
-                PendingResult result=goAsync();
-                new Thread(()->{
-                    int status=save(key,cookies);
-                    new Handler(Looper.getMainLooper()).post(()->{
-                        try{
-                            if(!Sync.active(c)||!items(c).has(key))return;
-                            if(status==204){
-                                cancel(c,key);
-                                Toast.makeText(c,DisplayPrefs.word(c,"Marked as taken","ওষুধ নেওয়া হয়েছে বলে সেভ হয়েছে","दवा ली गई दर्ज हुआ"),Toast.LENGTH_SHORT).show();
-                                Home.refreshDashboard();
-                            }else if(status==409||status==401||status==403){
-                                cancel(c,key);
-                                Toast.makeText(c,"Not updated. Check your dashboard.",Toast.LENGTH_LONG).show();
-                            }else show(c,key,item,"Couldn’t confirm. Check dashboard");
-                            Sync.update(c,null);
-                        }finally{result.finish();}
-                    });
-                }).start();
+                Outbox.take(c,key);
         }
     }
 }
