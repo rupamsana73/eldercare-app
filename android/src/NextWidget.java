@@ -10,10 +10,11 @@ import org.json.*;
 public class NextWidget extends AppWidgetProvider {
     static List<String> keys(Context c,JSONObject all,long now){
         List<String> result=new ArrayList<>();
+        Map<String,?> snapshot=Sync.state(c).getAll();
         if(!Sync.active(c))return result;
         for(Iterator<String> it=all.keys();it.hasNext();){
             String k=it.next();JSONObject item=all.optJSONObject(k);
-            if(item!=null&&LocalDose.visible(item.optLong("at"),now,item.optBoolean("care"),Outbox.recorded(c,k)))result.add(k);
+            if(item!=null&&LocalDose.visible(item.optLong("at"),now,item.optBoolean("care"),snapshot.containsKey(Outbox.WAIT+k)||snapshot.containsKey(Outbox.REVIEW+k)))result.add(k);
         }
         result.sort(Comparator.comparingLong(k->all.optJSONObject(k).optLong("at")));
         return result;

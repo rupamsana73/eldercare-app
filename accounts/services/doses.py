@@ -31,9 +31,9 @@ def scheduled_times_for(medicine):
     spread over the day) so records created before ``MedicineTime`` existed
     still produce a schedule.
     """
-    times = list(medicine.times.order_by("time").values_list("time", flat=True))
+    times = {slot.time for slot in medicine.times.all()}
     if times:
-        return sorted(set(times))
+        return sorted(times)
 
     if medicine.next_due_time:
         return [medicine.next_due_time]
@@ -259,10 +259,10 @@ def mark_overdue_doses(user=None):
     return updated
 
 
-def todays_doses(user, *, day=None):
+def todays_doses(user, *, day=None, days_ahead=0):
     """Ordered today's dose rows for *user* (generating them if missing)."""
     day = day or timezone.localdate()
-    generate_for_user(user, days_ahead=0, start=day)
+    generate_for_user(user, days_ahead=days_ahead, start=day)
     mark_overdue_doses(user)
     return (
         MedicineDoseLog.objects.filter(user=user, date=day)

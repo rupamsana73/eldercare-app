@@ -232,8 +232,9 @@ def recent_activity(user, *, limit=8):
 
 def build_dashboard(user):
     """Everything the dashboard template needs, from one call."""
-    today = doses.todays_doses(user)
+    today = doses.todays_doses(user, days_ahead=1)
     return {
+        "first_pending": next((dose for dose in today if dose.status == constants.DoseStatus.PENDING), None),
         "summary": today_summary(user),
         "today_doses": today,
         "upcoming": doses.upcoming_doses(user, limit=4),

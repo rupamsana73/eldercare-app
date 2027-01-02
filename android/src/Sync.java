@@ -55,7 +55,43 @@ public class Sync extends JobService {
         catch(SecurityException ignored){}
         m.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,t,pi);
     }
+    static boolean online(Context c){
+        android.net.ConnectivityManager m=c.getSystemService(android.net.ConnectivityManager.class);
+        android.net.NetworkCapabilities caps=m.getNetworkCapabilities(m.getActiveNetwork());
+        return caps!=null&&caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET);
+    }
+    // Routine foreground refreshes share a short freshness window. Dose actions,
+    // explicit refresh, schedule edits and jobs always use update().
+    static void refresh(Context c){
+        if(!running&&active(c)&&online(c)&&PlanWindow.refresh(state(c).getLong("checked",0),
+                System.currentTimeMillis(),Outbox.pending(c)))update(c,null);
+    }
+    static boolean running,repeat;
+    static final java.util.ArrayList<Runnable> waiting=new java.util.ArrayList<>();
     static void update(Context context,Runnable done) {
+        if(Looper.myLooper()!=Looper.getMainLooper()){
+            new Handler(Looper.getMainLooper()).post(()->update(context,done));return;
+        }
+        Context c=context.getApplicationContext();
+        if(!active(c)||!online(c)){if(done!=null)done.run();return;}
+        if(running){
+            repeat=true;
+            if(done!=null)waiting.add(done);
+            return;
+        }
+        running=true;
+        request(c,()->{
+            running=false;
+            if(repeat){
+                repeat=false;
+                java.util.ArrayList<Runnable> callbacks=new java.util.ArrayList<>(waiting);
+                waiting.clear();
+                update(c,callbacks.isEmpty()?null:()->{for(Runnable r:callbacks)r.run();});
+            }
+            if(done!=null)done.run();
+        });
+    }
+    static void request(Context context,Runnable done) {
         Context c=context.getApplicationContext();
         if(!active(c)){if(done!=null) done.run();return;}
         String cookies=CookieManager.getInstance().getCookie(SITE+"/android/schedule/");
@@ -66,7 +102,7 @@ public class Sync extends JobService {
             HttpsURLConnection conn=null;
             try {
                 Outbox.flush(c,cookies);
-                conn=(HttpsURLConnection)new URL(SITE+"/android/schedule/?actions=1&care=1").openConnection();
+                conn=(HttpsURLConnection)new URL(SITE+"/android/schedule/?actions=1&care=1&offline=1").openConnection();
                 conn.setInstanceFollowRedirects(false);
                 conn.setRequestProperty("Cookie",cookies);
                 conn.setConnectTimeout(15000);conn.setReadTimeout(30000);
@@ -80,13 +116,16 @@ public class Sync extends JobService {
                 JSONObject payload=status==200?new JSONObject(data.toString()):null;
                 String times=payload==null?null:payload.getJSONArray("times").toString();
                 JSONObject items=payload==null?null:payload.getJSONObject("items");
+                String encoded=items==null?"{}":items.toString();
+                String completed=payload==null?"{}":payload.optString("completed","{}");
                 new Handler(Looper.getMainLooper()).post(()->{
                     if(!active(c)||!cookies.equals(CookieManager.getInstance().getCookie(SITE+"/android/schedule/")))return;
                     if(status==401){clear(c);return;}
                     if(times!=null){
                         Dose.reconcile(c,items);
                         CareAlerts.sync(c,payload.optJSONObject("alerts"));
-                        state(c).edit().putString("items",items.toString()).putString("times",times).putLong("checked",System.currentTimeMillis()).apply();
+                        state(c).edit().putString("items",encoded).putString("times",times)
+                            .putString("completed",completed).putLong("through",payload.optLong("through")).putLong("checked",System.currentTimeMillis()).apply();
                         long previous=state(c).getLong("armed",0);
                         long age=System.currentTimeMillis()-previous;
                         if(age>=0 && age<1800000L)Dose.due(c,previous);

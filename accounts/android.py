@@ -77,7 +77,7 @@ def schedule(request):
         'medicine_id', 'date', 'scheduled_time'))
     times = set()
     for med in Medicine.objects.filter(user=request.user,
-            status=constants.MedicineStatus.ACTIVE.value, is_reminder_enabled=True):
+            status=constants.MedicineStatus.ACTIVE.value, is_reminder_enabled=True).prefetch_related("times"):
         slots = scheduled_times_for(med)
         for offset in range((end-first).days + 1):
             day = first + timedelta(days=offset)
@@ -94,6 +94,20 @@ def schedule(request):
                     key = dose_key(med, stamp)
                     items[key] = dict(at=stamp, name=med.name, dose=med.dosage_display)
     payload = {}
+    if detailed and request.GET.get("offline") == "1":
+        payload["through"] = int(timezone.make_aware(
+            datetime.combine(end + timedelta(days=1), datetime.min.time())
+        ).timestamp() * 1000) - 1
+        payload["completed"] = {}
+        logs = MedicineDoseLog.objects.filter(
+            user=request.user, date=today, status=constants.DoseStatus.TAKEN.value,
+            medicine__user=request.user, actual_taken_time__isnull=False
+        ).select_related("medicine").order_by("scheduled_time")
+        for log in logs:
+            stamp = int(log.scheduled_datetime.timestamp() * 1000)
+            payload["completed"][dose_key(log.medicine, stamp)] = dict(
+                at=stamp, name=log.medicine.name, dose=log.medicine.dosage_display,
+                saved=int(log.actual_taken_time.timestamp()*1000))
     if detailed and request.GET.get("care") == "1":
         from .services.smart import active_alerts
         # Only V10 clients distinguish appointment alarms from medicine actions.

@@ -114,6 +114,15 @@
 <script src="{% static 'js/notices.js' %}?v=3" defer></script>
 <script src="{% static 'js/device.js' %}?v=5" defer></script>
 {% endif %}
+{% if first_pending %}
+<a class="plan-jump" href="#dose-{{ first_pending.pk }}">
+  <time>{{ first_pending.scheduled_time|time:"H:i" }}</time>
+  <span><small>{% if ui_lang == 'bn' %}আজকের প্রথম বাকি ডোজ{% elif ui_lang == 'hi' %}आज की पहली बाकी खुराक{% else %}First pending dose today{% endif %}</small>
+    <strong>{{ first_pending.medicine.name }}{% if first_pending.medicine.dosage_amount %} · {{ first_pending.medicine.dosage_display }}{% endif %}</strong>
+  </span>
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg>
+</a>
+{% endif %}
 <div class="overview-grid{% if not can_manage %} read-only{% endif %}">
 <section class="mg-card" aria-labelledby="today-heading" {% if not today_doses %}data-empty="true"{% endif %} >
   <div class="mg-card-header">
@@ -124,7 +133,7 @@
   {% if today_doses %}
     <ul class="mg-timeline">
       {% for dose in today_doses %}
-        <li id="dose-{{ dose.pk }}" data-dose-row>
+        <li id="dose-{{ dose.pk }}" data-dose-row {% if dose.pk == first_pending.pk %}data-next{% endif %}>
           <span class="mg-time">{{ dose.scheduled_time|time:"H:i" }}</span>
           <div>
             {% include "medicines/pack.html" with medicine=dose.medicine size=62 %}<div class="mg-dose-name">{{ dose.medicine.name }}{% if dose.medicine.dosage_amount %} · {{ dose.medicine.dosage_display }}{% endif %}</div>

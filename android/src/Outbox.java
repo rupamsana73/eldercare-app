@@ -56,6 +56,11 @@ final class Outbox {
                     JSONObject items=Dose.items(c);
                     items.remove(key);
                     editor.putString("items",items.toString());
+                    try{
+                        JSONObject completed=new JSONObject(p.getString("completed","{}"));
+                        completed.put(key,new JSONObject((String)e.getValue()));
+                        editor.putString("completed",completed.toString());
+                    }catch(JSONException ignored){}
                 }else editor.putString(REVIEW+key,(String)e.getValue());
                 editor.apply();
                 NextWidget.refresh(c);

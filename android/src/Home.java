@@ -71,7 +71,7 @@ public class Home extends Activity {
         if(page!=navigation || isDestroyed())return;
         if(launch==null)return;
         if(fading)return;
-        long delay=launch.motion ? Math.max(0,1700+launch.started-SystemClock.uptimeMillis()) : 0;
+        long delay=launch.motion ? Math.max(0,850+launch.started-SystemClock.uptimeMillis()) : 0;
         launch.postDelayed(()->{
             if(page!=navigation||launch==null||fading||isDestroyed())return;
             fading=true;
@@ -201,15 +201,20 @@ public class Home extends Activity {
         setContentView(root);
         // Keep the app usable even if the network stalls before the first frame.
         Button retry=new Button(this, null, android.R.attr.borderlessButtonStyle);
-        retry.setText("Taking longer than usual · Retry");
+        retry.setText(Sync.active(this)&&Sync.state(this).contains("checked")?
+            DisplayPrefs.word(this,"Open saved schedule","সেভ করা তালিকা খুলুন","सहेजी सूची खोलें"):"Taking longer than usual · Retry");
         retry.setAllCaps(false);
-        retry.setTextColor(0xff59488F);
+        retry.setTextColor(DisplayPrefs.dark(this)?0xffede9fa:0xff59488F);
         retry.setVisibility(View.GONE);
         FrameLayout.LayoutParams placement=new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
         placement.bottomMargin=(int)(24*getResources().getDisplayMetrics().density);
         root.addView(retry,placement);
         Runnable offerRetry=()->{if(launch!=null&&!fading&&!isFinishing())retry.setVisibility(View.VISIBLE);};
-        retry.setOnClickListener(v->{retry.setVisibility(View.GONE);web.loadUrl(dashboard);});
+        retry.setOnClickListener(v->{
+            retry.setVisibility(View.GONE);
+            if(Sync.active(this)&&Sync.state(this).contains("checked"))startActivity(new Intent(this,Offline.class));
+            else web.loadUrl(dashboard);
+        });
         launch.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener(){
             public void onViewAttachedToWindow(View v){}
             public void onViewDetachedFromWindow(View v){retry.removeCallbacks(offerRetry);retry.setVisibility(View.GONE);}
@@ -259,7 +264,7 @@ public class Home extends Activity {
                 navigation++;
                 if(launch!=null){
                     retry.removeCallbacks(offerRetry);
-                    retry.postDelayed(offerRetry,12000);
+                    retry.postDelayed(offerRetry,Sync.state(Home.this).contains("checked")?4000:12000);
                 }
 
                 if(local(Uri.parse(url))&&Uri.parse(url).getPath().endsWith("/logout/"))reset=true;
@@ -295,7 +300,17 @@ public class Home extends Activity {
                         @Override public void onComplete(long id){reveal(page);}
                     });
                 });
-                Sync.update(Home.this,null);
+                String path=u.getPath();
+                if(path.startsWith("/medicine/")||path.equals("/dashboard/")||path.startsWith("/health/"))
+                    Sync.update(Home.this,null);
+                else Sync.refresh(Home.this);
+            }
+            @Override public void onReceivedHttpError(WebView w,WebResourceRequest req,WebResourceResponse response){
+                if(req.isForMainFrame()&&!isFinishing()&&local(req.getUrl())&&"GET".equals(req.getMethod())
+                    && "/dashboard/".equals(req.getUrl().getPath())&&response.getStatusCode()>=500
+                    && Sync.active(Home.this)&&Sync.state(Home.this).contains("checked")){
+                    startActivity(new Intent(Home.this,Offline.class));finish();
+                }
             }
             @Override public void onReceivedError(WebView w,WebResourceRequest req,WebResourceError e){
                 if(req.isForMainFrame()&&!isFinishing()&&local(req.getUrl())&&Sync.active(Home.this)
@@ -345,6 +360,10 @@ public class Home extends Activity {
                     try{getSystemService(DownloadManager.class).enqueue(r);}catch(RuntimeException e){toast("Unable to save file.");}
                 }).setNegativeButton("Cancel",null).show();
         });
+        if(getIntent().getData()==null && Sync.active(this) && Sync.state(this).contains("checked")
+                && !Sync.online(this)){
+            startActivity(new Intent(this,Offline.class));finish();return;
+        }
         if(!finishLogin(getIntent()))web.loadUrl("alerts".equals(getIntent().getAction())?Sync.SITE+"/notifications/":dashboard);
     }
     @Override public void onActivityResult(int req,int result,Intent data){
@@ -360,10 +379,10 @@ public class Home extends Activity {
         if(r==42&&location!=null){location.invoke(origin,results.length>0&&results[0]==0,false);location=null;}
     }
     @Override public void onBackPressed(){if(web.canGoBack())web.goBack();else super.onBackPressed();}
-    @Override public void onPause(){DisplayPrefs.sync(this);updates.pause();super.onPause();CookieManager.getInstance().flush();Sync.update(this,null);}
+    @Override public void onPause(){DisplayPrefs.sync(this);updates.pause();super.onPause();CookieManager.getInstance().flush();if(Outbox.pending(this))Outbox.retry(this);}
     @Override public void onResume(){super.onResume();updates.resume();
         if(enabling && notificationsAllowed())activate();
-        else Sync.update(this,null);
+        else if(launch==null)Sync.refresh(this);
         if(launch==null)reminderLink();}
     @Override public void onWindowFocusChanged(boolean focused){
         super.onWindowFocusChanged(focused);

@@ -76,7 +76,6 @@ def dashboard(request):
             messages.error(request, "You do not have access to that dashboard.")
             return redirect("dashboard")
 
-    doses.generate_for_user(owner, days_ahead=1)
     from accounts.family import photo_ids
     context = dashboard_service.build_dashboard(owner)
     context["photo_ids"] = photo_ids(request.user, owner)

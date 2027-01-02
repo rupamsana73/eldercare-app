@@ -16,6 +16,7 @@ final class DisplayPrefs {
         for (String entry : cookies.split(";")) {
             String s = entry.trim();
             if (s.matches("mg_lang=(en|bn|hi)")) edit.putString("lang", s.substring(8));
+            if (s.matches("mg_large=[01]")) edit.putBoolean("large", s.endsWith("1"));
             if (s.matches("mg_tone=(dark|light)")) edit.putBoolean("dark", s.endsWith("dark"));
         }
         edit.apply();
